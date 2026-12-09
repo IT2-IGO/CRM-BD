@@ -19,6 +19,9 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
+const _loginFieldTextStyle = TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600);
+const _loginLabelStyle = TextStyle(color: Color(0xFF475569));
+
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
@@ -283,6 +286,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         if (_isPhoneMode)
                           TextFormField(
                             controller: _phoneController,
+                            style: _loginFieldTextStyle,
                             focusNode: _phoneFocusNode,
                             enabled: !isLoading,
                             keyboardType: TextInputType.phone,
@@ -294,6 +298,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               prefixIcon: const Icon(Icons.phone_outlined, size: 20),
                               filled: true,
                               fillColor: const Color(0xFFF8FAFC),
+                              labelStyle: _loginLabelStyle,
+                              floatingLabelStyle: _loginLabelStyle,
+                              prefixStyle: _loginFieldTextStyle,
+                              prefixIconColor: const Color(0xFF475569),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -312,6 +320,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         else
                           TextFormField(
                             controller: _emailController,
+                            style: _loginFieldTextStyle,
                             focusNode: _emailFocusNode,
                             enabled: !isLoading,
                             keyboardType: TextInputType.emailAddress,
@@ -321,6 +330,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               prefixIcon: const Icon(Icons.email_outlined, size: 20),
                               filled: true,
                               fillColor: const Color(0xFFF8FAFC),
+                              labelStyle: _loginLabelStyle,
+                              floatingLabelStyle: _loginLabelStyle,
+                              prefixStyle: _loginFieldTextStyle,
+                              prefixIconColor: const Color(0xFF475569),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -341,6 +354,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // Password Field
                         TextFormField(
                           controller: _passwordController,
+                          style: _loginFieldTextStyle,
                           focusNode: _passwordFocusNode,
                           enabled: !isLoading,
                           obscureText: _obscurePassword,
@@ -360,6 +374,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                             filled: true,
                             fillColor: const Color(0xFFF8FAFC),
+                              labelStyle: _loginLabelStyle,
+                              floatingLabelStyle: _loginLabelStyle,
+                              prefixStyle: _loginFieldTextStyle,
+                              prefixIconColor: const Color(0xFF475569),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
