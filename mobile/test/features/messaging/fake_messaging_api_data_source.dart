@@ -70,11 +70,7 @@ class FakeMessagingApiDataSource implements MessagingApiDataSource {
   }
 
   @override
-  Future<void> markConversationRead({
-    required String accessToken,
-    required String workspaceId,
-    required String conversationId,
-  }) async {
+  Future<void> markConversationRead({required String accessToken, required String workspaceId, required String conversationId}) async {
     _maybeThrow();
     markReadCalled = true;
     lastConversationId = conversationId;

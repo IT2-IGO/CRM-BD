@@ -6,22 +6,26 @@ import 'package:mobile/features/custom_fields/domain/entities/custom_field.dart'
 import 'package:mobile/features/custom_fields/presentation/providers/custom_field_providers.dart';
 
 CustomField _field() => CustomField.fromJson({
-      'id': 'f1',
-      'name': 'Interested In',
-      'code': 'interested_in',
-      'field_type': 'options',
-      'sort_order': 1,
-      'options': [
-        {'code': 'nursery', 'label': 'Nursery'},
-        {'code': 'polyhouse', 'label': 'Polyhouse'},
-      ],
-    });
+  'id': 'f1',
+  'name': 'Interested In',
+  'code': 'interested_in',
+  'field_type': 'options',
+  'sort_order': 1,
+  'options': [
+    {'code': 'nursery', 'label': 'Nursery'},
+    {'code': 'polyhouse', 'label': 'Polyhouse'},
+  ],
+});
 
 Future<void> _pump(WidgetTester tester, Map<String, dynamic> values, {List<CustomField>? fields}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [workspaceCustomFieldsProvider.overrideWith((ref) async => fields ?? [_field()])],
-      child: MaterialApp(home: Scaffold(body: CustomFieldRows(customFields: values))),
+      overrides: [
+        workspaceCustomFieldsProvider.overrideWith((ref) async => fields ?? [_field()]),
+      ],
+      child: MaterialApp(
+        home: Scaffold(body: CustomFieldRows(customFields: values)),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -30,8 +34,12 @@ Future<void> _pump(WidgetTester tester, Map<String, dynamic> values, {List<Custo
 Future<void> _pumpChip(WidgetTester tester, Map<String, dynamic> values) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [workspaceCustomFieldsProvider.overrideWith((ref) async => [_field()])],
-      child: MaterialApp(home: Scaffold(body: InterestedInChip(customFields: values))),
+      overrides: [
+        workspaceCustomFieldsProvider.overrideWith((ref) async => [_field()]),
+      ],
+      child: MaterialApp(
+        home: Scaffold(body: InterestedInChip(customFields: values)),
+      ),
     ),
   );
   await tester.pumpAndSettle();

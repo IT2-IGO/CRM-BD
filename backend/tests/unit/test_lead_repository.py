@@ -176,3 +176,51 @@ def test_list_rechurn_candidates_accepts_every_optional_filter_without_error():
 
     assert rows == []
     assert total == 0
+
+
+class _RecordingBuilder:
+    """Records the filter/order calls a repository chains, then answers like the fake builder."""
+
+    def __init__(self, log):
+        self.log = log
+
+    def __getattr__(self, name):
+        def call(*args, **kwargs):
+            self.log.append((name, args))
+            return self
+
+        return call
+
+    def execute(self):
+        return FakeResponse(data=[], count=0)
+
+
+class _RecordingClient:
+    def __init__(self):
+        self.log = []
+
+    def table(self, name):
+        return _RecordingBuilder(self.log)
+
+
+def test_called_true_lists_called_leads_newest_into_the_bucket_first():
+    client = _RecordingClient()
+    LeadRepository(client).list_for_workspace(uuid4(), called=True)
+
+    assert any(n == "gt" and a[0] == "first_called_at" for n, a in client.log)
+    assert [a[0] for n, a in client.log if n == "order"][0] == "first_called_at"
+
+
+def test_called_false_lists_only_leads_nobody_has_called():
+    client = _RecordingClient()
+    LeadRepository(client).list_for_workspace(uuid4(), called=False)
+
+    assert ("is_", ("first_called_at", "null")) in client.log
+    assert not any(n == "gt" and a[0] == "first_called_at" for n, a in client.log)
+
+
+def test_called_unset_leaves_the_list_unfiltered():
+    client = _RecordingClient()
+    LeadRepository(client).list_for_workspace(uuid4())
+
+    assert not any("first_called_at" in a for n, a in client.log)

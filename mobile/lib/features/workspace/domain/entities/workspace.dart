@@ -4,11 +4,7 @@ class Workspace {
   const Workspace({required this.id, required this.name, required this.slug});
 
   factory Workspace.fromJson(Map<String, dynamic> json) {
-    return Workspace(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      slug: json['slug'] as String,
-    );
+    return Workspace(id: json['id'] as String, name: json['name'] as String, slug: json['slug'] as String);
   }
 
   final String id;

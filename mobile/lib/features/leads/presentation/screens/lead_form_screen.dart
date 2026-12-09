@@ -162,12 +162,7 @@ class _LeadFormScreenState extends ConsumerState<LeadFormScreen> {
       unawaited(
         ref
             .read(leadRepositoryProvider)
-            .createNote(
-              accessToken: requestContext.accessToken,
-              workspaceId: requestContext.workspaceId,
-              leadId: leadId,
-              text: notes,
-            )
+            .createNote(accessToken: requestContext.accessToken, workspaceId: requestContext.workspaceId, leadId: leadId, text: notes)
             .then((_) {}, onError: (Object e) => AppLogger.warning('Could not save the new lead\'s note: $e')),
       );
     }
@@ -176,12 +171,7 @@ class _LeadFormScreenState extends ConsumerState<LeadFormScreen> {
       unawaited(
         ref
             .read(documentRepositoryProvider)
-            .uploadDocument(
-              accessToken: requestContext.accessToken,
-              workspaceId: requestContext.workspaceId,
-              leadId: leadId,
-              file: file,
-            )
+            .uploadDocument(accessToken: requestContext.accessToken, workspaceId: requestContext.workspaceId, leadId: leadId, file: file)
             .then((_) {}, onError: (Object e) => AppLogger.warning('Could not upload a document for the new lead: $e')),
       );
     }
@@ -398,10 +388,7 @@ class _LeadFormScreenState extends ConsumerState<LeadFormScreen> {
   List<Widget> _buildCustomFieldsSection(AsyncValue<List<CustomField>> async) {
     return async.when(
       loading: () => const [SizedBox(height: AppSpacing.md), LinearProgressIndicator()],
-      error: (_, _) => const [
-        SizedBox(height: AppSpacing.md),
-        AppErrorBanner(message: "Could not load this workspace's custom fields."),
-      ],
+      error: (_, _) => const [SizedBox(height: AppSpacing.md), AppErrorBanner(message: "Could not load this workspace's custom fields.")],
       data: (fields) {
         if (fields.isEmpty) return const [];
         return [
@@ -476,10 +463,7 @@ class _LeadFormScreenState extends ConsumerState<LeadFormScreen> {
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.secondary, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
-              Text(
-                'Max file size : 25MB',
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
-              ),
+              Text('Max file size : 25MB', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline)),
             ],
           ),
         ),

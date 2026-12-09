@@ -60,18 +60,17 @@ class CallSyncState {
     bool clearBlocker = false,
     String? errorMessage,
     bool clearError = false,
-  }) =>
-      CallSyncState(
-        loaded: loaded ?? this.loaded,
-        permission: permission ?? this.permission,
-        progress: progress ?? this.progress,
-        folderAccessible: folderAccessible ?? this.folderAccessible,
-        recorder: recorder ?? this.recorder,
-        notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
-        syncing: syncing ?? this.syncing,
-        blocker: clearBlocker ? null : (blocker ?? this.blocker),
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      );
+  }) => CallSyncState(
+    loaded: loaded ?? this.loaded,
+    permission: permission ?? this.permission,
+    progress: progress ?? this.progress,
+    folderAccessible: folderAccessible ?? this.folderAccessible,
+    recorder: recorder ?? this.recorder,
+    notificationsAllowed: notificationsAllowed ?? this.notificationsAllowed,
+    syncing: syncing ?? this.syncing,
+    blocker: clearBlocker ? null : (blocker ?? this.blocker),
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 }
 
 /// Runs call-history sync for the signed-in employee in the selected workspace — on demand
@@ -83,8 +82,8 @@ class CallSyncController extends StateNotifier<CallSyncState> {
     this._workspaceId, {
     this.notSyncHours = kDefaultNotSyncHours,
     DateTime Function()? clock,
-  })  : _clock = clock ?? DateTime.now,
-        super(const CallSyncState());
+  }) : _clock = clock ?? DateTime.now,
+       super(const CallSyncState());
 
   final CallSyncRepository _repository;
   final String? _profileId;
@@ -201,7 +200,11 @@ class CallSyncController extends StateNotifier<CallSyncState> {
       if (folder == null || !mounted) return;
       final recorder = await _repository.applyRecorderConfig(_profileId, _workspaceId);
       if (!mounted) return;
-      state = state.copyWith(progress: state.progress.copyWith(folder: folder), folderAccessible: true, recorder: recorder);
+      state = state.copyWith(
+        progress: state.progress.copyWith(folder: folder),
+        folderAccessible: true,
+        recorder: recorder,
+      );
       // Pick up the recordings of calls already synced.
       await syncNow();
     } catch (e) {
@@ -282,8 +285,8 @@ class CallSyncController extends StateNotifier<CallSyncState> {
   }
 
   static String _messageFor(CallSyncApiException e) => switch (e.code) {
-        'forbidden' => 'You don\'t have permission to sync calls in this workspace.',
-        'unauthorized' => 'Your session expired. Sign in again to sync calls.',
-        _ => 'Call sync failed on the server. It will try again automatically.',
-      };
+    'forbidden' => 'You don\'t have permission to sync calls in this workspace.',
+    'unauthorized' => 'Your session expired. Sign in again to sync calls.',
+    _ => 'Call sync failed on the server. It will try again automatically.',
+  };
 }

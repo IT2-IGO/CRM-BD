@@ -14,23 +14,21 @@ import 'fake_workspace_repository.dart';
 /// WorkspaceController by hand) so these tests exercise the actual
 /// production wiring: WorkspaceController reacting to authControllerProvider
 /// via `ref.listen`, not a re-implementation of it.
-ProviderContainer buildContainer({
-  required FakeAuthRepository authRepo,
-  required FakeWorkspaceRepository workspaceRepo,
-}) {
-  final container = ProviderContainer(overrides: [
-    authRepositoryProvider.overrideWithValue(authRepo),
-    meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
-    workspaceRepositoryProvider.overrideWithValue(workspaceRepo),
-  ]);
+ProviderContainer buildContainer({required FakeAuthRepository authRepo, required FakeWorkspaceRepository workspaceRepo}) {
+  final container = ProviderContainer(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(authRepo),
+      meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
+      workspaceRepositoryProvider.overrideWithValue(workspaceRepo),
+    ],
+  );
   return container;
 }
 
 void main() {
   group('WorkspaceController (via ProviderContainer)', () {
     test('zero memberships -> none, and clears any stored selection', () async {
-      final authRepo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
+      final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
       final workspaceRepo = FakeWorkspaceRepository()
         ..membershipsToReturn = []
         ..storedSelectedId = 'leftover-id';
@@ -44,8 +42,7 @@ void main() {
     });
 
     test('one membership -> auto-selected and persisted', () async {
-      final authRepo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
+      final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
       final ws = testWorkspace('w1', 'Acme');
       final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', ws)];
       final container = buildContainer(authRepo: authRepo, workspaceRepo: workspaceRepo);
@@ -60,13 +57,9 @@ void main() {
     });
 
     test('multiple memberships with no prior selection -> needsSelection', () async {
-      final authRepo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
+      final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
       final workspaceRepo = FakeWorkspaceRepository()
-        ..membershipsToReturn = [
-          testMembership('m1', testWorkspace('w1', 'Acme')),
-          testMembership('m2', testWorkspace('w2', 'Globex')),
-        ];
+        ..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme')), testMembership('m2', testWorkspace('w2', 'Globex'))];
       final container = buildContainer(authRepo: authRepo, workspaceRepo: workspaceRepo);
       addTearDown(container.dispose);
 
@@ -77,11 +70,9 @@ void main() {
     });
 
     test('selecting a workspace transitions to selected and persists it', () async {
-      final authRepo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
+      final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
       final target = testMembership('m2', testWorkspace('w2', 'Globex'));
-      final workspaceRepo = FakeWorkspaceRepository()
-        ..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme')), target];
+      final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme')), target];
       final container = buildContainer(authRepo: authRepo, workspaceRepo: workspaceRepo);
       addTearDown(container.dispose);
 
@@ -97,8 +88,7 @@ void main() {
     });
 
     test('stale persisted selection is cleared and re-resolved', () async {
-      final authRepo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
+      final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+911234567890');
       final onlyMembership = testMembership('m1', testWorkspace('w1', 'Acme'));
       final workspaceRepo = FakeWorkspaceRepository()
         ..membershipsToReturn = [onlyMembership]

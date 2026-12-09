@@ -10,6 +10,7 @@ class SyncedCall {
 
   final String key;
   final String callId;
+
   /// Null for a call to/from a number that is not a lead.
   final String? leadId;
 }
@@ -167,19 +168,13 @@ class SupabaseCallSyncApi implements CallSyncApi {
   Future<List<CallRecording>> recordingsForCalls(String workspaceId, List<String> callIds) async {
     if (callIds.isEmpty) return const [];
     final data = await _invoke({'action': 'recordings_for_calls', 'workspace_id': workspaceId, 'call_ids': callIds});
-    return [
-      for (final row in (data['recordings'] as List? ?? const []))
-        ?CallRecording.fromJson(row),
-    ];
+    return [for (final row in (data['recordings'] as List? ?? const [])) ?CallRecording.fromJson(row)];
   }
 
   @override
   Future<List<CallRecording>> leadRecordings(String workspaceId, String leadId) async {
     final data = await _invoke({'action': 'lead_recordings', 'workspace_id': workspaceId, 'lead_id': leadId});
-    return [
-      for (final row in (data['recordings'] as List? ?? const []))
-        ?CallRecording.fromJson(row),
-    ];
+    return [for (final row in (data['recordings'] as List? ?? const [])) ?CallRecording.fromJson(row)];
   }
 
   @override

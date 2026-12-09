@@ -29,7 +29,10 @@ import 'workspace/fake_workspace_repository.dart';
 Future<void> _pump(WidgetTester tester, Widget screen, List<Override> overrides) async {
   final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
-  final router = GoRouter(initialLocation: '/', routes: [GoRoute(path: '/', builder: (context, state) => screen)]);
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [GoRoute(path: '/', builder: (context, state) => screen)],
+  );
   final container = ProviderContainer(
     overrides: [
       authRepositoryProvider.overrideWithValue(authRepo),
@@ -48,7 +51,12 @@ Future<void> _pump(WidgetTester tester, Widget screen, List<Override> overrides)
   }
   expect(container.read(workspaceControllerProvider).selected, isNotNull, reason: 'test harness: workspace never selected');
 
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: MaterialApp.router(routerConfig: router)));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -85,7 +93,9 @@ void main() {
       ..documentsTotalToReturn = 1;
     await _pump(
       tester,
-      const Scaffold(body: SingleChildScrollView(child: DocumentsSection(leadId: 'l1'))),
+      const Scaffold(
+        body: SingleChildScrollView(child: DocumentsSection(leadId: 'l1')),
+      ),
       [documentRepositoryProvider.overrideWithValue(repo)],
     );
 

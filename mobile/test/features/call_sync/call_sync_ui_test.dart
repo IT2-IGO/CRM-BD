@@ -32,7 +32,10 @@ Future<ProviderContainer> _container({
     ..membershipsToReturn = [WorkspaceMembership(memberId: 'm-1', workspace: testWorkspace('ws-1', 'Igo'), roleName: 'team_mate')];
   final container = ProviderContainer(
     overrides: [
-      ...simOverrides(source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'airtel')]), storage: simStorage ?? FakeSimSelectionStorage()),
+      ...simOverrides(
+        source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'airtel')]),
+        storage: simStorage ?? FakeSimSelectionStorage(),
+      ),
       ...callSyncOverrides(source: source, api: api, player: player, downloader: downloader),
       workspaceRepositoryProvider.overrideWithValue(workspaceRepo),
       callSyncControllerProvider.overrideWith(
@@ -49,13 +52,21 @@ Future<void> _pump(WidgetTester tester, ProviderContainer container, Widget chil
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   addTearDown(container.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: MaterialApp(home: child)));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(home: child),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 Future<FakeSimSelectionStorage> _withBusinessSim() async {
   final storage = FakeSimSelectionStorage();
-  await SimRepository(FakeSimPlatformSource(), storage).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
+  await SimRepository(
+    FakeSimPlatformSource(),
+    storage,
+  ).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
   return storage;
 }
 
@@ -75,7 +86,10 @@ void main() {
     });
 
     testWidgets('allowing the permission syncs right away and shows the result', (tester) async {
-      final source = FakeCallLogSource(permission: 'notRequested', calls: [callRow(1, at: _t0)]);
+      final source = FakeCallLogSource(
+        permission: 'notRequested',
+        calls: [callRow(1, at: _t0)],
+      );
       final api = FakeCallSyncApi();
       final container = await _container(source: source, api: api, simStorage: await _withBusinessSim());
       await _pump(tester, container, const CallSyncScreen());
@@ -107,7 +121,11 @@ void main() {
 
     testWidgets('a server failure is explained and the calls stay for next time', (tester) async {
       final api = FakeCallSyncApi()..syncError = const CallSyncApiException('server_error', 500);
-      final container = await _container(source: FakeCallLogSource(calls: [callRow(1, at: _t0)]), api: api, simStorage: await _withBusinessSim());
+      final container = await _container(
+        source: FakeCallLogSource(calls: [callRow(1, at: _t0)]),
+        api: api,
+        simStorage: await _withBusinessSim(),
+      );
       await _pump(tester, container, const CallSyncScreen());
 
       await tester.tap(find.byKey(const Key('call-sync-now')));
@@ -141,7 +159,10 @@ void main() {
     });
 
     test('does nothing before the permission is allowed (no prompt)', () async {
-      final source = FakeCallLogSource(permission: 'notRequested', calls: [callRow(1, at: _t0)]);
+      final source = FakeCallLogSource(
+        permission: 'notRequested',
+        calls: [callRow(1, at: _t0)],
+      );
       final container = await _container(source: source, simStorage: await _withBusinessSim());
       addTearDown(container.dispose);
       await container.read(callSyncControllerProvider.notifier).autoSync();
@@ -162,15 +183,31 @@ void main() {
     setUp(() async => tmp = await Directory.systemTemp.createTemp('lead_rec'));
     tearDown(() async => tmp.delete(recursive: true));
 
-    CallRecording rec(String id, DateTime at, {String direction = 'outbound'}) =>
-        CallRecording(id: id, callId: 'call-$id', callStartedAt: at, direction: direction, durationSeconds: 75, originalFileName: '$id.m4a');
+    CallRecording rec(String id, DateTime at, {String direction = 'outbound'}) => CallRecording(
+      id: id,
+      callId: 'call-$id',
+      callStartedAt: at,
+      direction: direction,
+      durationSeconds: 75,
+      originalFileName: '$id.m4a',
+    );
 
     testWidgets('lists every recording from the first call and saves them to the phone', (tester) async {
       final api = FakeCallSyncApi()..recordings = [rec('a', _t0.subtract(const Duration(days: 3))), rec('b', _t0, direction: 'inbound')];
       final downloader = FakeRecordingDownloader();
-      final container = await _container(source: FakeCallLogSource(localDir: tmp.path), api: api, downloader: downloader);
+      final container = await _container(
+        source: FakeCallLogSource(localDir: tmp.path),
+        api: api,
+        downloader: downloader,
+      );
       await tester.runAsync(() async {
-        await _pump(tester, container, const Scaffold(body: SingleChildScrollView(child: LeadRecordingsSection(leadId: 'lead-1'))));
+        await _pump(
+          tester,
+          container,
+          const Scaffold(
+            body: SingleChildScrollView(child: LeadRecordingsSection(leadId: 'lead-1')),
+          ),
+        );
         await Future<void>.delayed(const Duration(milliseconds: 200));
       });
       await tester.pumpAndSettle();
@@ -186,9 +223,19 @@ void main() {
     testWidgets('tapping play plays the local copy; tapping again pauses', (tester) async {
       final api = FakeCallSyncApi()..recordings = [rec('a', _t0)];
       final player = FakeRecordingPlayer();
-      final container = await _container(source: FakeCallLogSource(localDir: tmp.path), api: api, player: player);
+      final container = await _container(
+        source: FakeCallLogSource(localDir: tmp.path),
+        api: api,
+        player: player,
+      );
       await tester.runAsync(() async {
-        await _pump(tester, container, const Scaffold(body: SingleChildScrollView(child: LeadRecordingsSection(leadId: 'lead-1'))));
+        await _pump(
+          tester,
+          container,
+          const Scaffold(
+            body: SingleChildScrollView(child: LeadRecordingsSection(leadId: 'lead-1')),
+          ),
+        );
         await Future<void>.delayed(const Duration(milliseconds: 200));
         await tester.pump();
         await tester.tap(find.byKey(const Key('lead-recording-play-a')));
@@ -212,7 +259,10 @@ void main() {
 
     testWidgets('a load failure offers Retry', (tester) async {
       final api = FakeCallSyncApi()..recordingsError = const CallSyncApiException('server_error');
-      final container = await _container(source: FakeCallLogSource(localDir: tmp.path), api: api);
+      final container = await _container(
+        source: FakeCallLogSource(localDir: tmp.path),
+        api: api,
+      );
       await _pump(tester, container, const Scaffold(body: LeadRecordingsSection(leadId: 'lead-1')));
       expect(find.byKey(const Key('lead-recordings-error')), findsOneWidget);
     });

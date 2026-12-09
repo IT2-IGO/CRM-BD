@@ -17,11 +17,13 @@ import '../workspace/fake_workspace_repository.dart';
 import 'fake_reports_repository.dart';
 
 Future<void> _pumpReportsScreen(WidgetTester tester, {required FakeReportsRepository repository, String role = 'manager'}) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'), role: role)];
 
-  final router = GoRouter(initialLocation: '/', routes: [GoRoute(path: '/', builder: (context, state) => const ReportsScreen())]);
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [GoRoute(path: '/', builder: (context, state) => const ReportsScreen())],
+  );
 
   await tester.pumpWidget(
     ProviderScope(
@@ -60,8 +62,7 @@ void main() {
   });
 
   testWidgets('switching to the Team tab shows member rows and totals for a manager', (tester) async {
-    final repo = FakeReportsRepository()
-      ..teamReportToReturn = testTeamReportPage(items: [testTeamRow(fullName: 'Jamie Rep')], total: 1);
+    final repo = FakeReportsRepository()..teamReportToReturn = testTeamReportPage(items: [testTeamRow(fullName: 'Jamie Rep')], total: 1);
 
     await _pumpReportsScreen(tester, repository: repo, role: 'manager');
     await tester.tap(find.text('Team'));

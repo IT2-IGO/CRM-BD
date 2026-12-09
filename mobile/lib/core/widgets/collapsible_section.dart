@@ -29,10 +29,7 @@ class CollapsibleSection extends StatelessWidget {
           childrenPadding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.md),
-              children[i],
-            ],
+            for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: AppSpacing.md), children[i]],
           ],
         ),
       ),

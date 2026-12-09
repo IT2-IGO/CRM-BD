@@ -14,9 +14,9 @@ enum ActivityRange {
   final String label;
 
   CallAnalyticsPeriod period(DateTime now) => switch (this) {
-        ActivityRange.today => CallAnalyticsPeriod.day(now),
-        ActivityRange.yesterday => CallAnalyticsPeriod.day(now).shifted(-1),
-        ActivityRange.thisWeek => CallAnalyticsPeriod.week(now),
-        ActivityRange.thisMonth => CallAnalyticsPeriod.month(now),
-      };
+    ActivityRange.today => CallAnalyticsPeriod.day(now),
+    ActivityRange.yesterday => CallAnalyticsPeriod.day(now).shifted(-1),
+    ActivityRange.thisWeek => CallAnalyticsPeriod.week(now),
+    ActivityRange.thisMonth => CallAnalyticsPeriod.month(now),
+  };
 }

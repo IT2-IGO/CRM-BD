@@ -7,13 +7,7 @@
 /// connected_at/ended_at from this + startedAt, and the database
 /// computes the authoritative duration from those.
 class CallDraft {
-  const CallDraft({
-    required this.direction,
-    this.outcomeId,
-    this.startedAt,
-    this.durationSeconds,
-    this.notes,
-  });
+  const CallDraft({required this.direction, this.outcomeId, this.startedAt, this.durationSeconds, this.notes});
 
   final String direction;
   final String? outcomeId;
@@ -22,10 +16,10 @@ class CallDraft {
   final String? notes;
 
   Map<String, dynamic> toJson() => {
-        'direction': direction,
-        if (outcomeId != null) 'outcome_id': outcomeId,
-        if (startedAt != null) 'started_at': startedAt!.toUtc().toIso8601String(),
-        if (durationSeconds != null) 'duration_seconds': durationSeconds,
-        if (notes != null && notes!.isNotEmpty) 'notes': notes,
-      };
+    'direction': direction,
+    if (outcomeId != null) 'outcome_id': outcomeId,
+    if (startedAt != null) 'started_at': startedAt!.toUtc().toIso8601String(),
+    if (durationSeconds != null) 'duration_seconds': durationSeconds,
+    if (notes != null && notes!.isNotEmpty) 'notes': notes,
+  };
 }

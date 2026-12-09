@@ -7,13 +7,7 @@
 /// follow_ups.assigned_member_id is NOT NULL, so a value must be
 /// supplied or the server defaults it to the creator.
 class FollowUpDraft {
-  const FollowUpDraft({
-    required this.dueAt,
-    required this.type,
-    this.notes,
-    this.assignedMemberId,
-    this.status,
-  });
+  const FollowUpDraft({required this.dueAt, required this.type, this.notes, this.assignedMemberId, this.status});
 
   final DateTime dueAt;
   final String type;
@@ -26,10 +20,10 @@ class FollowUpDraft {
   final String? status;
 
   Map<String, dynamic> toJson() => {
-        'due_at': dueAt.toUtc().toIso8601String(),
-        'type': type,
-        if (notes != null && notes!.isNotEmpty) 'notes': notes,
-        if (assignedMemberId != null) 'assigned_member_id': assignedMemberId,
-        if (status != null) 'status': status,
-      };
+    'due_at': dueAt.toUtc().toIso8601String(),
+    'type': type,
+    if (notes != null && notes!.isNotEmpty) 'notes': notes,
+    if (assignedMemberId != null) 'assigned_member_id': assignedMemberId,
+    if (status != null) 'status': status,
+  };
 }

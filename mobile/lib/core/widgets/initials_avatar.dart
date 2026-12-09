@@ -38,12 +38,7 @@ class InitialsAvatar extends StatelessWidget {
       backgroundColor: _backgroundColor,
       child: Text(
         _initials,
-        style: TextStyle(
-          fontFamily: AppTypography.fontFamily,
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-          fontSize: size * 0.4,
-        ),
+        style: TextStyle(fontFamily: AppTypography.fontFamily, color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * 0.4),
       ),
     );
   }

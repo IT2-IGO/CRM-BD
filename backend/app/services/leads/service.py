@@ -1,6 +1,6 @@
 import csv
 import io
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
@@ -81,6 +81,7 @@ class LeadService:
         created_from: datetime | None = None,
         created_to: datetime | None = None,
         tag_id: UUID | None = None,
+        called: bool | None = None,
         limit: int,
         offset: int,
     ) -> tuple[list[dict[str, Any]], int]:
@@ -122,6 +123,7 @@ class LeadService:
             created_from=created_from,
             created_to=created_to,
             lead_id_in=lead_id_in,
+            called=called,
             limit=limit,
             offset=offset,
         )
@@ -267,6 +269,8 @@ class LeadService:
         source_id: UUID | None,
         limit: int,
         offset: int,
+        date_from: date | None = None,
+        date_to: date | None = None,
     ) -> list[dict[str, Any]]:
         """Leads grouped by `lead_statuses`, preserving the workspace's
         configured `sort_order` (Phase 12 §"Status Handling"). One bounded
@@ -275,6 +279,15 @@ class LeadService:
         matching lead workspace-wide and grouping in Python — keeps each
         column's query itself limited/offset/paginated, matching
         §"Support pagination where practical"."""
+        created_from = created_to = None
+        if date_from is not None or date_to is not None:
+            # Leads created inside a custom calendar range (UTC days, both ends included).
+            start = date_from or date_to
+            end = date_to or date_from
+            if end < start:
+                raise ValidationError("date_to must not be before date_from.")
+            created_from = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
+            created_to = datetime.combine(end, datetime.min.time(), tzinfo=timezone.utc) + timedelta(days=1) - timedelta(microseconds=1)
         statuses = self._statuses.list_for_workspace(workspace_id)  # already sort_order-ordered
         raw_columns: list[tuple[dict[str, Any], list[dict[str, Any]], int]] = []
         all_rows: list[dict[str, Any]] = []
@@ -285,6 +298,8 @@ class LeadService:
                 status_id=status["id"],
                 assigned_member_id=assigned_member_id,
                 source_id=source_id,
+                created_from=created_from,
+                created_to=created_to,
                 limit=limit,
                 offset=offset,
             )

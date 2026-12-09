@@ -7,12 +7,12 @@ import 'package:mobile/core/realtime/realtime_providers.dart';
 import 'package:mobile/features/auth/domain/entities/session_info.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:mobile/features/calls/presentation/providers/call_providers.dart';
-import 'package:mobile/features/dashboard/domain/entities/leads_by_status_item.dart';
 import 'package:mobile/features/dashboard/domain/entities/team_productivity_row.dart';
 import 'package:mobile/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:mobile/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:mobile/features/dashboard/presentation/screens/recent_activity_screen.dart';
+import 'package:mobile/features/dashboard/presentation/widgets/pipeline_funnel_view.dart';
 import 'package:mobile/features/followups/presentation/providers/followup_providers.dart';
-import 'package:mobile/features/leads/domain/entities/lead_status.dart';
 import 'package:mobile/features/leads/domain/entities/member_summary.dart';
 import 'package:mobile/features/workspace/presentation/providers/workspace_providers.dart';
 
@@ -43,14 +43,16 @@ Future<void> _pumpDashboardScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const Scaffold(body: DashboardScreen())),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(body: DashboardScreen()),
+      ),
       ...extraRoutes,
     ],
   );
@@ -85,55 +87,24 @@ void main() {
       expect(find.text('New leads'), findsOneWidget);
     });
 
+    testWidgets('the Overview has a Lead bucket tile counting the leads that have been called', (tester) async {
+      final dashboardRepo = FakeDashboardRepository()..summaryToReturn = testSummary(leadBucket: 13);
+
+      await _pumpDashboardScreen(tester, dashboardRepository: dashboardRepo);
+
+      expect(find.text('Lead bucket'), findsOneWidget);
+      expect(find.text('13'), findsOneWidget);
+    });
+
     testWidgets('shows an error state with retry when the summary fails to load', (tester) async {
       final dashboardRepo = FakeDashboardRepository()..summaryError = const NetworkException('Could not reach the server.');
 
       await _pumpDashboardScreen(tester, dashboardRepository: dashboardRepo);
 
       expect(find.text('Could not load your dashboard summary.'), findsOneWidget);
-      // Four sections share dashboardSummaryProvider as of Phase 17
-      // (Overview KPIs, period analytics, pipeline distribution, team
-      // productivity) — a summary failure surfaces an AppRetryView (and
-      // its own "Retry" button) in each of them independently.
-      expect(find.text('Retry'), findsNWidgets(4));
-    });
-
-    testWidgets('splits pending follow-ups into overdue and upcoming previews', (tester) async {
-      final followUpRepo = FakeFollowUpRepository()
-        ..itemsToReturn = [
-          testFollowUp(id: 'fu-1', leadName: 'Overdue Co', isOverdue: true),
-          testFollowUp(id: 'fu-2', leadName: 'Upcoming Co', isOverdue: false),
-        ]
-        ..totalToReturn = 2;
-
-      await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository(), followUpRepository: followUpRepo);
-
-      expect(find.text('Overdue'), findsOneWidget);
-      expect(find.text('Overdue Co'), findsOneWidget);
-      expect(find.text('Upcoming'), findsOneWidget);
-      expect(find.text('Upcoming Co'), findsOneWidget);
-    });
-
-    testWidgets('shows an empty state when there are no pending follow-ups', (tester) async {
-      await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository());
-
-      expect(find.text('No pending follow-ups.'), findsOneWidget);
-    });
-
-    testWidgets('renders the call summary preview', (tester) async {
-      final callRepo = FakeCallRepository()
-        ..itemsToReturn = [testCall(id: 'call-1', leadName: 'Globex')]
-        ..totalToReturn = 1;
-
-      await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository(), callRepository: callRepo);
-
-      expect(find.text('Globex'), findsOneWidget);
-    });
-
-    testWidgets('shows an empty state when there are no calls', (tester) async {
-      await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository());
-
-      expect(find.text('No calls logged yet.'), findsOneWidget);
+      // Three sections share dashboardSummaryProvider (Overview KPIs, period analytics, team
+      // productivity) - a summary failure surfaces an AppRetryView (and its own "Retry" button) in each.
+      expect(find.text('Retry'), findsNWidgets(3));
     });
 
     testWidgets('renders recent activity items', (tester) async {
@@ -144,6 +115,29 @@ void main() {
       await _pumpDashboardScreen(tester, dashboardRepository: dashboardRepo);
 
       expect(find.text('Outbound call — ended'), findsOneWidget);
+    });
+
+    testWidgets('Home lists only the latest 5 activities; Load more opens the full Recent activity page', (tester) async {
+      final dashboardRepo = FakeDashboardRepository()
+        ..activityItemsToReturn = [for (var i = 1; i <= 7; i++) testActivityItem(id: 'call:call-$i', summary: 'Activity number $i')]
+        ..activityTotalToReturn = 7;
+
+      await _pumpDashboardScreen(
+        tester,
+        dashboardRepository: dashboardRepo,
+        extraRoutes: [GoRoute(path: '/app/recent-activity', builder: (context, state) => const RecentActivityScreen())],
+      );
+
+      expect(find.text('Activity number 5'), findsOneWidget);
+      expect(find.text('Activity number 6'), findsNothing);
+      expect(find.text('Follow-ups'), findsNothing);
+      expect(find.text('Calls'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('recent-activity-load-more')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recent activity'), findsWidgets);
+      expect(find.text('Activity number 7'), findsOneWidget);
     });
 
     testWidgets('shows an empty state when there is no recent activity', (tester) async {
@@ -158,33 +152,18 @@ void main() {
       await _pumpDashboardScreen(
         tester,
         dashboardRepository: dashboardRepo,
-        extraRoutes: [GoRoute(path: '/app/leads', builder: (context, state) => const Scaffold(body: Text('LEADS_MARKER')))],
+        extraRoutes: [
+          GoRoute(
+            path: '/app/leads',
+            builder: (context, state) => const Scaffold(body: Text('LEADS_MARKER')),
+          ),
+        ],
       );
 
       await tester.tap(find.text('Active leads'));
       await tester.pumpAndSettle();
 
       expect(find.text('LEADS_MARKER'), findsOneWidget);
-    });
-
-    testWidgets('tapping a follow-up preview navigates to its detail route', (tester) async {
-      final followUpRepo = FakeFollowUpRepository()
-        ..itemsToReturn = [testFollowUp(id: 'fu-1', leadName: 'Acme Corp')]
-        ..totalToReturn = 1;
-
-      await _pumpDashboardScreen(
-        tester,
-        dashboardRepository: FakeDashboardRepository(),
-        followUpRepository: followUpRepo,
-        extraRoutes: [
-          GoRoute(path: '/app/follow-ups/fu-1', builder: (context, state) => const Scaffold(body: Text('FOLLOW_UP_DETAIL_MARKER'))),
-        ],
-      );
-
-      await tester.tap(find.text('Acme Corp'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('FOLLOW_UP_DETAIL_MARKER'), findsOneWidget);
     });
 
     testWidgets('tapping a resolvable recent-activity item navigates to its detail route', (tester) async {
@@ -195,7 +174,12 @@ void main() {
       await _pumpDashboardScreen(
         tester,
         dashboardRepository: dashboardRepo,
-        extraRoutes: [GoRoute(path: '/app/calls/call-1', builder: (context, state) => const Scaffold(body: Text('CALL_DETAIL_MARKER')))],
+        extraRoutes: [
+          GoRoute(
+            path: '/app/calls/call-1',
+            builder: (context, state) => const Scaffold(body: Text('CALL_DETAIL_MARKER')),
+          ),
+        ],
       );
 
       await tester.tap(find.text('Outbound call — ended'));
@@ -255,33 +239,12 @@ void main() {
 
     // ---- Phase 17: pipeline distribution ----
 
-    testWidgets('renders the pipeline distribution from leads_by_status', (tester) async {
-      final dashboardRepo = FakeDashboardRepository()
-        ..summaryToReturn = testSummary(
-          leadsByStatus: const [
-            LeadsByStatusItem(
-              status: LeadStatus(id: 's1', name: 'New', code: 'new', sortOrder: 10, stage: 'in_progress', isDefault: true),
-              count: 4,
-            ),
-            LeadsByStatusItem(
-              status: LeadStatus(id: 's2', name: 'Won', code: 'won', sortOrder: 20, stage: 'closed_won', isDefault: false),
-              count: 1,
-            ),
-          ],
-        );
-
-      await _pumpDashboardScreen(tester, dashboardRepository: dashboardRepo);
-
-      expect(find.text('New'), findsOneWidget);
-      expect(find.text('4'), findsWidgets);
-      expect(find.text('Won'), findsOneWidget);
-      expect(find.text('1'), findsWidgets);
-    });
-
-    testWidgets('shows an empty state when the workspace has no lead statuses', (tester) async {
+    testWidgets('shows the calling funnel with a View all link to the pipeline detail page', (tester) async {
       await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository());
 
-      expect(find.text('No pipeline stages configured yet.'), findsOneWidget);
+      expect(find.text('Pipeline distribution'), findsOneWidget);
+      expect(find.byType(PipelineFunnelView), findsOneWidget);
+      expect(find.text('View all'), findsWidgets);
     });
 
     // ---- Phase 17: team productivity ----
@@ -315,26 +278,38 @@ void main() {
 
     // ---- Phase 17: date range filter ----
 
-    testWidgets('selecting a date-range chip re-fetches the summary with that range', (tester) async {
+    testWidgets('the analytics heading has one calendar icon instead of the preset chips', (tester) async {
+      await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository());
+
+      expect(find.text('Analytics Dashboard'), findsOneWidget);
+      expect(find.byKey(const Key('analytics-date-range')), findsOneWidget);
+      for (final label in ['All time', 'Today', 'This week', 'This month']) {
+        expect(find.text(label), findsNothing);
+      }
+    });
+
+    testWidgets('a custom start-to-end range re-fetches the summary with those dates', (tester) async {
       final dashboardRepo = FakeDashboardRepository();
 
       await _pumpDashboardScreen(tester, dashboardRepository: dashboardRepo);
-      expect(dashboardRepo.lastRange, 'all');
+      expect(dashboardRepo.lastDateFrom, isNull);
 
-      await tester.tap(find.text('This week'));
+      final container = ProviderScope.containerOf(tester.element(find.byType(DashboardScreen)));
+      container.read(dashboardCustomRangeProvider.notifier).state = DateTimeRange(start: DateTime(2026, 12, 7), end: DateTime(2026, 12, 8));
       await tester.pumpAndSettle();
 
-      expect(dashboardRepo.lastRange, 'this_week');
-      expect(find.text('This week'), findsOneWidget);
+      expect(dashboardRepo.lastDateFrom, '2026-12-07');
+      expect(dashboardRepo.lastDateTo, '2026-12-08');
+      expect(find.byKey(const Key('analytics-range-chip')), findsOneWidget);
     });
 
-    testWidgets('the date-range chip row defaults to All time', (tester) async {
+    testWidgets('the period tiles end with the transfer cards instead of calls/follow-ups completed', (tester) async {
       await _pumpDashboardScreen(tester, dashboardRepository: FakeDashboardRepository());
 
-      final chip = tester.widget<ChoiceChip>(
-        find.ancestor(of: find.text('All time'), matching: find.byType(ChoiceChip)),
-      );
-      expect(chip.selected, isTrue);
+      expect(find.text('Total transferred leads'), findsOneWidget);
+      expect(find.text('Transfer requests'), findsOneWidget);
+      expect(find.text('Calls completed'), findsNothing);
+      expect(find.text('Follow-ups completed'), findsNothing);
     });
   });
 }

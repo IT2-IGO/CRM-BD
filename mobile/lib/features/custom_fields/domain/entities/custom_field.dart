@@ -16,21 +16,18 @@ class CustomField {
   });
 
   factory CustomField.fromJson(Map<String, dynamic> json) => CustomField(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        code: json['code'] as String,
-        fieldType: json['field_type'] as String,
-        options: (json['options'] as List? ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(CustomFieldOption.fromJson)
-            .toList()
-          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
-        autoFill: json['auto_fill'] as bool? ?? true,
-        isFilterable: json['is_filterable'] as bool? ?? false,
-        isReadonly: json['is_readonly'] as bool? ?? false,
-        isMandatory: json['is_mandatory'] as bool? ?? false,
-        sortOrder: json['sort_order'] as int? ?? 0,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    code: json['code'] as String,
+    fieldType: json['field_type'] as String,
+    options: (json['options'] as List? ?? const []).cast<Map<String, dynamic>>().map(CustomFieldOption.fromJson).toList()
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
+    autoFill: json['auto_fill'] as bool? ?? true,
+    isFilterable: json['is_filterable'] as bool? ?? false,
+    isReadonly: json['is_readonly'] as bool? ?? false,
+    isMandatory: json['is_mandatory'] as bool? ?? false,
+    sortOrder: json['sort_order'] as int? ?? 0,
+  );
 
   final String id;
   final String name;
@@ -52,10 +49,10 @@ class CustomFieldOption {
   const CustomFieldOption({required this.code, required this.label, this.sortOrder = 0});
 
   factory CustomFieldOption.fromJson(Map<String, dynamic> json) => CustomFieldOption(
-        code: json['code'] as String,
-        label: json['label'] as String? ?? json['code'] as String,
-        sortOrder: json['sort_order'] as int? ?? 0,
-      );
+    code: json['code'] as String,
+    label: json['label'] as String? ?? json['code'] as String,
+    sortOrder: json['sort_order'] as int? ?? 0,
+  );
 
   final String code;
   final String label;

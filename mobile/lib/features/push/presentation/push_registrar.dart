@@ -29,8 +29,8 @@ class PushRegistrar {
     required Stream<AuthState> authChanges,
     required FcmTokenSource source,
     required PushRepository repository,
-  })  : _source = source,
-        _repository = repository {
+  }) : _source = source,
+       _repository = repository {
     _wasAuthed = initialAuth.isAuthenticated;
     _currentToken = initialAuth.user?.accessToken;
     if (_wasAuthed) unawaited(_register(initialAuth.user!.accessToken));
@@ -49,10 +49,10 @@ class PushRegistrar {
   bool _busy = false;
 
   static String get _platform => switch (defaultTargetPlatform) {
-        TargetPlatform.android => 'android',
-        TargetPlatform.iOS => 'ios',
-        _ => 'web',
-      };
+    TargetPlatform.android => 'android',
+    TargetPlatform.iOS => 'ios',
+    _ => 'web',
+  };
 
   void _onAuth(AuthState next) {
     if (next.isAuthenticated && !_wasAuthed) {

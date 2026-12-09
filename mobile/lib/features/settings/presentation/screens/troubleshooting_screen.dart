@@ -41,15 +41,15 @@ class TroubleshootingScreen extends ConsumerWidget {
           Text('Checks', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           checks.when(
-            loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: 32), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: CircularProgressIndicator()),
+            ),
             error: (e, _) => const Text('Could not run the checks. Pull back and try again.'),
             data: (list) => Card(
               child: Column(
                 children: [
-                  for (var i = 0; i < list.length; i++) ...[
-                    if (i > 0) const Divider(height: 1),
-                    _CheckRow(check: list[i]),
-                  ],
+                  for (var i = 0; i < list.length; i++) ...[if (i > 0) const Divider(height: 1), _CheckRow(check: list[i])],
                 ],
               ),
             ),

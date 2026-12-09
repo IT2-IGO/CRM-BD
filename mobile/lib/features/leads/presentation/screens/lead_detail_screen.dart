@@ -62,7 +62,8 @@ class LeadDetailScreen extends ConsumerWidget {
       appBar: brandAppBar(
         title: const Text('Lead details'),
         actions: [
-          if (canEdit) IconButton(icon: const Icon(Icons.edit), tooltip: 'Edit lead', onPressed: () => context.push(RoutePaths.leadEdit(leadId))),
+          if (canEdit)
+            IconButton(icon: const Icon(Icons.edit), tooltip: 'Edit lead', onPressed: () => context.push(RoutePaths.leadEdit(leadId))),
         ],
       ),
       body: _buildBody(context, ref, state),
@@ -91,68 +92,68 @@ class LeadDetailScreen extends ConsumerWidget {
             ref.read(leadActivityControllerProvider(leadId).notifier).refresh(),
           ]),
           child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            _LeadHeaderCard(lead: lead),
-            const SizedBox(height: AppSpacing.sm),
-            _CustomerBanner(leadId: leadId, lead: lead),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                MessagesEntryButton(leadId: leadId),
-                WhatsAppSendButton(
-                  leadName: lead.name,
-                  leadPhone: lead.phone,
-                  leadStatus: lead.status?.name,
-                  assignedMemberName: lead.assignedMember?.fullName,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            DetailInfoRow(label: 'Phone', value: lead.phone ?? '—'),
-            DetailInfoRow(label: 'Email', value: lead.email ?? '—'),
-            CustomFieldRows(customFields: lead.customFields),
-            BuiltInStatusRow(name: lead.status?.name),
-            DetailInfoRow(label: 'Source', value: lead.source?.name ?? '—'),
-            DetailInfoRow(label: 'Priority', value: lead.priority),
-            _AssignmentRow(leadId: leadId, lead: lead),
-            DetailInfoRow(label: 'Created by', value: lead.createdByMember?.fullName ?? '—'),
-            DetailInfoRow(label: 'Created', value: _formatDateTime(lead.createdAt)),
-            DetailInfoRow(label: 'Updated', value: _formatDateTime(lead.updatedAt)),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.sell_outlined, title: 'Tags'),
-            const SizedBox(height: AppSpacing.sm),
-            _TagsSection(leadId: leadId, tags: lead.tags),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.history_outlined, title: 'Assignment history'),
-            const SizedBox(height: AppSpacing.sm),
-            if (state.allocations.isEmpty)
-              const EmptyStateView(icon: Icons.person_pin_circle_outlined, message: 'No assignment history yet.')
-            else
-              ...state.allocations.map((allocation) => _AllocationTile(allocation: allocation)),
-            const SizedBox(height: AppSpacing.lg),
-            _FollowUpsSectionHeader(leadId: leadId),
-            const SizedBox(height: AppSpacing.sm),
-            _FollowUpsSection(leadId: leadId),
-            const SizedBox(height: AppSpacing.lg),
-            _CallsSectionHeader(leadId: leadId),
-            const SizedBox(height: AppSpacing.sm),
-            _CallsSection(leadId: leadId),
-            const SizedBox(height: AppSpacing.lg),
-            DocumentsSection(leadId: leadId),
-            LeadRecordingsSection(leadId: leadId),
-            const SizedBox(height: AppSpacing.lg),
-            LeadAiSection(leadId: leadId),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.timeline_outlined, title: 'Activity'),
-            const SizedBox(height: AppSpacing.sm),
-            _NoteComposer(leadId: leadId),
-            const SizedBox(height: AppSpacing.sm),
-            _ActivityFilterChipsSection(leadId: leadId),
-            const SizedBox(height: AppSpacing.sm),
-            _ActivitySection(leadId: leadId),
-            const SizedBox(height: AppSpacing.xl),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              _LeadHeaderCard(lead: lead),
+              const SizedBox(height: AppSpacing.sm),
+              _CustomerBanner(leadId: leadId, lead: lead),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  MessagesEntryButton(leadId: leadId),
+                  WhatsAppSendButton(
+                    leadName: lead.name,
+                    leadPhone: lead.phone,
+                    leadStatus: lead.status?.name,
+                    assignedMemberName: lead.assignedMember?.fullName,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              DetailInfoRow(label: 'Phone', value: lead.phone ?? '—'),
+              DetailInfoRow(label: 'Email', value: lead.email ?? '—'),
+              CustomFieldRows(customFields: lead.customFields),
+              BuiltInStatusRow(name: lead.status?.name),
+              DetailInfoRow(label: 'Source', value: lead.source?.name ?? '—'),
+              DetailInfoRow(label: 'Priority', value: lead.priority),
+              _AssignmentRow(leadId: leadId, lead: lead),
+              DetailInfoRow(label: 'Created by', value: lead.createdByMember?.fullName ?? '—'),
+              DetailInfoRow(label: 'Created', value: _formatDateTime(lead.createdAt)),
+              DetailInfoRow(label: 'Updated', value: _formatDateTime(lead.updatedAt)),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.sell_outlined, title: 'Tags'),
+              const SizedBox(height: AppSpacing.sm),
+              _TagsSection(leadId: leadId, tags: lead.tags),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.history_outlined, title: 'Assignment history'),
+              const SizedBox(height: AppSpacing.sm),
+              if (state.allocations.isEmpty)
+                const EmptyStateView(icon: Icons.person_pin_circle_outlined, message: 'No assignment history yet.')
+              else
+                ...state.allocations.map((allocation) => _AllocationTile(allocation: allocation)),
+              const SizedBox(height: AppSpacing.lg),
+              _FollowUpsSectionHeader(leadId: leadId),
+              const SizedBox(height: AppSpacing.sm),
+              _FollowUpsSection(leadId: leadId),
+              const SizedBox(height: AppSpacing.lg),
+              _CallsSectionHeader(leadId: leadId),
+              const SizedBox(height: AppSpacing.sm),
+              _CallsSection(leadId: leadId),
+              const SizedBox(height: AppSpacing.lg),
+              DocumentsSection(leadId: leadId),
+              LeadRecordingsSection(leadId: leadId),
+              const SizedBox(height: AppSpacing.lg),
+              LeadAiSection(leadId: leadId),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.timeline_outlined, title: 'Activity'),
+              const SizedBox(height: AppSpacing.sm),
+              _NoteComposer(leadId: leadId),
+              const SizedBox(height: AppSpacing.sm),
+              _ActivityFilterChipsSection(leadId: leadId),
+              const SizedBox(height: AppSpacing.sm),
+              _ActivitySection(leadId: leadId),
+              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         );
@@ -285,18 +286,19 @@ class _CustomerBannerState extends ConsumerState<_CustomerBanner> {
     if (ok) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lead converted to customer.')));
     } else {
-      final message =
-          ref.read(leadDetailControllerProvider(widget.leadId)).errorMessage ?? 'Could not convert this lead.';
+      final message = ref.read(leadDetailControllerProvider(widget.leadId)).errorMessage ?? 'Could not convert this lead.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }
 
-/// Current assignee + Assign/Reassign/Unassign action (Phase 6 §2A/§2C).
-/// Always shown, regardless of the viewer's role — the backend/RLS is
-/// the real permission boundary (Phase 6 §4); a failed attempt surfaces
-/// as a "permission denied" error banner (see _AssignmentSheet), not a
-/// hidden button.
+/// Current assignee, plus an Assign action while the lead has nobody
+/// (Phase 6 §2A). Once a lead is assigned there is no "Change" button:
+/// moving a lead to someone else is done by an admin, not from this
+/// screen. The Assign button is still shown regardless of the viewer's
+/// role — the backend/RLS is the real permission boundary (Phase 6 §4); a
+/// failed attempt surfaces as a "permission denied" error banner (see
+/// _AssignmentSheet), not a hidden button.
 class _AssignmentRow extends ConsumerWidget {
   const _AssignmentRow({required this.leadId, required this.lead});
 
@@ -309,10 +311,7 @@ class _AssignmentRow extends ConsumerWidget {
     return DetailInfoRow(
       label: 'Assigned to',
       value: lead.assignedMember?.fullName ?? 'Unassigned',
-      trailing: TextButton(
-        onPressed: () => _openAssignmentSheet(context, ref),
-        child: Text(isAssigned ? 'Change' : 'Assign'),
-      ),
+      trailing: isAssigned ? null : TextButton(onPressed: () => _openAssignmentSheet(context, ref), child: const Text('Assign')),
     );
   }
 
@@ -474,10 +473,7 @@ class _CallsSection extends ConsumerWidget {
           children: [
             ...preview.map((c) => CallTile(call: c, showLeadName: false)),
             if (calls.length > preview.length)
-              TextButton(
-                onPressed: () => context.push(RoutePaths.callsForLead(leadId)),
-                child: const Text('View all calls'),
-              ),
+              TextButton(onPressed: () => context.push(RoutePaths.callsForLead(leadId)), child: const Text('View all calls')),
           ],
         );
       },
@@ -498,16 +494,9 @@ class _TagsSection extends ConsumerWidget {
       runSpacing: AppSpacing.sm,
       children: [
         ...tags.map(
-          (tag) => Chip(
-            label: Text(tag.name),
-            onDeleted: () => ref.read(leadDetailControllerProvider(leadId).notifier).removeTag(tag),
-          ),
+          (tag) => Chip(label: Text(tag.name), onDeleted: () => ref.read(leadDetailControllerProvider(leadId).notifier).removeTag(tag)),
         ),
-        ActionChip(
-          avatar: const Icon(Icons.add, size: 16),
-          label: const Text('Add tag'),
-          onPressed: () => _showAddTagSheet(context, ref),
-        ),
+        ActionChip(avatar: const Icon(Icons.add, size: 16), label: const Text('Add tag'), onPressed: () => _showAddTagSheet(context, ref)),
       ],
     );
   }
@@ -598,7 +587,10 @@ class _AddTagSheetState extends State<_AddTagSheet> {
             Text('Add a tag', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             if (widget.existingTags.isEmpty)
-              const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: Text('No existing tags yet.'))
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Text('No existing tags yet.'),
+              )
             else
               Wrap(
                 spacing: AppSpacing.sm,
@@ -787,10 +779,7 @@ class _ActivityFilterChipsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(leadActivityControllerProvider(leadId).select((s) => s.filter));
-    return ActivityFilterChips(
-      selected: filter,
-      onChanged: (f) => ref.read(leadActivityControllerProvider(leadId).notifier).setFilter(f),
-    );
+    return ActivityFilterChips(selected: filter, onChanged: (f) => ref.read(leadActivityControllerProvider(leadId).notifier).setFilter(f));
   }
 }
 
@@ -841,7 +830,10 @@ class _ActivitySectionState extends ConsumerState<_ActivitySection> {
     switch (state.status) {
       case TimelineListStatus.initial:
       case TimelineListStatus.loading:
-        return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator());
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: LinearProgressIndicator(),
+        );
       case TimelineListStatus.error:
         return AppRetryView(
           message: state.errorMessage ?? 'Could not load the activity feed.',

@@ -18,14 +18,14 @@ class Message {
   });
 
   factory Message.fromJson(Map<String, dynamic> json) => Message(
-        id: json['id'] as String,
-        workspaceId: json['workspace_id'] as String,
-        conversationId: json['conversation_id'] as String,
-        senderMember: MemberSummary.fromJson(json['sender_member'] as Map<String, dynamic>),
-        body: json['body'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        readAt: json['read_at'] != null ? DateTime.parse(json['read_at'] as String) : null,
-      );
+    id: json['id'] as String,
+    workspaceId: json['workspace_id'] as String,
+    conversationId: json['conversation_id'] as String,
+    senderMember: MemberSummary.fromJson(json['sender_member'] as Map<String, dynamic>),
+    body: json['body'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    readAt: json['read_at'] != null ? DateTime.parse(json['read_at'] as String) : null,
+  );
 
   final String id;
   final String workspaceId;
@@ -36,12 +36,12 @@ class Message {
   final DateTime? readAt;
 
   Message copyWith({DateTime? readAt}) => Message(
-        id: id,
-        workspaceId: workspaceId,
-        conversationId: conversationId,
-        senderMember: senderMember,
-        body: body,
-        createdAt: createdAt,
-        readAt: readAt ?? this.readAt,
-      );
+    id: id,
+    workspaceId: workspaceId,
+    conversationId: conversationId,
+    senderMember: senderMember,
+    body: body,
+    createdAt: createdAt,
+    readAt: readAt ?? this.readAt,
+  );
 }

@@ -87,6 +87,7 @@ flutter:
 
   assets:
     - env/
+    - assets/App Logo/
 
   # Inter (SIL Open Font License — see assets/fonts/OFL.txt), bundled as
   # a local asset rather than pulled at runtime (e.g. via the

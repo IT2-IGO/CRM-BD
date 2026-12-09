@@ -12,19 +12,11 @@ class GlobalErrorHandler {
 
   static void install() {
     FlutterError.onError = (FlutterErrorDetails details) {
-      AppLogger.error(
-        'Uncaught Flutter error: ${details.exceptionAsString()}',
-        error: details.exception,
-        stackTrace: details.stack,
-      );
+      AppLogger.error('Uncaught Flutter error: ${details.exceptionAsString()}', error: details.exception, stackTrace: details.stack);
     };
 
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-      AppLogger.error(
-        'Uncaught platform error',
-        error: error,
-        stackTrace: stack,
-      );
+      AppLogger.error('Uncaught platform error', error: error, stackTrace: stack);
       return true;
     };
   }

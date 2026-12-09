@@ -5,12 +5,7 @@
 enum RealtimeEventType { insert, update, delete }
 
 class RealtimeRecordEvent {
-  const RealtimeRecordEvent({
-    required this.table,
-    required this.type,
-    required this.record,
-    required this.oldRecord,
-  });
+  const RealtimeRecordEvent({required this.table, required this.type, required this.record, required this.oldRecord});
 
   final String table;
   final RealtimeEventType type;

@@ -31,22 +31,32 @@ class MessageTemplateListController extends StateNotifier<MessageTemplateListSta
   }
 
   Future<bool> createTemplate({required String name, required String body}) => _mutate(() async {
-        final context = resolveLeadContext(_ref.read)!;
-        final created = await _repository.createTemplate(accessToken: context.accessToken, workspaceId: context.workspaceId, name: name, body: body);
-        state = state.copyWith(status: MessageTemplateListStatus.success, items: [...state.items, created]);
-      });
+    final context = resolveLeadContext(_ref.read)!;
+    final created = await _repository.createTemplate(
+      accessToken: context.accessToken,
+      workspaceId: context.workspaceId,
+      name: name,
+      body: body,
+    );
+    state = state.copyWith(status: MessageTemplateListStatus.success, items: [...state.items, created]);
+  });
 
   Future<bool> updateTemplate(String templateId, {String? name, String? body}) => _mutate(() async {
-        final context = resolveLeadContext(_ref.read)!;
-        final updated = await _repository.updateTemplate(
-          accessToken: context.accessToken,
-          workspaceId: context.workspaceId,
-          templateId: templateId,
-          name: name,
-          body: body,
-        );
-        state = state.copyWith(items: [for (final t in state.items) if (t.id == templateId) updated else t]);
-      });
+    final context = resolveLeadContext(_ref.read)!;
+    final updated = await _repository.updateTemplate(
+      accessToken: context.accessToken,
+      workspaceId: context.workspaceId,
+      templateId: templateId,
+      name: name,
+      body: body,
+    );
+    state = state.copyWith(
+      items: [
+        for (final t in state.items)
+          if (t.id == templateId) updated else t,
+      ],
+    );
+  });
 
   Future<bool> _mutate(Future<void> Function() action) async {
     if (resolveLeadContext(_ref.read) == null) return false;

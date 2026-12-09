@@ -69,7 +69,9 @@ class _TeamFunnel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _FunnelLoader(
-      async: ref.watch(pipelineReportProvider).whenData(
+      async: ref
+          .watch(pipelineReportProvider)
+          .whenData(
             (report) => _FunnelData(
               scopeLabel: 'Team pipeline',
               counts: [for (final item in report.leadsByStatus) (status: item.status, count: item.count)],
@@ -89,7 +91,9 @@ class _PersonalFunnel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return _FunnelLoader(
-      async: ref.watch(personalReportProvider).whenData(
+      async: ref
+          .watch(personalReportProvider)
+          .whenData(
             (report) => _FunnelData(
               scopeLabel: 'Your pipeline',
               counts: [for (final item in report.pipeline.leadsByStatus) (status: item.status, count: item.count)],
@@ -120,12 +124,12 @@ class _FunnelLoader extends StatelessWidget {
 }
 
 Color _stageColor(String stage) => switch (stage) {
-      'start' => AppColors.accent2,
-      'in_progress' => AppColors.accent,
-      'closed_won' => AppColors.success,
-      'closed_lost' => AppColors.danger,
-      _ => AppColors.cold,
-    };
+  'start' => AppColors.accent2,
+  'in_progress' => AppColors.accent,
+  'closed_won' => AppColors.success,
+  'closed_lost' => AppColors.danger,
+  _ => AppColors.cold,
+};
 
 class _FunnelBody extends ConsumerStatefulWidget {
   const _FunnelBody({required this.data});
@@ -158,11 +162,9 @@ class _FunnelBodyState extends ConsumerState<_FunnelBody> {
         stages: stages,
       );
       final bytes = await buildConversionFunnelPdf(report, font: await loadPdfBaseFont());
-      final saved = await ref.read(fileSaverProvider).saveBytes(
-            fileName: conversionFunnelFileName(filter, now),
-            bytes: bytes,
-            mimeType: 'application/pdf',
-          );
+      final saved = await ref
+          .read(fileSaverProvider)
+          .saveBytes(fileName: conversionFunnelFileName(filter, now), bytes: bytes, mimeType: 'application/pdf');
       if (saved) messenger.showSnackBar(const SnackBar(content: Text('Conversion funnel saved.')));
     } catch (e) {
       AppLogger.warning('Could not save the conversion funnel PDF: $e');
@@ -203,11 +205,27 @@ class _FunnelBodyState extends ConsumerState<_FunnelBody> {
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
-            Expanded(child: AnalyticsStatTile(icon: Icons.verified_outlined, color: AppColors.success, value: '${data.customers}', label: 'Customers')),
+            Expanded(
+              child: AnalyticsStatTile(
+                icon: Icons.verified_outlined,
+                color: AppColors.success,
+                value: '${data.customers}',
+                label: 'Customers',
+              ),
+            ),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: AnalyticsStatTile(icon: Icons.trending_up_outlined, color: AppColors.accent, value: '${data.active}', label: 'In pipeline')),
+            Expanded(
+              child: AnalyticsStatTile(
+                icon: Icons.trending_up_outlined,
+                color: AppColors.accent,
+                value: '${data.active}',
+                label: 'In pipeline',
+              ),
+            ),
             const SizedBox(width: AppSpacing.sm),
-            Expanded(child: AnalyticsStatTile(icon: Icons.thumb_down_alt_outlined, color: AppColors.danger, value: '${data.lost}', label: 'Lost')),
+            Expanded(
+              child: AnalyticsStatTile(icon: Icons.thumb_down_alt_outlined, color: AppColors.danger, value: '${data.lost}', label: 'Lost'),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -256,7 +274,11 @@ class _StageCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(child: Text(stage.label, style: theme.textTheme.titleSmall)),
               Text('${stage.total} · $share%', style: theme.textTheme.labelLarge?.copyWith(color: color)),

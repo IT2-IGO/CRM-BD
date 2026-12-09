@@ -14,13 +14,7 @@ import 'robot_mascot.dart';
 /// - Gently falling and swaying snow particles
 /// - Clean hero caption banner: "Every lead, every call. One clear pipeline."
 class RobotScene extends StatefulWidget {
-  const RobotScene({
-    super.key,
-    required this.state,
-    this.height = 240,
-    this.showCaption = true,
-    this.onErrorCompleted,
-  });
+  const RobotScene({super.key, required this.state, this.height = 240, this.showCaption = true, this.onErrorCompleted});
 
   final MascotState state;
   final double height;
@@ -39,10 +33,7 @@ class _RobotSceneState extends State<RobotScene> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _sceneController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 24),
-    )..repeat();
+    _sceneController = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
 
     // Initialize snow particles
     for (int i = 0; i < 16; i++) {
@@ -78,11 +69,7 @@ class _RobotSceneState extends State<RobotScene> with SingleTickerProviderStateM
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFE7F3FC),
-            Color(0xFFCCE7F9),
-            Color(0xFFAFDBF5),
-          ],
+          colors: [Color(0xFFE7F3FC), Color(0xFFCCE7F9), Color(0xFFAFDBF5)],
         ),
       ),
       child: Stack(
@@ -94,10 +81,7 @@ class _RobotSceneState extends State<RobotScene> with SingleTickerProviderStateM
               animation: _sceneController,
               builder: (context, _) {
                 return CustomPaint(
-                  painter: _WinterScenePainter(
-                    animationValue: _sceneController.value,
-                    particles: _particles,
-                  ),
+                  painter: _WinterScenePainter(animationValue: _sceneController.value, particles: _particles),
                 );
               },
             ),
@@ -106,12 +90,7 @@ class _RobotSceneState extends State<RobotScene> with SingleTickerProviderStateM
           // 2. Interactive Robot Mascot
           Positioned(
             bottom: 8,
-            child: RobotMascot(
-              state: widget.state,
-              width: 165,
-              height: 165,
-              onErrorCompleted: widget.onErrorCompleted,
-            ),
+            child: RobotMascot(state: widget.state, width: 165, height: 165, onErrorCompleted: widget.onErrorCompleted),
           ),
 
           // 3. Hero Caption Overlay
@@ -132,12 +111,7 @@ class _RobotSceneState extends State<RobotScene> with SingleTickerProviderStateM
                     SizedBox(width: 4),
                     Text(
                       'EVERY LEAD, EVERY CALL • ONE CLEAR PIPELINE',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700, letterSpacing: 0.5),
                     ),
                   ],
                 ),
@@ -170,10 +144,7 @@ class _SnowParticle {
 }
 
 class _WinterScenePainter extends CustomPainter {
-  _WinterScenePainter({
-    required this.animationValue,
-    required this.particles,
-  });
+  _WinterScenePainter({required this.animationValue, required this.particles});
 
   final double animationValue;
   final List<_SnowParticle> particles;
@@ -185,10 +156,7 @@ class _WinterScenePainter extends CustomPainter {
       ..shader = RadialGradient(
         center: const Alignment(0, -0.8),
         radius: 0.9,
-        colors: [
-          Colors.white.withValues(alpha: 0.7),
-          Colors.white.withValues(alpha: 0.0),
-        ],
+        colors: [Colors.white.withValues(alpha: 0.7), Colors.white.withValues(alpha: 0.0)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), radialGlow);
 
@@ -251,8 +219,7 @@ class _WinterScenePainter extends CustomPainter {
   }
 
   void _drawClouds(Canvas canvas, Size size, double progress) {
-    final cloudPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85);
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.85);
 
     // Cloud 1
     final c1X = (size.width * 0.15 + progress * size.width * 0.7) % (size.width + 80) - 40;
@@ -273,11 +240,7 @@ class _WinterScenePainter extends CustomPainter {
     canvas.drawCircle(Offset(center.dx + size * 0.7, center.dy + size * 0.2), size * 0.6, paint);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(
-          center: Offset(center.dx, center.dy + size * 0.35),
-          width: size * 2.2,
-          height: size * 0.6,
-        ),
+        Rect.fromCenter(center: Offset(center.dx, center.dy + size * 0.35), width: size * 2.2, height: size * 0.6),
         Radius.circular(size * 0.3),
       ),
       paint,

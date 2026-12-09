@@ -32,7 +32,8 @@ class WhatsAppSendButton extends StatelessWidget {
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => WhatsAppSendSheet(leadName: leadName, leadPhone: leadPhone, leadStatus: leadStatus, assignedMemberName: assignedMemberName),
+        builder: (_) =>
+            WhatsAppSendSheet(leadName: leadName, leadPhone: leadPhone, leadStatus: leadStatus, assignedMemberName: assignedMemberName),
       ),
     );
   }
@@ -63,16 +64,16 @@ class _WhatsAppSendSheetState extends ConsumerState<WhatsAppSendSheet> {
   bool _sending = false;
 
   TemplateVariables get _variables => TemplateVariables(
-        name: widget.leadName,
-        phone: widget.leadPhone,
-        status: widget.leadStatus,
-        assignedMember: widget.assignedMemberName,
-        // "company" isn't a field this CRM's lead model has
-        // (leads/domain/entities/lead.dart) — left unset rather than
-        // mismapped onto an unrelated field; a template using
-        // {{company}} renders it as an empty string, same as any other
-        // variable with no value for this lead (see TemplateVariables).
-      );
+    name: widget.leadName,
+    phone: widget.leadPhone,
+    status: widget.leadStatus,
+    assignedMember: widget.assignedMemberName,
+    // "company" isn't a field this CRM's lead model has
+    // (leads/domain/entities/lead.dart) — left unset rather than
+    // mismapped onto an unrelated field; a template using
+    // {{company}} renders it as an empty string, same as any other
+    // variable with no value for this lead (see TemplateVariables).
+  );
 
   @override
   void initState() {
@@ -138,18 +139,12 @@ class _WhatsAppSendSheetState extends ConsumerState<WhatsAppSendSheet> {
           Row(
             children: [
               Expanded(child: Text('Send WhatsApp message', style: Theme.of(context).textTheme.titleMedium)),
-              TextButton(
-                onPressed: () => context.push(RoutePaths.messageTemplates),
-                child: const Text('Manage templates'),
-              ),
+              TextButton(onPressed: () => context.push(RoutePaths.messageTemplates), child: const Text('Manage templates')),
             ],
           ),
           if (!phoneIsValid) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              'This lead has no valid phone number for WhatsApp.',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            Text('This lead has no valid phone number for WhatsApp.', style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ],
           const SizedBox(height: AppSpacing.sm),
           if (templatesState.items.isNotEmpty)
@@ -167,7 +162,11 @@ class _WhatsAppSendSheetState extends ConsumerState<WhatsAppSendSheet> {
             controller: _messageController,
             maxLines: 5,
             minLines: 3,
-            decoration: const InputDecoration(labelText: 'Message', hintText: 'Type or pick a template above', border: OutlineInputBorder()),
+            decoration: const InputDecoration(
+              labelText: 'Message',
+              hintText: 'Type or pick a template above',
+              border: OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           SizedBox(

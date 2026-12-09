@@ -14,11 +14,11 @@ class LeadImportResult {
   const LeadImportResult({required this.total, required this.created, required this.failed, required this.errors});
 
   factory LeadImportResult.fromJson(Map<String, dynamic> json) => LeadImportResult(
-        total: json['total'] as int? ?? 0,
-        created: json['created'] as int? ?? 0,
-        failed: json['failed'] as int? ?? 0,
-        errors: (json['errors'] as List? ?? const []).cast<Map<String, dynamic>>().map(LeadImportRowError.fromJson).toList(),
-      );
+    total: json['total'] as int? ?? 0,
+    created: json['created'] as int? ?? 0,
+    failed: json['failed'] as int? ?? 0,
+    errors: (json['errors'] as List? ?? const []).cast<Map<String, dynamic>>().map(LeadImportRowError.fromJson).toList(),
+  );
 
   final int total;
   final int created;

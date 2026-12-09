@@ -43,5 +43,4 @@ class FakeDocumentApiDataSource implements DocumentApiDataSource {
     if (errorToThrow != null) throw errorToThrow!;
     return getSignedUrlResponse;
   }
-
 }

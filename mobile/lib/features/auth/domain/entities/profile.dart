@@ -1,12 +1,7 @@
 /// Mirrors the `profiles` table (supabase/migrations/000004_profiles.sql)
 /// exactly — no fields invented beyond what that table has.
 class Profile {
-  const Profile({
-    required this.id,
-    this.fullName,
-    this.phone,
-    this.avatarUrl,
-  });
+  const Profile({required this.id, this.fullName, this.phone, this.avatarUrl});
 
   factory Profile.fromJson(Map<String, dynamic> json) {
     return Profile(

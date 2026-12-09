@@ -10,18 +10,17 @@ Map<String, dynamic> _notificationJson({
   bool isRead = false,
   String? relatedEntityType = 'lead',
   String? relatedEntityId = 'lead-1',
-}) =>
-    {
-      'id': id,
-      'type': type,
-      'title': 'Lead assigned to you',
-      'body': 'Acme Corp',
-      'related_entity_type': relatedEntityType,
-      'related_entity_id': relatedEntityId,
-      'is_read': isRead,
-      'read_at': isRead ? '2026-01-01T09:05:00Z' : null,
-      'created_at': '2026-01-01T09:00:00Z',
-    };
+}) => {
+  'id': id,
+  'type': type,
+  'title': 'Lead assigned to you',
+  'body': 'Acme Corp',
+  'related_entity_type': relatedEntityType,
+  'related_entity_id': relatedEntityId,
+  'is_read': isRead,
+  'read_at': isRead ? '2026-01-01T09:05:00Z' : null,
+  'created_at': '2026-01-01T09:00:00Z',
+};
 
 void main() {
   group('NotificationRepositoryImpl', () {

@@ -6,16 +6,18 @@ import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/pick_date_range.dart';
 import '../../../../core/widgets/widgets.dart';
-import '../../../calls/presentation/screens/call_list_screen.dart' show CallTile, formatCallDateTime;
-import '../../../followups/domain/entities/follow_up.dart';
-import '../../../followups/presentation/screens/follow_up_list_screen.dart' show formatFollowUpDateTime;
+import '../../../activity/presentation/providers/activity_providers.dart' show activityTodaySummaryProvider;
+import '../../../analytics/presentation/widgets/login_analytics_section.dart' show LoginAnalyticsToday;
+import '../../../calls/presentation/screens/call_list_screen.dart' show formatCallDateTime;
+import '../../../transfers/presentation/providers/transfer_providers.dart' show transferHomeProvider;
+import '../../../transfers/presentation/screens/transfer_screens.dart' show transferredInRange;
 import '../../domain/entities/activity_list_state.dart';
 import '../../domain/entities/dashboard_summary.dart';
-import '../../domain/entities/leads_by_status_item.dart';
 import '../../domain/entities/recent_activity_item.dart';
 import '../providers/dashboard_providers.dart';
-import '../widgets/dashboard_date_range_chips.dart';
+import '../widgets/pipeline_funnel_view.dart';
 
 /// Phase 11 — Dashboard & CRM Analytics. Content-only (no Scaffold/AppBar
 /// of its own) — embedded as `AppShellScreen`'s body so the existing
@@ -29,8 +31,9 @@ class DashboardScreen extends ConsumerWidget {
 
   Future<void> _refresh(WidgetRef ref) async {
     ref.invalidate(dashboardSummaryProvider);
-    ref.invalidate(dashboardPendingFollowUpsProvider);
-    ref.invalidate(dashboardRecentCallsProvider);
+    ref.invalidate(dashboardFunnelProvider);
+    ref.invalidate(activityTodaySummaryProvider);
+    ref.invalidate(transferHomeProvider);
     await ref.read(activityListControllerProvider.notifier).refresh();
   }
 
@@ -45,31 +48,19 @@ class DashboardScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           const _SummarySection(),
           const SizedBox(height: AppSpacing.lg),
-          SectionHeader(icon: Icons.date_range_outlined, title: 'Analytics for'),
-          const SizedBox(height: AppSpacing.sm),
-          const _DateRangeSection(),
+          const LoginAnalyticsToday(),
+          const SizedBox(height: AppSpacing.lg),
+          const _AnalyticsHeader(),
           const SizedBox(height: AppSpacing.sm),
           const _PeriodAnalyticsSection(),
           const SizedBox(height: AppSpacing.lg),
-          const SectionHeader(icon: Icons.pie_chart_outline, title: 'Pipeline distribution'),
+          SectionHeader(
+            icon: Icons.pie_chart_outline,
+            title: 'Pipeline distribution',
+            action: TextButton(onPressed: () => context.push(RoutePaths.pipeline), child: const Text('View all')),
+          ),
           const SizedBox(height: AppSpacing.sm),
           const _PipelineDistributionSection(),
-          const SizedBox(height: AppSpacing.lg),
-          SectionHeader(
-            icon: Icons.event_note_outlined,
-            title: 'Follow-ups',
-            action: TextButton(onPressed: () => context.push(RoutePaths.followUps), child: const Text('View all')),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const _FollowUpsSection(),
-          const SizedBox(height: AppSpacing.lg),
-          SectionHeader(
-            icon: Icons.call_outlined,
-            title: 'Calls',
-            action: TextButton(onPressed: () => context.push(RoutePaths.calls), child: const Text('View all')),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const _CallSummarySection(),
           const SizedBox(height: AppSpacing.lg),
           const SectionHeader(icon: Icons.leaderboard_outlined, title: 'Team productivity'),
           const SizedBox(height: AppSpacing.sm),
@@ -96,11 +87,12 @@ class _SummarySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     return summaryAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load your dashboard summary.',
-        onRetry: () => ref.invalidate(dashboardSummaryProvider),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
       ),
+      error: (error, stackTrace) =>
+          AppRetryView(message: 'Could not load your dashboard summary.', onRetry: () => ref.invalidate(dashboardSummaryProvider)),
       data: (summary) => _KpiGrid(summary: summary),
     );
   }
@@ -118,11 +110,17 @@ class _KpiGrid extends StatelessWidget {
       _KpiTileData('New leads', summary.newLeads, Icons.person_add_alt_outlined, AppColors.accent, RoutePaths.leads),
       _KpiTileData('Customers', summary.customers, Icons.verified_outlined, AppColors.success, null),
       _KpiTileData('Pending follow-ups', summary.pendingFollowUps, Icons.event_note_outlined, AppColors.accent, RoutePaths.followUps),
-      _KpiTileData('Overdue follow-ups', summary.overdueFollowUps, Icons.warning_amber_outlined, Theme.of(context).colorScheme.error, RoutePaths.followUps),
+      _KpiTileData(
+        'Overdue follow-ups',
+        summary.overdueFollowUps,
+        Icons.warning_amber_outlined,
+        Theme.of(context).colorScheme.error,
+        RoutePaths.followUps,
+      ),
       _KpiTileData('Completed follow-ups', summary.completedFollowUps, Icons.check_circle_outline, AppColors.success, RoutePaths.followUps),
       _KpiTileData('Total calls', summary.totalCalls, Icons.call_outlined, AppColors.gold, RoutePaths.calls),
       _KpiTileData("Today's calls", summary.todaysCalls, Icons.today_outlined, AppColors.gold, RoutePaths.calls),
-      _KpiTileData('Unread notifications', summary.unreadNotifications, Icons.notifications_none_outlined, AppColors.success, RoutePaths.notifications),
+      _KpiTileData('Lead bucket', summary.leadBucket, Icons.inventory_2_outlined, AppColors.violet, RoutePaths.leadBucket),
     ];
     // A plain Column-of-Rows rather than GridView.count: a fixed
     // two-column stat layout doesn't need a whole scrollable-grid
@@ -205,7 +203,10 @@ class _KpiCard extends StatelessWidget {
                 width: 28,
                 height: 28,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: data.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.standard * 0.6)),
+                decoration: BoxDecoration(
+                  color: data.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.standard * 0.6),
+                ),
                 child: Icon(data.icon, size: 16, color: data.color),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -219,86 +220,41 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-/// Pending/overdue follow-up previews (Phase 11 §"pending follow-ups"/
-/// "overdue follow-ups") — one fetch (`dashboardPendingFollowUpsProvider`,
-/// reusing the existing Phase 7 follow-ups repository), split
-/// client-side by the `isOverdue` flag the backend already computes.
-class _FollowUpsSection extends ConsumerWidget {
-  const _FollowUpsSection();
+/// "Analytics Dashboard" heading with one calendar icon: it opens the start-to-end date picker, and the
+/// chosen dates (with a clear button) show under the heading. Everything below it follows the dates.
+class _AnalyticsHeader extends ConsumerWidget {
+  const _AnalyticsHeader();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final followUpsAsync = ref.watch(dashboardPendingFollowUpsProvider);
-    return followUpsAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load follow-ups.',
-        onRetry: () => ref.invalidate(dashboardPendingFollowUpsProvider),
-      ),
-      data: (followUps) {
-        if (followUps.isEmpty) {
-          return const EmptyStateView(icon: Icons.event_note_outlined, message: 'No pending follow-ups.');
-        }
-        final overdue = followUps.where((f) => f.isOverdue).take(5).toList();
-        final upcoming = followUps.where((f) => !f.isOverdue).take(5).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (overdue.isNotEmpty) ...[
-              Text('Overdue', style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.error)),
-              ...overdue.map((f) => _FollowUpPreviewTile(followUp: f)),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            Text('Upcoming', style: Theme.of(context).textTheme.labelLarge),
-            if (upcoming.isEmpty)
-              const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.xs), child: Text('Nothing else due soon.'))
-            else
-              ...upcoming.map((f) => _FollowUpPreviewTile(followUp: f)),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _FollowUpPreviewTile extends StatelessWidget {
-  const _FollowUpPreviewTile({required this.followUp});
-
-  final FollowUp followUp;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tone = followUp.isOverdue ? theme.colorScheme.error : theme.colorScheme.secondary;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      leading: CircleAvatar(
-        radius: 14,
-        backgroundColor: tone.withValues(alpha: 0.12),
-        child: Icon(followUp.isOverdue ? Icons.warning_amber_outlined : Icons.event_note_outlined, size: 14, color: tone),
-      ),
-      title: Text(followUp.lead.name, style: theme.textTheme.bodyMedium),
-      subtitle: Text('${followUp.type} • ${formatFollowUpDateTime(followUp.dueAt)}', style: theme.textTheme.bodySmall),
-      onTap: () => context.push(RoutePaths.followUpDetail(followUp.id)),
-    );
-  }
-}
-
-/// Phase 17 §"Date Range" — the chip row that drives every period metric
-/// below it (`_PeriodAnalyticsSection`, `_PipelineDistributionSection`,
-/// `_TeamProductivitySection`) by writing `dashboardDateRangeProvider`,
-/// which `dashboardSummaryProvider` already watches — selecting a chip
-/// re-fetches the summary automatically, no manual invalidate needed.
-class _DateRangeSection extends ConsumerWidget {
-  const _DateRangeSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(dashboardDateRangeProvider);
-    return DashboardDateRangeChips(
-      selected: selected,
-      onChanged: (range) => ref.read(dashboardDateRangeProvider.notifier).state = range,
+    final range = ref.watch(dashboardCustomRangeProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionHeader(
+          icon: Icons.date_range_outlined,
+          title: 'Analytics Dashboard',
+          action: IconButton(
+            key: const Key('analytics-date-range'),
+            tooltip: 'Select dates',
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () async {
+              final picked = await pickDateRange(context, initial: range);
+              if (picked != null) ref.read(dashboardCustomRangeProvider.notifier).state = picked;
+            },
+          ),
+        ),
+        if (range != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: InputChip(
+              key: const Key('analytics-range-chip'),
+              avatar: const Icon(Icons.calendar_month_outlined, size: 18),
+              label: Text(formatDateRange(range)),
+              onDeleted: () => ref.read(dashboardCustomRangeProvider.notifier).state = null,
+            ),
+          ),
+      ],
     );
   }
 }
@@ -314,12 +270,15 @@ class _PeriodAnalyticsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     return summaryAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load your period analytics.',
-        onRetry: () => ref.invalidate(dashboardSummaryProvider),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
       ),
+      error: (error, stackTrace) =>
+          AppRetryView(message: 'Could not load your period analytics.', onRetry: () => ref.invalidate(dashboardSummaryProvider)),
       data: (summary) {
+        final home = ref.watch(transferHomeProvider).valueOrNull;
+        final transferred = home == null ? 0 : transferredInRange(home.transferred, ref.watch(dashboardCustomRangeProvider)).length;
         final tiles = [
           _KpiTileData('Leads created', summary.leadsCreatedInRange, Icons.person_add_alt_outlined, AppColors.accent, RoutePaths.leads),
           _KpiTileData('Converted', summary.convertedLeadsInRange, Icons.verified_outlined, AppColors.success, null),
@@ -332,13 +291,21 @@ class _PeriodAnalyticsSection extends ConsumerWidget {
             displayOverride: '${(summary.conversionRate * 100).round()}%',
           ),
           _KpiTileData('Calls connected', summary.callsConnectedInRange, Icons.phone_in_talk_outlined, AppColors.gold, RoutePaths.calls),
-          _KpiTileData('Calls completed', summary.callsCompletedInRange, Icons.call_end_outlined, AppColors.gold, RoutePaths.calls),
           _KpiTileData(
-            'Follow-ups completed',
-            summary.completedFollowUpsInRange,
-            Icons.task_alt_outlined,
+            'Total transferred leads',
+            transferred,
+            Icons.swap_horiz,
             AppColors.accent,
-            RoutePaths.followUps,
+            RoutePaths.transferredLeads,
+            displayOverride: home == null ? '–' : null,
+          ),
+          _KpiTileData(
+            'Transfer requests',
+            home?.openRequestCount ?? 0,
+            Icons.pending_actions_outlined,
+            AppColors.gold,
+            RoutePaths.transferRequests,
+            displayOverride: home == null ? '–' : null,
           ),
         ];
         return Column(children: _kpiRows(tiles));
@@ -347,70 +314,22 @@ class _PeriodAnalyticsSection extends ConsumerWidget {
   }
 }
 
-/// Pipeline distribution (Phase 17 §"Pipeline metrics") — leads grouped
-/// by the workspace's own `lead_statuses`, same status objects/order the
-/// Phase 12 pipeline board already uses. A plain proportional bar per
-/// row (a `Container` sized by `count / max`) rather than a charting
-/// package — §"DO NOT add a chart library just for this phase."
+/// Pipeline distribution: the six-stage sales funnel (Allocated, Called, Connected, Interested, Converted,
+/// Not interested) as distinct-lead counts. "View all" opens the Pipeline board.
 class _PipelineDistributionSection extends ConsumerWidget {
   const _PipelineDistributionSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final summaryAsync = ref.watch(dashboardSummaryProvider);
-    return summaryAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load the pipeline distribution.',
-        onRetry: () => ref.invalidate(dashboardSummaryProvider),
+    final funnelAsync = ref.watch(dashboardFunnelProvider);
+    return funnelAsync.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: LinearProgressIndicator(),
       ),
-      data: (summary) {
-        final columns = summary.leadsByStatus;
-        if (columns.isEmpty) {
-          return const EmptyStateView(icon: Icons.pie_chart_outline, message: 'No pipeline stages configured yet.');
-        }
-        final maxCount = columns.map((c) => c.count).fold(0, (a, b) => a > b ? a : b);
-        return Column(children: columns.map((c) => _PipelineStatusBar(item: c, maxCount: maxCount)).toList());
-      },
-    );
-  }
-}
-
-class _PipelineStatusBar extends StatelessWidget {
-  const _PipelineStatusBar({required this.item, required this.maxCount});
-
-  final LeadsByStatusItem item;
-  final int maxCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final fraction = maxCount > 0 ? item.count / maxCount : 0.0;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(item.status.name, style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.standard * 0.4),
-                child: LinearProgressIndicator(
-                  value: fraction,
-                  minHeight: 8,
-                  backgroundColor: theme.colorScheme.outline.withValues(alpha: 0.15),
-                  valueColor: AlwaysStoppedAnimation(theme.colorScheme.secondary),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: 28, child: Text('${item.count}', style: theme.textTheme.bodyMedium, textAlign: TextAlign.end)),
-        ],
-      ),
+      error: (error, stackTrace) =>
+          AppRetryView(message: 'Could not load the pipeline distribution.', onRetry: () => ref.invalidate(dashboardFunnelProvider)),
+      data: (funnel) => PipelineFunnelView(funnel: funnel),
     );
   }
 }
@@ -429,11 +348,12 @@ class _TeamProductivitySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     return summaryAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load team productivity.',
-        onRetry: () => ref.invalidate(dashboardSummaryProvider),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: LinearProgressIndicator(),
       ),
+      error: (error, stackTrace) =>
+          AppRetryView(message: 'Could not load team productivity.', onRetry: () => ref.invalidate(dashboardSummaryProvider)),
       data: (summary) {
         final rows = summary.teamProductivity;
         if (rows.isEmpty) {
@@ -462,30 +382,6 @@ class _TeamProductivitySection extends ConsumerWidget {
             ],
           ),
         );
-      },
-    );
-  }
-}
-
-/// Call summary (Phase 11 §"call summary") — the today's/total-calls
-/// counts already live in the KPI grid above; this section previews the
-/// most recent calls, reusing the existing `CallTile` widget unchanged
-/// (Phase 9) rather than a third call-row implementation.
-class _CallSummarySection extends ConsumerWidget {
-  const _CallSummarySection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final callsAsync = ref.watch(dashboardRecentCallsProvider);
-    return callsAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
-      error: (error, stackTrace) => AppRetryView(
-        message: 'Could not load calls.',
-        onRetry: () => ref.invalidate(dashboardRecentCallsProvider),
-      ),
-      data: (calls) {
-        if (calls.isEmpty) return const EmptyStateView(icon: Icons.call_outlined, message: 'No calls logged yet.');
-        return Column(children: calls.map((c) => CallTile(call: c)).toList());
       },
     );
   }
@@ -534,6 +430,9 @@ String? resolveActivityRoute(RecentActivityItem item) {
   }
 }
 
+/// How many of the latest activities Home lists before "Load more".
+const int _homeActivityCount = 5;
+
 class _RecentActivitySection extends ConsumerStatefulWidget {
   const _RecentActivitySection();
 
@@ -548,7 +447,10 @@ class _RecentActivitySectionState extends ConsumerState<_RecentActivitySection> 
     switch (state.status) {
       case ActivityListStatus.initial:
       case ActivityListStatus.loading:
-        return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: Center(child: CircularProgressIndicator()));
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Center(child: CircularProgressIndicator()),
+        );
 
       case ActivityListStatus.error:
         return AppRetryView(
@@ -562,18 +464,20 @@ class _RecentActivitySectionState extends ConsumerState<_RecentActivitySection> 
       case ActivityListStatus.success:
       case ActivityListStatus.refreshing:
       case ActivityListStatus.loadingMore:
+        // Home shows only the latest few; the button opens the full log.
+        final latest = state.items.take(_homeActivityCount).toList();
+        final hasMoreThanShown = state.items.length > _homeActivityCount || state.hasMore;
         return Column(
           children: [
-            ...state.items.map((item) => _ActivityTile(item: item)),
-            if (state.hasMore)
+            ...latest.map((item) => RecentActivityTile(item: item)),
+            if (hasMoreThanShown)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: state.status == ActivityListStatus.loadingMore
-                    ? const Center(child: CircularProgressIndicator())
-                    : OutlinedButton(
-                        onPressed: () => ref.read(activityListControllerProvider.notifier).loadMore(),
-                        child: const Text('Load more'),
-                      ),
+                child: OutlinedButton(
+                  key: const Key('recent-activity-load-more'),
+                  onPressed: () => context.push(RoutePaths.recentActivity),
+                  child: const Text('Load more'),
+                ),
               ),
           ],
         );
@@ -581,8 +485,8 @@ class _RecentActivitySectionState extends ConsumerState<_RecentActivitySection> 
   }
 }
 
-class _ActivityTile extends StatelessWidget {
-  const _ActivityTile({required this.item});
+class RecentActivityTile extends StatelessWidget {
+  const RecentActivityTile({super.key, required this.item});
 
   final RecentActivityItem item;
 
@@ -594,7 +498,11 @@ class _ActivityTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       dense: true,
-      leading: CircleAvatar(radius: 16, backgroundColor: color.withValues(alpha: 0.12), child: Icon(icon, size: 16, color: color)),
+      leading: CircleAvatar(
+        radius: 16,
+        backgroundColor: color.withValues(alpha: 0.12),
+        child: Icon(icon, size: 16, color: color),
+      ),
       title: Text(item.summary, style: theme.textTheme.bodyMedium),
       subtitle: Text(
         [if (item.actorMember != null) item.actorMember!.displayName, formatCallDateTime(item.occurredAt)].join(' • '),

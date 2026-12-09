@@ -25,14 +25,16 @@ import 'fake_lead_repository.dart';
 /// Same pumping helper/shape as lead_assignment_ui_test.dart, which
 /// exercises the same screen's assignment action.
 Future<void> _pumpLeadDetailScreen(WidgetTester tester, {required FakeLeadRepository leadRepository}) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const LeadDetailScreen(leadId: 'l1')),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LeadDetailScreen(leadId: 'l1'),
+      ),
       GoRoute(path: '/app/customers/:id', builder: (context, state) => Text('Customer 360: ${state.pathParameters['id']}')),
     ],
   );
@@ -165,7 +167,7 @@ void main() {
     // Existing Lead Detail behavior (assignment row) is still present
     // alongside the new conversion action — no redesign.
     expect(find.text('Rep One'), findsOneWidget);
-    expect(find.text('Change'), findsOneWidget);
+    expect(find.text('Change'), findsNothing); // an assigned lead has no "Change" button
     expect(find.text('Convert to Customer'), findsOneWidget);
 
     // Deleting a lead is an admin-only action (done in the admin web): the app offers no delete.

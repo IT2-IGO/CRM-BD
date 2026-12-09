@@ -19,12 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   GlobalErrorHandler.install();
 
-  final flavor = AppFlavor.fromName(
-    const String.fromEnvironment(
-      'FLAVOR',
-      defaultValue: 'development',
-    ),
-  );
+  final flavor = AppFlavor.fromName(const String.fromEnvironment('FLAVOR', defaultValue: 'development'));
 
   await AppConfig.load(flavor: flavor);
   await SupabaseService.initialize();

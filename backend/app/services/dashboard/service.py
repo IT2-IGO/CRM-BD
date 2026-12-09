@@ -1,14 +1,18 @@
+import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
+from postgrest.exceptions import APIError
 from supabase import Client
 
 from app.core.exceptions import ValidationError
 from app.core.timeparse import parse_supabase_datetime
 from app.repositories.allocations import AllocationRepository
 from app.repositories.calls import CallRepository
+from app.repositories.custom_fields import CustomFieldRepository, CustomFieldValueRepository
 from app.repositories.followups import FollowUpRepository
 from app.repositories.lead_reference import InteractionRepository, LeadStatusRepository, MemberRepository
 from app.repositories.leads import LeadRepository
@@ -26,10 +30,10 @@ from app.services.customer360.service import CustomerService
 _DATE_RANGES = {"all", "today", "this_week", "this_month"}
 
 # The summary is dozens of small, independent count queries, run side by side instead of one after
-# another. Supabase closes a connection that carries too many simultaneous requests ("Server
-# disconnected"), so the number running at once is capped. Tasks never wait on other pool tasks, so
-# the pool cannot deadlock.
-_POOL = ThreadPoolExecutor(max_workers=6, thread_name_prefix="dash")
+# another. The number running at once is capped (the backend's shared HTTP/1.1 connection pool,
+# app/core/supabase_client.py, allows up to 40 connections, and several requests share this pool).
+# Tasks never wait on other pool tasks, so the pool cannot deadlock.
+_POOL = ThreadPoolExecutor(max_workers=12, thread_name_prefix="dash")
 
 
 def _run_all(tasks):
@@ -37,6 +41,51 @@ def _run_all(tasks):
     first error is raised (as it would have been when run one by one)."""
     futures = [_POOL.submit(t) for t in tasks]
     return [f.result() for f in futures]
+
+
+logger = logging.getLogger(__name__)
+
+# Postgres "query_canceled" - what Supabase raises when a statement runs past its time limit.
+_STATEMENT_TIMEOUT_CODE = "57014"
+
+# "Function not found": PostgREST's PGRST202 (not in its schema cache) and Postgres's 42883.
+_FUNCTION_MISSING_CODES = {"PGRST202", "42883"}
+
+# Every key of the summary (see supabase/migrations/000035_dashboard_summary.sql); a database result
+# missing any of them is not used.
+_SUMMARY_KEYS = frozenset(
+    {
+        "total_active_leads", "new_leads", "customers", "pending_follow_ups", "overdue_follow_ups",
+        "completed_follow_ups", "total_calls", "todays_calls", "unread_notifications", "range",
+        "leads_created_in_range", "converted_leads_in_range", "conversion_rate", "calls_connected_in_range",
+        "calls_completed_in_range", "completed_follow_ups_in_range", "leads_by_status", "team_productivity",
+    }
+)
+
+# After the SQL function fails (missing / too slow), go straight to the separate queries for this long
+# instead of paying for a failing call on every request. A single float: a race only costs one extra try.
+_RPC_BACKOFF_SECONDS = 60.0
+_rpc_retry_at = 0.0
+
+
+def _degrade_on_timeout(task, default, skipped: list[str], label: str):
+    """Wraps one query so that a database statement timeout yields `default` instead of failing the
+    whole request. `calls` counts are exact counts through row-level security, which can run past
+    Supabase's time limit on a large table; one slow count must not blank the entire dashboard.
+    Any other error still propagates unchanged. `label` is appended to `skipped` (a plain list:
+    appends are thread-safe) so the caller can flag the response as partial."""
+
+    def run():
+        try:
+            return task()
+        except APIError as e:
+            if getattr(e, "code", None) != _STATEMENT_TIMEOUT_CODE:
+                raise
+            logger.warning("Dashboard query timed out and was skipped: %s", label)
+            skipped.append(label)
+            return default
+
+    return run
 
 
 def _iso(value: datetime) -> str:
@@ -106,18 +155,101 @@ class DashboardService:
         self._interactions = InteractionRepository(client)
         self._allocations = AllocationRepository(client)
         self._members = MemberRepository(client)
+        self._values = CustomFieldValueRepository(client)
 
     # ---- summary (§"Backend") ----
 
-    def get_summary(self, workspace_id: UUID, *, range_key: str = "all") -> dict[str, Any]:
+    def get_summary(
+        self,
+        workspace_id: UUID,
+        *,
+        range_key: str = "all",
+        date_from: date | None = None,
+        date_to: date | None = None,
+    ) -> dict[str, Any]:
+        summary = dict(self._core_summary(workspace_id, range_key=range_key, date_from=date_from, date_to=date_to))
+        summary["lead_bucket"] = self._lead_bucket_count(workspace_id)
+        return summary
+
+    def _lead_bucket_count(self, workspace_id: UUID) -> int:
+        """Leads that have been called (leads.first_called_at, migration 000037). 0 until that is applied."""
+        try:
+            return self._leads.list_for_workspace(workspace_id, called=True, limit=1)[1]
+        except APIError as e:
+            logger.warning("Could not count the lead bucket (is migration 000037 applied?): %s", e)
+            return 0
+
+    def _core_summary(
+        self,
+        workspace_id: UUID,
+        *,
+        range_key: str = "all",
+        date_from: date | None = None,
+        date_to: date | None = None,
+    ) -> dict[str, Any]:
+        if date_from is not None or date_to is not None:
+            # A custom calendar range (UTC days, both ends included). The SQL function only knows the named
+            # ranges, so this always uses the separate queries.
+            start = date_from or date_to
+            end = date_to or date_from
+            if end < start:
+                raise ValidationError("date_to must not be before date_from.")
+            return self._get_summary_by_queries(workspace_id, range_key="custom", custom=(start, end))
         if range_key not in _DATE_RANGES:
             # Defensive - the route already validates this via a Query pattern constraint; a
             # service-level caller gets the same guarantee rather than an obscure downstream error.
             raise ValidationError(f"range must be one of {sorted(_DATE_RANGES)}.")
 
+        # Preferred: the whole summary from ONE database call (supabase/migrations/000035). It runs as
+        # the caller, so row-level security scopes every number exactly as the separate queries below
+        # do. Anything unexpected falls back to those queries, so this is safe to deploy before or
+        # after the SQL is applied.
+        from_database = self._summary_from_database(workspace_id, range_key)
+        if from_database is not None:
+            return from_database
+        return self._get_summary_by_queries(workspace_id, range_key=range_key)
+
+    def _summary_from_database(self, workspace_id: UUID, range_key: str) -> dict[str, Any] | None:
+        """The summary from the `dashboard_summary` SQL function, or None when it can't be used (not
+        installed yet, ran past the database's time limit, or returned something unexpected)."""
+        global _rpc_retry_at
+        if time.monotonic() < _rpc_retry_at:
+            return None
+        try:
+            data = self._client.rpc("dashboard_summary", {"p_workspace_id": str(workspace_id), "p_range": range_key}).execute().data
+        except APIError as e:
+            code = getattr(e, "code", None)
+            if code in _FUNCTION_MISSING_CODES:
+                logger.warning("dashboard_summary() is not installed in the database yet; using the separate queries.")
+            elif code == _STATEMENT_TIMEOUT_CODE:
+                logger.warning("dashboard_summary() ran past the database's time limit; using the separate queries.")
+            else:
+                raise
+            # Don't retry a call that just failed on every request.
+            _rpc_retry_at = time.monotonic() + _RPC_BACKOFF_SECONDS
+            return None
+        if not isinstance(data, dict) or not _SUMMARY_KEYS <= data.keys():
+            logger.warning("dashboard_summary() returned an unexpected result; using the separate queries.")
+            return None
+        return data
+
+    def _get_summary_by_queries(
+        self,
+        workspace_id: UUID,
+        *,
+        range_key: str = "all",
+        custom: tuple[date, date] | None = None,
+    ) -> dict[str, Any]:
+        """The summary built from many separate count queries (the original method; also the fallback)."""
         now = datetime.now(timezone.utc)
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        since, until = _range_bounds(range_key, now)
+        if custom is not None:
+            since = datetime.combine(custom[0], datetime.min.time(), tzinfo=timezone.utc)
+            until = datetime.combine(custom[1], datetime.min.time(), tzinfo=timezone.utc) + timedelta(days=1)
+        else:
+            since, until = _range_bounds(range_key, now)
+        # Leads' upper bound is inclusive (`created_to`), the others' exclusive.
+        created_to = (until - timedelta(microseconds=1)) if until is not None else None
         since_iso, until_iso = _iso_or_none(since), _iso_or_none(until)
 
         # Step 1: the few lookups the counts below depend on.
@@ -130,6 +262,11 @@ class DashboardService:
         )
         default_status = next((st for st in statuses if st.get("is_default")), None)
 
+        skipped: list[str] = []
+
+        def calls_count(task, label):
+            return _degrade_on_timeout(task, 0, skipped, label)
+
         # Step 2: every count, side by side. Run one after another, each waiting on a network round
         # trip to Supabase, they took seconds; together they take about as long as the slowest few.
         fixed = [
@@ -137,7 +274,7 @@ class DashboardService:
             lambda: self._leads.list_for_workspace(workspace_id, is_customer=True, limit=1)[1],  # 1 customers
             lambda: self._follow_ups.list_for_workspace(workspace_id, status="pending", limit=1)[1],  # 2
             lambda: self._follow_ups.list_for_workspace(workspace_id, status="completed", limit=1)[1],  # 3
-            lambda: self._calls.list_for_workspace(workspace_id, limit=1)[1],  # 4 total_calls
+            calls_count(lambda: self._calls.list_for_workspace(workspace_id, limit=1)[1], "total_calls"),  # 4
             lambda: self._notifications.list_for_workspace(
                 workspace_id, recipient_member_id, is_read=False, limit=1
             )[1],  # 5 unread_notifications
@@ -147,19 +284,25 @@ class DashboardService:
             if default_status
             else (lambda: 0),  # 6 new_leads
             lambda: self._follow_ups.count_overdue(workspace_id, _iso(now)),  # 7
-            lambda: self._calls.count_since(workspace_id, _iso(today_start)),  # 8 todays_calls
+            calls_count(lambda: self._calls.count_since(workspace_id, _iso(today_start)), "todays_calls"),  # 8
             # Period analytics (Phase 17)
-            lambda: self._leads.list_for_workspace(workspace_id, created_from=since, limit=1)[1],  # 9
+            lambda: self._leads.list_for_workspace(workspace_id, created_from=since, created_to=created_to, limit=1)[1],  # 9
             lambda: self._leads.count_converted(workspace_id, since=since_iso, until=until_iso),  # 10
-            lambda: self._calls.count_filtered(
-                workspace_id, since=since_iso, until=until_iso, states=["CONNECTED", "ENDED"]
+            calls_count(
+                lambda: self._calls.count_filtered(
+                    workspace_id, since=since_iso, until=until_iso, states=["CONNECTED", "ENDED"]
+                ),
+                "calls_connected_in_range",
             ),  # 11
-            lambda: self._calls.count_filtered(workspace_id, since=since_iso, until=until_iso, states=["ENDED"]),  # 12
+            calls_count(
+                lambda: self._calls.count_filtered(workspace_id, since=since_iso, until=until_iso, states=["ENDED"]),
+                "calls_completed_in_range",
+            ),  # 12
             lambda: self._follow_ups.count_completed(workspace_id, since=since_iso, until=until_iso),  # 13
         ]
         per_status = [
             (lambda st=st: self._leads.list_for_workspace(
-                workspace_id, status_id=st["id"], created_from=since, limit=1
+                workspace_id, status_id=st["id"], created_from=since, created_to=created_to, limit=1
             )[1])
             for st in statuses
         ]
@@ -168,11 +311,14 @@ class DashboardService:
             member_id = member["id"]
             per_member += [
                 (lambda mid=member_id: self._leads.list_for_workspace(
-                    workspace_id, assigned_member_id=mid, created_from=since, limit=1
+                    workspace_id, assigned_member_id=mid, created_from=since, created_to=created_to, limit=1
                 )[1]),
-                (lambda mid=member_id: self._calls.count_filtered(
-                    workspace_id, agent_member_id=mid, since=since_iso, until=until_iso
-                )),
+                calls_count(
+                    lambda mid=member_id: self._calls.count_filtered(
+                        workspace_id, agent_member_id=mid, since=since_iso, until=until_iso
+                    ),
+                    "team_productivity_calls",
+                ),
                 (lambda mid=member_id: self._follow_ups.count_completed(
                     workspace_id, assigned_member_id=mid, since=since_iso, until=until_iso
                 )),
@@ -183,7 +329,7 @@ class DashboardService:
         member_counts = results[len(fixed) + len(per_status) :]
 
         leads_created, converted = fixed_results[9], fixed_results[10]
-        return {
+        summary = {
             "total_active_leads": fixed_results[0],
             "new_leads": fixed_results[6],
             "customers": fixed_results[1],
@@ -203,6 +349,90 @@ class DashboardService:
             # Pipeline distribution: of the leads created in the window, how many sit in each stage.
             "leads_by_status": [{"status": st, "count": c} for st, c in zip(statuses, status_counts)],
             "team_productivity": self._productivity_rows(members, member_counts),
+        }
+        if skipped:
+            # Only present when a calls count timed out, so a healthy response is unchanged.
+            summary["partial"] = True
+        return summary
+
+    def get_funnel(
+        self, workspace_id: UUID, *, date_from: date | None = None, date_to: date | None = None
+    ) -> dict[str, int]:
+        """Distinct-lead funnel: leads allocated, called, connected, then those sitting in the
+        Interested / Converted / Not interested statuses. A date window (UTC days, both ends included)
+        limits leads by creation date and calls by start time."""
+        since = until = created_to = None
+        if date_from is not None or date_to is not None:
+            start = date_from or date_to
+            end = date_to or date_from
+            if end < start:
+                raise ValidationError("date_to must not be before date_from.")
+            since = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
+            until = datetime.combine(end, datetime.min.time(), tzinfo=timezone.utc) + timedelta(days=1)
+            created_to = until - timedelta(microseconds=1)
+        since_iso, until_iso = _iso_or_none(since), _iso_or_none(until)
+
+        statuses, fields = _run_all(
+            [
+                lambda: self._statuses.list_for_workspace(workspace_id),
+                lambda: CustomFieldRepository(self._client).list_for_workspace(workspace_id),
+            ]
+        )
+        by_name = {str(st.get("name", "")).strip().lower(): st for st in statuses}
+        status_field = next((f for f in fields if f.get("code") == "status"), None)
+
+        def lead_total(status_name: str, answer_code: str | None):
+            """Distinct leads sitting in the lead status called `status_name`, plus (when `answer_code`
+            is given) leads whose after-call "Status" answer is that option; limited to the window."""
+
+            def run() -> int:
+                ids: set[str] = set()
+                status = by_name.get(status_name)
+                if status is not None:
+                    rows, total = self._leads.list_for_workspace(
+                        workspace_id, status_id=status["id"], created_from=since, created_to=created_to, limit=1000
+                    )
+                    if answer_code is None:
+                        return total
+                    ids.update(row["id"] for row in rows)
+                if answer_code is not None and status_field is not None:
+                    answered = self._values.lead_ids_with_value(workspace_id, status_field["id"], answer_code)
+                    if since is None:
+                        ids.update(answered)
+                    else:
+                        # Keep only the answered leads created inside the window.
+                        pool = sorted(answered - ids)
+                        for i in range(0, len(pool), 200):
+                            chunk = pool[i : i + 200]
+                            rows, _ = self._leads.list_for_workspace(
+                                workspace_id, lead_id_in=chunk, created_from=since, created_to=created_to, limit=len(chunk)
+                            )
+                            ids.update(row["id"] for row in rows)
+                return len(ids)
+
+            return run
+
+        allocated, interested, converted, not_interested, called, connected = _run_all(
+            [
+                lambda: self._leads.list_for_workspace(workspace_id, created_from=since, created_to=created_to, limit=1)[1],
+                lead_total("interested", "interested"),
+                lead_total("converted", None),
+                lead_total("not interested", "not_interested"),
+                lambda: len(self._calls.list_called_lead_ids(workspace_id, since=since_iso, until=until_iso)),
+                lambda: len(
+                    self._calls.list_called_lead_ids(
+                        workspace_id, since=since_iso, until=until_iso, states=["CONNECTED", "ENDED"]
+                    )
+                ),
+            ]
+        )
+        return {
+            "allocated": allocated,
+            "called": called,
+            "connected": connected,
+            "interested": interested,
+            "converted": converted,
+            "not_interested": not_interested,
         }
 
     @staticmethod
@@ -259,7 +489,13 @@ class DashboardService:
             allocations_total,
         ) = _run_all(
             [
-                lambda: self._calls.list_for_workspace(workspace_id, limit=window, offset=0),
+                # A timed-out calls read just leaves calls out of the feed instead of failing it.
+                _degrade_on_timeout(
+                    lambda: self._calls.list_for_workspace(workspace_id, limit=window, offset=0),
+                    ([], 0),
+                    [],
+                    "recent_activity_calls",
+                ),
                 lambda: self._follow_ups.list_recent_for_workspace(workspace_id, limit=window),
                 lambda: self._interactions.list_recent_for_workspace(workspace_id, limit=window),
                 lambda: self._allocations.list_recent_for_workspace(workspace_id, limit=window),

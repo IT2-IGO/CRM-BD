@@ -27,15 +27,20 @@ Future<void> _pumpLeadDetailScreen(WidgetTester tester, {required FakeLeadReposi
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const LeadDetailScreen(leadId: 'l1')),
-      GoRoute(path: '/app/calls/:id', builder: (context, state) => Scaffold(body: Text('Call Detail Stub ${state.pathParameters['id']}'))),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LeadDetailScreen(leadId: 'l1'),
+      ),
+      GoRoute(
+        path: '/app/calls/:id',
+        builder: (context, state) => Scaffold(body: Text('Call Detail Stub ${state.pathParameters['id']}')),
+      ),
       GoRoute(
         path: '/app/follow-ups/:id',
         builder: (context, state) => Scaffold(body: Text('Follow-Up Detail Stub ${state.pathParameters['id']}')),

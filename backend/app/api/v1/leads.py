@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -87,6 +87,8 @@ def list_leads(
     created_from: datetime | None = Query(default=None),
     created_to: datetime | None = Query(default=None),
     tag_id: UUID | None = Query(default=None),
+    # Lead bucket: true = leads that have been called, false = never called (Allocations).
+    called: bool | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> LeadListResponse:
@@ -101,6 +103,7 @@ def list_leads(
         created_from=created_from,
         created_to=created_to,
         tag_id=tag_id,
+        called=called,
         limit=limit,
         offset=offset,
     )
@@ -114,6 +117,8 @@ def get_pipeline(
     search: str | None = Query(default=None, max_length=200),
     assigned_member_id: UUID | None = Query(default=None),
     source_id: UUID | None = Query(default=None),
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> PipelineResponse:
@@ -126,6 +131,8 @@ def get_pipeline(
         search=search,
         assigned_member_id=assigned_member_id,
         source_id=source_id,
+        date_from=date_from,
+        date_to=date_to,
         limit=limit,
         offset=offset,
     )

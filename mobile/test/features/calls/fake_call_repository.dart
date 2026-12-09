@@ -20,22 +20,21 @@ Call testCall({
   bool noLead = false,
   String? contactName,
   String? phoneNumber,
-}) =>
-    Call(
-      id: id,
-      workspaceId: 'w1',
-      lead: noLead ? null : LeadSummary(id: leadId, name: leadName),
-      contactName: contactName,
-      phoneNumber: phoneNumber,
-      agentMember: agentMember ?? const MemberSummary(id: 'm1', fullName: 'Agent One'),
-      direction: direction,
-      state: state,
-      outcome: outcome,
-      startedAt: startedAt ?? DateTime.utc(2026, 1, 1, 9, 0),
-      durationSeconds: durationSeconds,
-      notes: notes,
-      createdAt: DateTime.utc(2026, 1, 1, 9, 0),
-    );
+}) => Call(
+  id: id,
+  workspaceId: 'w1',
+  lead: noLead ? null : LeadSummary(id: leadId, name: leadName),
+  contactName: contactName,
+  phoneNumber: phoneNumber,
+  agentMember: agentMember ?? const MemberSummary(id: 'm1', fullName: 'Agent One'),
+  direction: direction,
+  state: state,
+  outcome: outcome,
+  startedAt: startedAt ?? DateTime.utc(2026, 1, 1, 9, 0),
+  durationSeconds: durationSeconds,
+  notes: notes,
+  createdAt: DateTime.utc(2026, 1, 1, 9, 0),
+);
 
 CallOutcome testOutcome({String id = 'oc-1', String name = 'Connected', String code = 'connected', bool isPositive = true}) =>
     CallOutcome(id: id, name: name, code: code, isPositive: isPositive, isDefault: false);

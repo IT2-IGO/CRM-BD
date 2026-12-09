@@ -19,7 +19,11 @@ class FakeAiInsightApiDataSource implements AiInsightApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> requestCallAnalysis({required String accessToken, required String workspaceId, required String callId}) async {
+  Future<Map<String, dynamic>> requestCallAnalysis({
+    required String accessToken,
+    required String workspaceId,
+    required String callId,
+  }) async {
     lastCallId = callId;
     return requestCallAnalysisResponse;
   }

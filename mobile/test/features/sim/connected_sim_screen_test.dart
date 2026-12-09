@@ -12,17 +12,17 @@ import 'package:mobile/features/sim/presentation/screens/connected_sim_screen.da
 import 'sim_fakes.dart';
 
 String _savedSelection(int subscriptionId, {String carrier = 'Jio', int slot = 0, String profileId = 'user-1'}) => jsonEncode({
-      'installId': 'abc123',
-      'selections': {
-        profileId: BusinessSimSelection(
-          subscriptionId: subscriptionId,
-          deviceInstallId: 'abc123',
-          selectedAt: DateTime(2026, 9, 30),
-          slotIndex: slot,
-          carrierName: carrier,
-        ).toJson(),
-      },
-    });
+  'installId': 'abc123',
+  'selections': {
+    profileId: BusinessSimSelection(
+      subscriptionId: subscriptionId,
+      deviceInstallId: 'abc123',
+      selectedAt: DateTime(2026, 9, 30),
+      slotIndex: slot,
+      carrierName: carrier,
+    ).toJson(),
+  },
+});
 
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
@@ -34,9 +34,16 @@ Future<ProviderContainer> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final container = ProviderContainer(overrides: simOverrides(source: source, storage: storage ?? FakeSimSelectionStorage()));
+  final container = ProviderContainer(
+    overrides: simOverrides(source: source, storage: storage ?? FakeSimSelectionStorage()),
+  );
   addTearDown(container.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: ConnectedSimScreen())));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: ConnectedSimScreen()),
+    ),
+  );
   if (settle) await tester.pumpAndSettle();
   return container;
 }
@@ -85,7 +92,9 @@ void main() {
     final storage = FakeSimSelectionStorage();
     final container = await _pump(
       tester,
-      source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001')]),
+      source: FakeSimPlatformSource(
+        sims: [simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001')],
+      ),
       storage: storage,
     );
 
@@ -106,7 +115,11 @@ void main() {
 
   testWidgets('selecting the other SIM moves the selection — only one is ever selected', (tester) async {
     final storage = FakeSimSelectionStorage(saved: _savedSelection(1));
-    await _pump(tester, source: FakeSimPlatformSource(sims: dual), storage: storage);
+    await _pump(
+      tester,
+      source: FakeSimPlatformSource(sims: dual),
+      storage: storage,
+    );
     expect(_inCard(1, 'Selected'), findsOneWidget);
 
     await tester.tap(selectLabel(2));
@@ -121,7 +134,11 @@ void main() {
 
   testWidgets('switching SIM updates the value Settings shows once the save is done', (tester) async {
     final storage = FakeSimSelectionStorage(saved: _savedSelection(1), writeDelay: const Duration(milliseconds: 50));
-    final container = await _pump(tester, source: FakeSimPlatformSource(sims: dual), storage: storage);
+    final container = await _pump(
+      tester,
+      source: FakeSimPlatformSource(sims: dual),
+      storage: storage,
+    );
     final sub = container.listen(businessSimSelectionProvider, (_, _) {});
     addTearDown(sub.close);
     await tester.pumpAndSettle();
@@ -135,7 +152,11 @@ void main() {
 
   testWidgets('a saved selection is shown when the screen opens again', (tester) async {
     final storage = FakeSimSelectionStorage(saved: _savedSelection(2, carrier: 'Airtel', slot: 1));
-    await _pump(tester, source: FakeSimPlatformSource(sims: dual), storage: storage);
+    await _pump(
+      tester,
+      source: FakeSimPlatformSource(sims: dual),
+      storage: storage,
+    );
 
     expect(_inCard(2, 'Selected'), findsOneWidget);
     expect(
@@ -146,7 +167,11 @@ void main() {
 
   testWidgets('another employee\'s choice on this phone is not shown as mine', (tester) async {
     final storage = FakeSimSelectionStorage(saved: _savedSelection(1, profileId: 'someone-else'));
-    await _pump(tester, source: FakeSimPlatformSource(sims: dual), storage: storage);
+    await _pump(
+      tester,
+      source: FakeSimPlatformSource(sims: dual),
+      storage: storage,
+    );
 
     expect(find.text('Selected'), findsNothing);
   });
@@ -165,7 +190,12 @@ void main() {
   });
 
   testWidgets('a SIM that needs its PIN is flagged', (tester) async {
-    await _pump(tester, source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'Jio', state: 'pinRequired')]));
+    await _pump(
+      tester,
+      source: FakeSimPlatformSource(
+        sims: [simMap(1, slot: 0, carrier: 'Jio', state: 'pinRequired')],
+      ),
+    );
     expect(_inCard(1, 'SIM PIN required'), findsOneWidget);
   });
 
@@ -239,7 +269,9 @@ void main() {
     final storage = FakeSimSelectionStorage(saved: _savedSelection(9, carrier: 'Vi', slot: 1));
     await _pump(
       tester,
-      source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001')]),
+      source: FakeSimPlatformSource(
+        sims: [simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001')],
+      ),
       storage: storage,
     );
 
@@ -274,7 +306,11 @@ void main() {
 
   testWidgets('refresh after the selected SIM was taken out marks it unavailable', (tester) async {
     final source = FakeSimPlatformSource(sims: dual);
-    await _pump(tester, source: source, storage: FakeSimSelectionStorage(saved: _savedSelection(1)));
+    await _pump(
+      tester,
+      source: source,
+      storage: FakeSimSelectionStorage(saved: _savedSelection(1)),
+    );
     expect(find.text('Selected SIM unavailable'), findsNothing);
 
     source.sims = [dual[1]];
@@ -285,7 +321,10 @@ void main() {
   });
 
   testWidgets('a read failure shows a friendly message with Retry, never the raw error', (tester) async {
-    final source = FakeSimPlatformSource(sims: dual, detectError: PlatformException(code: 'read_failed', message: 'java.lang.NullPointerException'));
+    final source = FakeSimPlatformSource(
+      sims: dual,
+      detectError: PlatformException(code: 'read_failed', message: 'java.lang.NullPointerException'),
+    );
     await _pump(tester, source: source);
 
     expect(find.text('Unable to read SIM information.'), findsOneWidget);
@@ -298,7 +337,11 @@ void main() {
   });
 
   testWidgets('a failed save rolls the choice back and says so', (tester) async {
-    await _pump(tester, source: FakeSimPlatformSource(sims: dual), storage: FakeSimSelectionStorage(failWrite: true));
+    await _pump(
+      tester,
+      source: FakeSimPlatformSource(sims: dual),
+      storage: FakeSimSelectionStorage(failWrite: true),
+    );
 
     await tester.tap(selectLabel(1));
     await tester.pumpAndSettle();
@@ -311,7 +354,15 @@ void main() {
     final noNumbers = [simMap(1, slot: 0, carrier: 'Jio'), simMap(2, slot: 1, carrier: 'Airtel')];
 
     testWidgets('a number Android reported is prefilled; a missing one is left for the employee', (tester) async {
-      await _pump(tester, source: FakeSimPlatformSource(sims: [simMap(1, slot: 0, carrier: 'Jio', number: '8925829917'), noNumbers[1]]));
+      await _pump(
+        tester,
+        source: FakeSimPlatformSource(
+          sims: [
+            simMap(1, slot: 0, carrier: 'Jio', number: '8925829917'),
+            noNumbers[1],
+          ],
+        ),
+      );
 
       expect(tester.widget<TextField>(find.byKey(const Key('sim-number-1'))).controller!.text, '8925829917');
       expect(tester.widget<TextField>(find.byKey(const Key('sim-number-2'))).controller!.text, isEmpty);
@@ -320,7 +371,11 @@ void main() {
 
     testWidgets('entering and submitting a number saves it (as +91...) on this phone', (tester) async {
       final storage = FakeSimSelectionStorage();
-      final container = await _pump(tester, source: FakeSimPlatformSource(sims: noNumbers), storage: storage);
+      final container = await _pump(
+        tester,
+        source: FakeSimPlatformSource(sims: noNumbers),
+        storage: storage,
+      );
 
       await tester.enterText(find.byKey(const Key('sim-number-2')), '98765 43210');
       await tester.tap(find.byKey(const Key('sim-number-submit-2')));
@@ -333,7 +388,11 @@ void main() {
 
     testWidgets('an invalid or empty number is refused with a message under the field', (tester) async {
       final storage = FakeSimSelectionStorage();
-      await _pump(tester, source: FakeSimPlatformSource(sims: noNumbers), storage: storage);
+      await _pump(
+        tester,
+        source: FakeSimPlatformSource(sims: noNumbers),
+        storage: storage,
+      );
 
       await tester.tap(find.byKey(const Key('sim-number-submit-1')));
       await tester.pumpAndSettle();
@@ -369,7 +428,11 @@ void main() {
 
     testWidgets('submitted numbers are shown again when the screen reopens', (tester) async {
       final storage = FakeSimSelectionStorage(saved: '{"numbers": {"user-1": {"2": "+919876543210"}}}');
-      await _pump(tester, source: FakeSimPlatformSource(sims: noNumbers), storage: storage);
+      await _pump(
+        tester,
+        source: FakeSimPlatformSource(sims: noNumbers),
+        storage: storage,
+      );
 
       expect(tester.widget<TextField>(find.byKey(const Key('sim-number-2'))).controller!.text, '+919876543210');
       expect(find.descendant(of: find.byKey(const Key('sim-card-2')), matching: find.text('Saved')), findsOneWidget);

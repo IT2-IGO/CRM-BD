@@ -89,11 +89,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       child: Icon(Icons.lock_reset, size: 28, color: Theme.of(context).colorScheme.secondary),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'Set your password',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
+                    Text('Set your password', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       'This is your first sign-in, or your password was just reset. Choose a new password to continue.',
@@ -101,10 +97,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    if (_errorMessage != null) ...[
-                      AppErrorBanner(message: _errorMessage!),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
+                    if (_errorMessage != null) ...[AppErrorBanner(message: _errorMessage!), const SizedBox(height: AppSpacing.md)],
                     TextFormField(
                       controller: _passwordController,
                       enabled: !_isSubmitting,
@@ -127,18 +120,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     FilledButton(
                       onPressed: _isSubmitting ? null : _submit,
                       child: _isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Set password'),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     TextButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => ref.read(authControllerProvider.notifier).signOut(),
+                      onPressed: _isSubmitting ? null : () => ref.read(authControllerProvider.notifier).signOut(),
                       child: const Text('Sign out'),
                     ),
                   ],

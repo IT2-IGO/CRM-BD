@@ -12,7 +12,10 @@ Future<ProviderContainer> _pump(WidgetTester tester, FakeOnboardingStorage stora
   final container = ProviderContainer(overrides: [onboardingStorageProvider.overrideWithValue(storage)]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
-    UncontrolledProviderScope(container: container, child: const MaterialApp(home: OnboardingScreen())),
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: OnboardingScreen()),
+    ),
   );
   await tester.pump();
   return container;

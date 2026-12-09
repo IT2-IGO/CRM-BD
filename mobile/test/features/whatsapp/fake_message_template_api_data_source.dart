@@ -36,5 +36,4 @@ class FakeMessageTemplateApiDataSource implements MessageTemplateApiDataSource {
     lastUpdateChanges = changes;
     return updateTemplateResponse;
   }
-
 }

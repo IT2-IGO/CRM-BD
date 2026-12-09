@@ -26,8 +26,14 @@ Future<void> _pump(WidgetTester tester, FakeLeadRepository repo) async {
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => const CustomersOverviewScreen()),
-      GoRoute(path: '/app/customers/:id', builder: (context, state) => Scaffold(body: Text('CUSTOMER 360 ${state.pathParameters['id']}'))),
-      GoRoute(path: '/app/leads/create', builder: (context, state) => const Scaffold(body: Text('Create Lead Stub'))),
+      GoRoute(
+        path: '/app/customers/:id',
+        builder: (context, state) => Scaffold(body: Text('CUSTOMER 360 ${state.pathParameters['id']}')),
+      ),
+      GoRoute(
+        path: '/app/leads/create',
+        builder: (context, state) => const Scaffold(body: Text('Create Lead Stub')),
+      ),
     ],
   );
 
@@ -59,7 +65,7 @@ void main() {
     expect(repo.lastIsCustomer, isTrue);
   });
 
-  testWidgets('has the full header: status selector with a count, search, filters, pipeline board and more', (tester) async {
+  testWidgets('has the full header: status selector with a count, search, pipeline board and more', (tester) async {
     final repo = FakeLeadRepository()
       ..leadsToReturn = [testLead(id: 'c1', name: 'Suguna', isCustomer: true)]
       ..totalToReturn = 1;
@@ -69,7 +75,7 @@ void main() {
     expect(find.byKey(const Key('allocations-status-selector')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('allocations-count-badge')), matching: find.text('1/1')), findsOneWidget);
     expect(find.byTooltip('Search customers'), findsOneWidget);
-    expect(find.byTooltip('Filter leads'), findsOneWidget);
+    expect(find.byTooltip('Filter leads'), findsNothing); // the filter icon was removed from this bar
     expect(find.byTooltip('Pipeline view'), findsOneWidget);
     expect(find.byTooltip('More'), findsOneWidget);
     // The old plain "Customers" title bar is gone.

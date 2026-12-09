@@ -33,14 +33,18 @@ Future<void> _pumpLeadDetailScreen(WidgetTester tester, {required FakeAiInsightR
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
   final leadRepo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Acme Corp');
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const LeadDetailScreen(leadId: 'l1'))],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LeadDetailScreen(leadId: 'l1'),
+      ),
+    ],
   );
 
   await tester.pumpWidget(
@@ -96,8 +100,7 @@ void main() {
   });
 
   testWidgets('asking the assistant shows its answer when available', (tester) async {
-    final repo = FakeAiInsightRepository()
-      ..askResult = const AiAssistantAnswer(available: true, answer: 'They want a quote by Friday.');
+    final repo = FakeAiInsightRepository()..askResult = const AiAssistantAnswer(available: true, answer: 'They want a quote by Friday.');
 
     await _pumpLeadDetailScreen(tester, aiInsightRepository: repo);
     await tester.enterText(find.widgetWithText(TextField, 'Ask about this lead…'), 'What do they need?');

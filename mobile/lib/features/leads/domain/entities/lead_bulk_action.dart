@@ -5,14 +5,14 @@ enum LeadBulkAction { assign, unassign, changeStatus }
 
 extension LeadBulkActionWire on LeadBulkAction {
   String get wireValue => switch (this) {
-        LeadBulkAction.assign => 'assign',
-        LeadBulkAction.unassign => 'unassign',
-        LeadBulkAction.changeStatus => 'change_status',
-      };
+    LeadBulkAction.assign => 'assign',
+    LeadBulkAction.unassign => 'unassign',
+    LeadBulkAction.changeStatus => 'change_status',
+  };
 
   String get label => switch (this) {
-        LeadBulkAction.assign => 'Assign',
-        LeadBulkAction.unassign => 'Unassign',
-        LeadBulkAction.changeStatus => 'Change status',
-      };
+    LeadBulkAction.assign => 'Assign',
+    LeadBulkAction.unassign => 'Unassign',
+    LeadBulkAction.changeStatus => 'Change status',
+  };
 }

@@ -171,7 +171,9 @@ Future<void> refreshDialerLeadCache(ProviderReader read) async {
   final context = resolveLeadContext(read);
   if (context == null) return;
   try {
-    final page = await read(leadRepositoryProvider).listLeads(accessToken: context.accessToken, workspaceId: context.workspaceId, limit: 100);
+    final page = await read(
+      leadRepositoryProvider,
+    ).listLeads(accessToken: context.accessToken, workspaceId: context.workspaceId, limit: 100);
     await read(nativeDialerServiceProvider).updateLeadCache([
       for (final lead in page.items)
         if (lead.phone != null && lead.phone!.trim().isNotEmpty) (name: lead.name, phone: lead.phone!, status: lead.status?.name),

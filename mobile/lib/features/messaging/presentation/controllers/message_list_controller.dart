@@ -160,12 +160,7 @@ class MessageListController extends StateNotifier<MessageListState> with Realtim
         conversationId: _conversationId,
         body: text,
       );
-      state = state.copyWith(
-        status: MessageListStatus.success,
-        items: [...state.items, message],
-        total: state.total + 1,
-        sending: false,
-      );
+      state = state.copyWith(status: MessageListStatus.success, items: [...state.items, message], total: state.total + 1, sending: false);
       return true;
     } on AppException catch (e) {
       state = state.copyWith(sending: false, errorMessage: e.message);

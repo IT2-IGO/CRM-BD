@@ -18,13 +18,13 @@ import '../workspace/fake_workspace_repository.dart';
 import 'fake_call_repository.dart';
 
 CallRecording _recording(String callId) => CallRecording(
-      id: 'rec-$callId',
-      callId: callId,
-      callStartedAt: DateTime.utc(2026, 1, 1, 9),
-      direction: 'outbound',
-      durationSeconds: 47,
-      originalFileName: 'r.wav',
-    );
+  id: 'rec-$callId',
+  callId: callId,
+  callStartedAt: DateTime.utc(2026, 1, 1, 9),
+  direction: 'outbound',
+  durationSeconds: 47,
+  originalFileName: 'r.wav',
+);
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -39,7 +39,10 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
-  final router = GoRouter(initialLocation: '/', routes: [GoRoute(path: '/', builder: (context, state) => const CallListScreen())]);
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [GoRoute(path: '/', builder: (context, state) => const CallListScreen())],
+  );
 
   await tester.pumpWidget(
     ProviderScope(

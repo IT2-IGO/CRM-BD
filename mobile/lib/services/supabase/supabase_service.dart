@@ -12,10 +12,7 @@ class SupabaseService {
   SupabaseService._();
 
   static Future<void> initialize() async {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      publishableKey: AppConfig.supabaseAnonKey,
-    );
+    await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey);
     AppLogger.info('Supabase initialized for flavor: ${AppConfig.flavor.name}');
   }
 

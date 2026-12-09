@@ -22,10 +22,10 @@ class CallListController extends StateNotifier<CallListState> {
   // site; keeping the parameter named `leadId` and assigning it
   // explicitly is intentional.
   CallListController(this._repository, this._ref, {String? leadId, String? phone})
-      // ignore: prefer_initializing_formals
-      : _leadId = leadId,
-        _phone = phone, // ignore: prefer_initializing_formals
-        super(const CallListState.initial()) {
+    // ignore: prefer_initializing_formals
+    : _leadId = leadId,
+      _phone = phone, // ignore: prefer_initializing_formals
+      super(const CallListState.initial()) {
     _ref.listen<WorkspaceState>(workspaceControllerProvider, (previous, next) {
       if (next.status == WorkspaceStatus.selected) refresh();
     }, fireImmediately: true);

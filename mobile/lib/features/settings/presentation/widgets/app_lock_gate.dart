@@ -137,7 +137,6 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
       ],
     );
   }
-
 }
 
 class _LockScreen extends ConsumerWidget {

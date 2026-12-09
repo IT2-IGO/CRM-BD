@@ -11,18 +11,17 @@ AppNotification testNotification({
   String? relatedEntityId = 'lead-1',
   bool isRead = false,
   DateTime? createdAt,
-}) =>
-    AppNotification(
-      id: id,
-      type: type,
-      title: title,
-      body: body,
-      relatedEntityType: relatedEntityType,
-      relatedEntityId: relatedEntityId,
-      isRead: isRead,
-      readAt: isRead ? DateTime.utc(2026, 1, 1, 9, 5) : null,
-      createdAt: createdAt ?? DateTime.utc(2026, 1, 1, 9, 0),
-    );
+}) => AppNotification(
+  id: id,
+  type: type,
+  title: title,
+  body: body,
+  relatedEntityType: relatedEntityType,
+  relatedEntityId: relatedEntityId,
+  isRead: isRead,
+  readAt: isRead ? DateTime.utc(2026, 1, 1, 9, 5) : null,
+  createdAt: createdAt ?? DateTime.utc(2026, 1, 1, 9, 0),
+);
 
 class FakeNotificationRepository implements NotificationRepository {
   List<AppNotification> itemsToReturn = [];

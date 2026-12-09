@@ -71,14 +71,14 @@ class CallSyncSummary {
   final int callBacksScheduled;
 
   Map<String, Object?> toJson() => {
-        'at': at.toUtc().toIso8601String(),
-        'read': callsRead,
-        'synced': callsSynced,
-        'skipped': callsSkipped,
-        'uploaded': recordingsUploaded,
-        'waiting': recordingsWaiting,
-        'callBacks': callBacksScheduled,
-      };
+    'at': at.toUtc().toIso8601String(),
+    'read': callsRead,
+    'synced': callsSynced,
+    'skipped': callsSkipped,
+    'uploaded': recordingsUploaded,
+    'waiting': recordingsWaiting,
+    'callBacks': callBacksScheduled,
+  };
 
   static CallSyncSummary? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -147,34 +147,35 @@ class CallSyncProgress {
     List<PendingRecording>? pending,
     Set<String>? uploaded,
     CallSyncSummary? lastSummary,
-  }) =>
-      CallSyncProgress(
-        lastCallMillis: lastCallMillis ?? this.lastCallMillis,
-        recordCalls: recordCalls ?? this.recordCalls,
-        recordOnSpeaker: recordOnSpeaker ?? this.recordOnSpeaker,
-        neverAttendedOn: neverAttendedOn ?? this.neverAttendedOn,
-        neverAttendedSince: neverAttendedSince ?? this.neverAttendedSince,
-        handledUnattended: handledUnattended ?? this.handledUnattended,
-        folder: folder ?? this.folder,
-        pending: pending ?? this.pending,
-        uploaded: uploaded ?? this.uploaded,
-        lastSummary: lastSummary ?? this.lastSummary,
-      );
+  }) => CallSyncProgress(
+    lastCallMillis: lastCallMillis ?? this.lastCallMillis,
+    recordCalls: recordCalls ?? this.recordCalls,
+    recordOnSpeaker: recordOnSpeaker ?? this.recordOnSpeaker,
+    neverAttendedOn: neverAttendedOn ?? this.neverAttendedOn,
+    neverAttendedSince: neverAttendedSince ?? this.neverAttendedSince,
+    handledUnattended: handledUnattended ?? this.handledUnattended,
+    folder: folder ?? this.folder,
+    pending: pending ?? this.pending,
+    uploaded: uploaded ?? this.uploaded,
+    lastSummary: lastSummary ?? this.lastSummary,
+  );
 
   Map<String, Object?> toJson() => {
-        'lastCall': lastCallMillis,
-        'recordCalls': recordCalls,
-        'recordOnSpeaker': recordOnSpeaker,
-        'neverAttended': neverAttendedOn,
-        'neverAttendedSince': neverAttendedSince,
-        // Bounded: only the most recent matter (a call is only judged within the 7-day window).
-        'handledUnattended': handledUnattended.length > 500 ? handledUnattended.skip(handledUnattended.length - 500).toList() : handledUnattended.toList(),
-        'folder': folder?.toJson(),
-        'pending': [for (final p in pending) p.toJson()],
-        // Bounded: the newest 2000 are plenty to avoid re-uploads (the server also refuses doubles).
-        'uploaded': uploaded.length > 2000 ? uploaded.skip(uploaded.length - 2000).toList() : uploaded.toList(),
-        'summary': lastSummary?.toJson(),
-      };
+    'lastCall': lastCallMillis,
+    'recordCalls': recordCalls,
+    'recordOnSpeaker': recordOnSpeaker,
+    'neverAttended': neverAttendedOn,
+    'neverAttendedSince': neverAttendedSince,
+    // Bounded: only the most recent matter (a call is only judged within the 7-day window).
+    'handledUnattended': handledUnattended.length > 500
+        ? handledUnattended.skip(handledUnattended.length - 500).toList()
+        : handledUnattended.toList(),
+    'folder': folder?.toJson(),
+    'pending': [for (final p in pending) p.toJson()],
+    // Bounded: the newest 2000 are plenty to avoid re-uploads (the server also refuses doubles).
+    'uploaded': uploaded.length > 2000 ? uploaded.skip(uploaded.length - 2000).toList() : uploaded.toList(),
+    'summary': lastSummary?.toJson(),
+  };
 
   static CallSyncProgress fromJson(Object? json) {
     if (json is! Map) return const CallSyncProgress();
@@ -186,13 +187,16 @@ class CallSyncProgress {
       recordOnSpeaker: json['recordOnSpeaker'] != false,
       neverAttendedOn: json['neverAttended'] == true,
       neverAttendedSince: json['neverAttendedSince'] is int ? json['neverAttendedSince'] as int : 0,
-      handledUnattended: {for (final id in (json['handledUnattended'] is List ? json['handledUnattended'] as List : const [])) if (id is String) id},
+      handledUnattended: {
+        for (final id in (json['handledUnattended'] is List ? json['handledUnattended'] as List : const []))
+          if (id is String) id,
+      },
       folder: RecordingFolder.fromJson(json['folder']),
-      pending: [
-        for (final p in (json['pending'] is List ? json['pending'] as List : const []))
-          ?PendingRecording.fromJson(p),
-      ],
-      uploaded: {for (final id in (json['uploaded'] is List ? json['uploaded'] as List : const [])) if (id is String) id},
+      pending: [for (final p in (json['pending'] is List ? json['pending'] as List : const [])) ?PendingRecording.fromJson(p)],
+      uploaded: {
+        for (final id in (json['uploaded'] is List ? json['uploaded'] as List : const []))
+          if (id is String) id,
+      },
       lastSummary: CallSyncSummary.fromJson(json['summary']),
     );
   }

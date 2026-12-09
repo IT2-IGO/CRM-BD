@@ -6,8 +6,7 @@
 class LeadSummary {
   const LeadSummary({required this.id, required this.name});
 
-  factory LeadSummary.fromJson(Map<String, dynamic> json) =>
-      LeadSummary(id: json['id'] as String, name: json['name'] as String);
+  factory LeadSummary.fromJson(Map<String, dynamic> json) => LeadSummary(id: json['id'] as String, name: json['name'] as String);
 
   final String id;
   final String name;

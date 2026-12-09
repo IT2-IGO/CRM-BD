@@ -145,13 +145,13 @@ class _AiAssistantBoxState extends ConsumerState<_AiAssistantBox> {
           LeadAiAssistantStatus.idle || LeadAiAssistantStatus.asking => const SizedBox.shrink(),
           LeadAiAssistantStatus.answered => Text(state.answer ?? '', style: theme.textTheme.bodyMedium),
           LeadAiAssistantStatus.unavailable => Text(
-              state.message ?? 'The AI assistant is not available.',
-              style: theme.textTheme.bodySmall,
-            ),
+            state.message ?? 'The AI assistant is not available.',
+            style: theme.textTheme.bodySmall,
+          ),
           LeadAiAssistantStatus.error => Text(
-              state.message ?? 'Could not reach the AI assistant.',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
+            state.message ?? 'Could not reach the AI assistant.',
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
         },
       ],
     );

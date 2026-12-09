@@ -7,21 +7,21 @@ import 'package:mobile/features/leads/domain/entities/lead_draft.dart';
 import 'fake_lead_api_data_source.dart';
 
 Map<String, dynamic> _leadJson({String id = 'lead-1', String name = 'Acme Corp'}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'name': name,
-      'phone': '+15551234567',
-      'email': 'acme@example.com',
-      'priority': 'medium',
-      'status': {'id': 's1', 'name': 'New', 'code': 'new', 'sort_order': 10, 'stage': 'in_progress', 'is_default': true},
-      'source': {'id': 'src1', 'name': 'Website', 'code': 'website', 'is_default': false},
-      'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'is_customer': false,
-      'tags': <dynamic>[],
-      'created_at': '2026-01-01T00:00:00Z',
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'name': name,
+  'phone': '+15551234567',
+  'email': 'acme@example.com',
+  'priority': 'medium',
+  'status': {'id': 's1', 'name': 'New', 'code': 'new', 'sort_order': 10, 'stage': 'in_progress', 'is_default': true},
+  'source': {'id': 'src1', 'name': 'Website', 'code': 'website', 'is_default': false},
+  'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'is_customer': false,
+  'tags': <dynamic>[],
+  'created_at': '2026-01-01T00:00:00Z',
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 void main() {
   group('LeadRepositoryImpl', () {
@@ -45,7 +45,12 @@ void main() {
 
     test('countVisibleLeads asks for one unfiltered row and returns only the total', () async {
       final dataSource = FakeLeadApiDataSource()
-        ..listLeadsResponse = {'items': [_leadJson()], 'total': 42, 'limit': 1, 'offset': 0};
+        ..listLeadsResponse = {
+          'items': [_leadJson()],
+          'total': 42,
+          'limit': 1,
+          'offset': 0,
+        };
       final repo = LeadRepositoryImpl(dataSource);
 
       final total = await repo.countVisibleLeads(accessToken: 't', workspaceId: 'w1');
@@ -181,10 +186,7 @@ void main() {
       final dataSource = FakeLeadApiDataSource()..errorToThrow = const NotFoundException('Lead not found.');
       final repo = LeadRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getLead(accessToken: 't', workspaceId: 'w1', leadId: 'missing'),
-        throwsA(isA<NotFoundException>()),
-      );
+      expect(() => repo.getLead(accessToken: 't', workspaceId: 'w1', leadId: 'missing'), throwsA(isA<NotFoundException>()));
     });
 
     test('listWorkspaceMembers maps the member list', () async {

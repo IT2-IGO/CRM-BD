@@ -3,13 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/custom_fields/domain/entities/custom_field.dart';
 import 'package:mobile/features/custom_fields/presentation/widgets/custom_field_form_field.dart';
 
-CustomField _field(
-  String code,
-  String type, {
-  List<CustomFieldOption> options = const [],
-  bool mandatory = false,
-  bool readonly = false,
-}) =>
+CustomField _field(String code, String type, {List<CustomFieldOption> options = const [], bool mandatory = false, bool readonly = false}) =>
     CustomField(
       id: code,
       name: code.replaceAll('_', ' '),
@@ -70,10 +64,14 @@ void main() {
   testWidgets('options field renders a dropdown of the labels', (tester) async {
     await _pump(
       tester,
-      _field('segment', 'options', options: const [
-        CustomFieldOption(code: 'smb', label: 'SMB'),
-        CustomFieldOption(code: 'ent', label: 'Enterprise'),
-      ]),
+      _field(
+        'segment',
+        'options',
+        options: const [
+          CustomFieldOption(code: 'smb', label: 'SMB'),
+          CustomFieldOption(code: 'ent', label: 'Enterprise'),
+        ],
+      ),
       onChanged: (_) {},
     );
 
@@ -86,10 +84,14 @@ void main() {
     Object? captured;
     await _pump(
       tester,
-      _field('interests', 'multi_options', options: const [
-        CustomFieldOption(code: 'a', label: 'Alpha'),
-        CustomFieldOption(code: 'b', label: 'Beta'),
-      ]),
+      _field(
+        'interests',
+        'multi_options',
+        options: const [
+          CustomFieldOption(code: 'a', label: 'Alpha'),
+          CustomFieldOption(code: 'b', label: 'Beta'),
+        ],
+      ),
       onChanged: (v) => captured = v,
     );
 

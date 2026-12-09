@@ -41,22 +41,19 @@ void main() {
   tearDown(() => tmp.delete(recursive: true));
 
   CallSyncRepository repo({DateTime? at}) => CallSyncRepository(
-        source: source,
-        api: api,
-        store: CallSyncStore(storage),
-        sims: SimRepository(simSource, simStorage),
-        downloader: FakeRecordingDownloader(),
-        clock: () => at ?? now,
-      );
+    source: source,
+    api: api,
+    store: CallSyncStore(storage),
+    sims: SimRepository(simSource, simStorage),
+    downloader: FakeRecordingDownloader(),
+    clock: () => at ?? now,
+  );
 
   Future<void> chooseSim() =>
       SimRepository(simSource, simStorage).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
 
-  Future<void> markSyncedAt(DateTime at) => CallSyncStore(storage).save(
-        'user-1',
-        'ws-1',
-        CallSyncProgress(lastSummary: CallSyncSummary(at: at)),
-      );
+  Future<void> markSyncedAt(DateTime at) =>
+      CallSyncStore(storage).save('user-1', 'ws-1', CallSyncProgress(lastSummary: CallSyncSummary(at: at)));
 
   group('AppSettings.notSyncHours', () {
     test('defaults to 2 hours and survives a save', () {
@@ -192,7 +189,12 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: NotSyncScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: NotSyncScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
       return container;
     }
@@ -205,7 +207,10 @@ void main() {
         expect(find.text('$h Hours'), findsOneWidget);
       }
       expect(find.byKey(const Key('not-sync-selected')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const Key('not-sync-option-2')), matching: find.byKey(const Key('not-sync-selected'))), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(const Key('not-sync-option-2')), matching: find.byKey(const Key('not-sync-selected'))),
+        findsOneWidget,
+      );
     });
 
     testWidgets('choosing 6 hours selects it, saves it, and moves the reminder', (tester) async {
@@ -215,7 +220,10 @@ void main() {
       await tester.tap(find.byKey(const Key('not-sync-option-6')));
       await tester.pumpAndSettle();
 
-      expect(find.descendant(of: find.byKey(const Key('not-sync-option-6')), matching: find.byKey(const Key('not-sync-selected'))), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(const Key('not-sync-option-6')), matching: find.byKey(const Key('not-sync-selected'))),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('not-sync-selected')), findsOneWidget); // only one is ever selected
       expect(AppSettings.fromJsonString(settings.saved).notSyncHours, 6);
       expect(container.read(appSettingsControllerProvider).notSyncHours, 6);
@@ -223,7 +231,10 @@ void main() {
 
     testWidgets('a saved choice is shown when the screen opens', (tester) async {
       await pump(tester, settings: FakeAppSettingsStorage(saved: const AppSettings(notSyncHours: 10).toJsonString()));
-      expect(find.descendant(of: find.byKey(const Key('not-sync-option-10')), matching: find.byKey(const Key('not-sync-selected'))), findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(const Key('not-sync-option-10')), matching: find.byKey(const Key('not-sync-selected'))),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says reminders need sync set up when there is no business SIM / permission', (tester) async {

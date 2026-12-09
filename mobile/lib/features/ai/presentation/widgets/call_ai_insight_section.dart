@@ -132,10 +132,7 @@ class _LoadedInsight extends ConsumerWidget {
           children: [
             Row(
               children: [
-                if (insight!.sentiment != null) ...[
-                  AppStatusChip.forSentiment(insight!.sentiment!),
-                  const SizedBox(width: AppSpacing.sm),
-                ],
+                if (insight!.sentiment != null) ...[AppStatusChip.forSentiment(insight!.sentiment!), const SizedBox(width: AppSpacing.sm)],
                 if (insight!.callScore != null) Text('Score: ${insight!.callScore}', style: theme.textTheme.bodyMedium),
               ],
             ),
@@ -151,7 +148,10 @@ class _LoadedInsight extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [const Text('• '), Expanded(child: Text(item))],
+                    children: [
+                      const Text('• '),
+                      Expanded(child: Text(item)),
+                    ],
                   ),
                 ),
             ],

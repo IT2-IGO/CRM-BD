@@ -72,34 +72,34 @@ class _ConnectedSimScreenState extends ConsumerState<ConnectedSimScreen> with Wi
         ConnectedSimStatus.loading => const _Detecting(),
         ConnectedSimStatus.ready => _SimList(state: state, controller: controller),
         ConnectedSimStatus.permissionRequired => _PermissionView(
-            permanentlyDenied: false,
-            busy: state.requestingPermission,
-            onPressed: controller.requestPermission,
-          ),
+          permanentlyDenied: false,
+          busy: state.requestingPermission,
+          onPressed: controller.requestPermission,
+        ),
         ConnectedSimStatus.permissionPermanentlyDenied => _PermissionView(
-            permanentlyDenied: true,
-            busy: false,
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              final opened = await controller.openAppSettings();
-              if (!opened) {
-                messenger.showSnackBar(
-                  const SnackBar(content: Text('Open your phone\'s Settings > Apps > Sales CRM > Permissions and allow Phone.')),
-                );
-              }
-            },
-          ),
+          permanentlyDenied: true,
+          busy: false,
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final opened = await controller.openAppSettings();
+            if (!opened) {
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Open your phone\'s Settings > Apps > Sales CRM > Permissions and allow Phone.')),
+              );
+            }
+          },
+        ),
         ConnectedSimStatus.unavailable => const _Message(
-            key: Key('sim-unavailable'),
-            icon: Icons.sim_card_alert_outlined,
-            title: 'SIM details aren\'t available on this device.',
-            body: 'This phone doesn\'t report SIM cards to apps, so a business SIM can\'t be chosen here.',
-          ),
+          key: Key('sim-unavailable'),
+          icon: Icons.sim_card_alert_outlined,
+          title: 'SIM details aren\'t available on this device.',
+          body: 'This phone doesn\'t report SIM cards to apps, so a business SIM can\'t be chosen here.',
+        ),
         ConnectedSimStatus.error => AppRetryView(
-            key: const Key('sim-error'),
-            message: ConnectedSimController.readFailedMessage,
-            onRetry: controller.load,
-          ),
+          key: const Key('sim-error'),
+          message: ConnectedSimController.readFailedMessage,
+          onRetry: controller.load,
+        ),
       },
     );
   }
@@ -147,7 +147,11 @@ class _Message extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
-          Text(body, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim)),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim),
+          ),
           if (action != null) ...[const SizedBox(height: AppSpacing.lg), action!],
         ],
       ),
@@ -163,7 +167,8 @@ class _PermissionView extends StatelessWidget {
   final bool busy;
   final VoidCallback onPressed;
 
-  static const _why = 'Sales CRM reads which SIM cards are in this phone so you can choose the one you use for '
+  static const _why =
+      'Sales CRM reads which SIM cards are in this phone so you can choose the one you use for '
       'business calls. It doesn\'t read your calls, messages or contacts, and your SIM details stay on this phone.';
 
   @override
@@ -203,10 +208,7 @@ class _SimList extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          if (state.selectionUnavailable) ...[
-            _UnavailableBanner(previous: selection!.summary),
-            const SizedBox(height: AppSpacing.md),
-          ],
+          if (state.selectionUnavailable) ...[_UnavailableBanner(previous: selection!.summary), const SizedBox(height: AppSpacing.md)],
           if (state.sims.isEmpty)
             const _Message(
               key: Key('sim-none'),
@@ -495,8 +497,8 @@ class _SimNumberFieldState extends State<_SimNumberField> {
               helperText: saved
                   ? 'Saved'
                   : widget.detectedNumber != null
-                      ? 'Detected from the SIM. Tap Submit to confirm.'
-                      : 'Phone number unavailable from the SIM. Enter it.',
+                  ? 'Detected from the SIM. Tap Submit to confirm.'
+                  : 'Phone number unavailable from the SIM. Enter it.',
               helperMaxLines: 2,
             ),
           ),
@@ -506,11 +508,12 @@ class _SimNumberFieldState extends State<_SimNumberField> {
           padding: const EdgeInsets.only(top: 2),
           child: FilledButton(
             key: Key('sim-number-submit-$id'),
-            style: FilledButton.styleFrom(minimumSize: const Size(88, 44), padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(88, 44),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            ),
             onPressed: _saving ? null : _submit,
-            child: _saving
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Submit'),
+            child: _saving ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Submit'),
           ),
         ),
       ],
@@ -533,7 +536,9 @@ class _SummaryRow extends StatelessWidget {
         children: [
           Text('$label:', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim)),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
         ],
       ),
     );

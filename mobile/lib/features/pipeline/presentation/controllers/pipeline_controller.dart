@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/app_exception.dart';
@@ -15,6 +16,9 @@ import '../../domain/repositories/pipeline_repository.dart';
 /// status-change action (Phase 12). Reacts to workspace selection rather
 /// than loading once at construction, same as LeadListController/
 /// LeadDetailController.
+String _isoDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
 class PipelineController extends StateNotifier<PipelineState> with RealtimeRefreshMixin<PipelineState> {
   PipelineController(this._repository, this._ref) : super(const PipelineState.initial()) {
     _ref.listen<WorkspaceState>(workspaceControllerProvider, (previous, next) {
@@ -53,21 +57,25 @@ class PipelineController extends StateNotifier<PipelineState> with RealtimeRefre
         accessToken: user.accessToken,
         workspaceId: workspace.workspace.id,
         search: state.searchQuery.isEmpty ? null : state.searchQuery,
+        dateFrom: state.dateRange == null ? null : _isoDay(state.dateRange!.start),
+        dateTo: state.dateRange == null ? null : _isoDay(state.dateRange!.end),
         limit: _columnLimit,
         offset: 0,
       );
       final hasAnyLead = columns.any((column) => column.leads.isNotEmpty);
-      state = state.copyWith(
-        status: hasAnyLead ? PipelineStatus.success : PipelineStatus.empty,
-        columns: columns,
-        clearError: true,
-      );
+      state = state.copyWith(status: hasAnyLead ? PipelineStatus.success : PipelineStatus.empty, columns: columns, clearError: true);
     } on AppException catch (e) {
       state = state.copyWith(status: PipelineStatus.error, errorMessage: e.message);
     } catch (e) {
       AppLogger.error('Failed to load pipeline', error: e);
       state = state.copyWith(status: PipelineStatus.error, errorMessage: 'Could not load the pipeline.');
     }
+  }
+
+  /// Shows only leads created in [range] (null clears it) and reloads the board.
+  void setDateRange(DateTimeRange? range) {
+    state = range == null ? state.copyWith(clearDateRange: true) : state.copyWith(dateRange: range);
+    refresh();
   }
 
   void updateSearch(String query) {

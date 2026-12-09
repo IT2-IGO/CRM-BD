@@ -11,7 +11,7 @@ import 'package:dio/dio.dart';
 /// hammered. Anything else (a 401, 403, 404, 422, a real 500) is returned at once.
 class RetryInterceptor extends Interceptor {
   RetryInterceptor(this._dio, {this.retries = 2, this.baseDelay = const Duration(milliseconds: 600), Future<void> Function(Duration)? wait})
-      : _wait = wait ?? Future<void>.delayed;
+    : _wait = wait ?? Future<void>.delayed;
 
   final Dio _dio;
   final int retries;

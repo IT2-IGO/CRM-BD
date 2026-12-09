@@ -35,8 +35,7 @@ class AppShellScaffold extends StatelessWidget {
         currentTab: AppNavTab.values[navigationShell.currentIndex],
         onSelect: (tab) => _onSelect(context, tab),
       ),
-      floatingActionButton:
-          keyboardOpen ? null : AppCallFab(onPressed: () => context.push(RoutePaths.dialer)),
+      floatingActionButton: keyboardOpen ? null : AppCallFab(onPressed: () => context.push(RoutePaths.dialer)),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }

@@ -13,28 +13,33 @@ import 'package:mobile/features/call_sync/presentation/providers/call_sync_provi
 import 'package:mobile/features/call_sync/presentation/widgets/recording_player.dart';
 
 /// A call-log row as CallSyncChannel.readCallLog sends it.
-Map<String, Object?> callRow(int id, {String? number = '+919800000001', int type = 2, required DateTime at, int duration = 60, int? sub = 1}) => {
-      'id': id,
-      'number': number,
-      'type': type,
-      'date': at.millisecondsSinceEpoch,
-      'duration': duration,
-      'subscriptionId': sub,
-    };
+Map<String, Object?> callRow(
+  int id, {
+  String? number = '+919800000001',
+  int type = 2,
+  required DateTime at,
+  int duration = 60,
+  int? sub = 1,
+}) => {'id': id, 'number': number, 'type': type, 'date': at.millisecondsSinceEpoch, 'duration': duration, 'subscriptionId': sub};
 
 /// A recordings-folder file as CallSyncChannel.listRecordings sends it.
 Map<String, Object?> fileRow(String name, {required DateTime modified, String mime = 'audio/mp4', int size = 1000}) => {
-      'uri': 'content://rec/$name',
-      'name': name,
-      'mimeType': mime,
-      'size': size,
-      'lastModified': modified.millisecondsSinceEpoch,
-    };
+  'uri': 'content://rec/$name',
+  'name': name,
+  'mimeType': mime,
+  'size': size,
+  'lastModified': modified.millisecondsSinceEpoch,
+};
 
 class FakeCallLogSource implements CallLogPlatformSource {
-  FakeCallLogSource({this.permission = 'granted', List<Map<String, Object?>>? calls, List<Map<String, Object?>>? files, this.folderAccess = true, this.localDir})
-      : calls = calls ?? [],
-        files = files ?? [];
+  FakeCallLogSource({
+    this.permission = 'granted',
+    List<Map<String, Object?>>? calls,
+    List<Map<String, Object?>>? files,
+    this.folderAccess = true,
+    this.localDir,
+  }) : calls = calls ?? [],
+       files = files ?? [];
 
   Object? permission;
   Object? afterRequest = 'granted';
@@ -58,7 +63,10 @@ class FakeCallLogSource implements CallLogPlatformSource {
   Future<Object?> readCallLog(int sinceMillis) async {
     sinceAsked.add(sinceMillis);
     if (readCallLogError != null) throw readCallLogError!;
-    return [for (final c in calls) if ((c['date']! as int) >= sinceMillis) c];
+    return [
+      for (final c in calls)
+        if ((c['date']! as int) >= sinceMillis) c,
+    ];
   }
 
   @override
@@ -68,8 +76,10 @@ class FakeCallLogSource implements CallLogPlatformSource {
   Future<bool> hasFolderAccess(String uri) async => folderAccess;
 
   @override
-  Future<Object?> listRecordings(String folderUri, int sinceMillis) async =>
-      [for (final f in files) if ((f['lastModified']! as int) >= sinceMillis) f];
+  Future<Object?> listRecordings(String folderUri, int sinceMillis) async => [
+    for (final f in files)
+      if ((f['lastModified']! as int) >= sinceMillis) f,
+  ];
 
   @override
   Future<Uint8List> readFile(String uri) async {
@@ -346,15 +356,14 @@ List<Override> callSyncOverrides({
   FakeRecordingDownloader? downloader,
   FakeRecordingPlayer? player,
   FakeCallBackFollowUps? followUps,
-}) =>
-    [
-      callLogSourceProvider.overrideWithValue(source ?? FakeCallLogSource(permission: 'notRequested')),
-      callSyncApiProvider.overrideWithValue(api ?? FakeCallSyncApi()),
-      callSyncStorageProvider.overrideWithValue(storage ?? FakeCallSyncStorage()),
-      recordingDownloaderProvider.overrideWithValue(downloader ?? FakeRecordingDownloader()),
-      recordingPlayerFactoryProvider.overrideWithValue(() => player ?? FakeRecordingPlayer()),
-      callBackFollowUpsProvider.overrideWithValue(followUps ?? FakeCallBackFollowUps()),
-    ];
+}) => [
+  callLogSourceProvider.overrideWithValue(source ?? FakeCallLogSource(permission: 'notRequested')),
+  callSyncApiProvider.overrideWithValue(api ?? FakeCallSyncApi()),
+  callSyncStorageProvider.overrideWithValue(storage ?? FakeCallSyncStorage()),
+  recordingDownloaderProvider.overrideWithValue(downloader ?? FakeRecordingDownloader()),
+  recordingPlayerFactoryProvider.overrideWithValue(() => player ?? FakeRecordingPlayer()),
+  callBackFollowUpsProvider.overrideWithValue(followUps ?? FakeCallBackFollowUps()),
+];
 
 /// Creates "call back" follow-ups in memory.
 class FakeCallBackFollowUps implements CallBackFollowUps {

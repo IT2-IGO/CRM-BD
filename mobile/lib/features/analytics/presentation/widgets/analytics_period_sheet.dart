@@ -8,11 +8,7 @@ import '../../domain/call_analytics_period.dart';
 /// Opens the Day/Week/Month period picker as a bottom sheet and resolves
 /// to the chosen period, or null if the user cancels. [now] is injectable
 /// so tests don't depend on the real clock.
-Future<CallAnalyticsPeriod?> showCallAnalyticsPeriodSheet(
-  BuildContext context, {
-  required CallAnalyticsPeriod current,
-  DateTime? now,
-}) {
+Future<CallAnalyticsPeriod?> showCallAnalyticsPeriodSheet(BuildContext context, {required CallAnalyticsPeriod current, DateTime? now}) {
   return showModalBottomSheet<CallAnalyticsPeriod>(
     context: context,
     isScrollControlled: true,
@@ -84,11 +80,19 @@ class _PeriodSheetState extends State<_PeriodSheet> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(key: const Key('period-cancel'), onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+                  child: OutlinedButton(
+                    key: const Key('period-cancel'),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: FilledButton(key: const Key('period-apply'), onPressed: () => Navigator.of(context).pop(_selected), child: const Text('Apply')),
+                  child: FilledButton(
+                    key: const Key('period-apply'),
+                    onPressed: () => Navigator.of(context).pop(_selected),
+                    child: const Text('Apply'),
+                  ),
                 ),
               ],
             ),
@@ -131,7 +135,9 @@ class _PeriodSheetState extends State<_PeriodSheet> {
           children: [
             for (final letter in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
               Expanded(
-                child: Center(child: Text(letter, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textDim))),
+                child: Center(
+                  child: Text(letter, style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textDim)),
+                ),
               ),
           ],
         ),
@@ -176,9 +182,11 @@ class _PeriodSheetState extends State<_PeriodSheet> {
           onTap: isFuture
               ? null
               : () => setState(() {
-                    _selected = selected.kind == AnalyticsPeriodKind.week ? CallAnalyticsPeriod.week(date) : CallAnalyticsPeriod.day(date);
-                  }),
-          child: Center(child: Text('${date.day}', style: theme.textTheme.bodyMedium?.copyWith(color: textColor))),
+                  _selected = selected.kind == AnalyticsPeriodKind.week ? CallAnalyticsPeriod.week(date) : CallAnalyticsPeriod.day(date);
+                }),
+          child: Center(
+            child: Text('${date.day}', style: theme.textTheme.bodyMedium?.copyWith(color: textColor)),
+          ),
         ),
       ),
     );
@@ -214,9 +222,7 @@ class _PeriodSheetState extends State<_PeriodSheet> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           childAspectRatio: 2.2,
-          children: [
-            for (var month = 1; month <= 12; month++) _monthCell(context, month),
-          ],
+          children: [for (var month = 1; month <= 12; month++) _monthCell(context, month)],
         ),
       ],
     );

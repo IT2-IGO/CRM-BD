@@ -38,9 +38,9 @@ class ActivityController extends StateNotifier<ActivityStatus> with WidgetsBindi
     this.interval = const Duration(minutes: 1),
     int Function()? utcOffsetMinutes,
     Timer Function(Duration interval, void Function() onTick)? startTimer,
-  })  : _utcOffsetMinutes = utcOffsetMinutes ?? _deviceUtcOffsetMinutes,
-        _startTimer = startTimer ?? _periodicTimer,
-        super(ActivityStatus.off) {
+  }) : _utcOffsetMinutes = utcOffsetMinutes ?? _deviceUtcOffsetMinutes,
+       _startTimer = startTimer ?? _periodicTimer,
+       super(ActivityStatus.off) {
     WidgetsBinding.instance.addObserver(this);
     _ref.listen<AuthState>(authControllerProvider, (previous, next) => _evaluate());
     _ref.listen<WorkspaceState>(workspaceControllerProvider, (previous, next) => _evaluate());
@@ -103,11 +103,7 @@ class ActivityController extends StateNotifier<ActivityStatus> with WidgetsBindi
 
   Future<void> _sendSignOut(LeadRequestContext context) async {
     try {
-      await _repository.signOut(
-        accessToken: context.accessToken,
-        workspaceId: context.workspaceId,
-        utcOffsetMinutes: _utcOffsetMinutes(),
-      );
+      await _repository.signOut(accessToken: context.accessToken, workspaceId: context.workspaceId, utcOffsetMinutes: _utcOffsetMinutes());
     } catch (e) {
       AppLogger.warning('Activity sign-out report failed (the backend will end the session itself): $e');
     }

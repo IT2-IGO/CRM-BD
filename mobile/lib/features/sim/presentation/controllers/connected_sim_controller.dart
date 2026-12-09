@@ -64,25 +64,24 @@ class ConnectedSimState {
     bool? requestingPermission,
     String? notice,
     bool clearNotice = false,
-  }) =>
-      ConnectedSimState(
-        status: status ?? this.status,
-        sims: sims ?? this.sims,
-        selection: clearSelection ? null : (selection ?? this.selection),
-        numbers: numbers ?? this.numbers,
-        lastDetectedAt: lastDetectedAt ?? this.lastDetectedAt,
-        refreshing: refreshing ?? this.refreshing,
-        requestingPermission: requestingPermission ?? this.requestingPermission,
-        notice: clearNotice ? null : (notice ?? this.notice),
-      );
+  }) => ConnectedSimState(
+    status: status ?? this.status,
+    sims: sims ?? this.sims,
+    selection: clearSelection ? null : (selection ?? this.selection),
+    numbers: numbers ?? this.numbers,
+    lastDetectedAt: lastDetectedAt ?? this.lastDetectedAt,
+    refreshing: refreshing ?? this.refreshing,
+    requestingPermission: requestingPermission ?? this.requestingPermission,
+    notice: clearNotice ? null : (notice ?? this.notice),
+  );
 }
 
 /// Settings > Connected SIM Details. Detects the SIMs, handles the phone permission, and saves the
 /// employee's business SIM. [profileId] is the signed-in employee (null if signed out).
 class ConnectedSimController extends StateNotifier<ConnectedSimState> {
   ConnectedSimController(this._repository, this._profileId, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now,
-        super(const ConnectedSimState());
+    : _clock = clock ?? DateTime.now,
+      super(const ConnectedSimState());
 
   final SimRepository _repository;
   final String? _profileId;
@@ -195,10 +194,7 @@ class ConnectedSimController extends StateNotifier<ConnectedSimState> {
       return numberSaveFailedMessage;
     }
     if (!mounted) return null;
-    state = state.copyWith(
-      numbers: {...state.numbers, sim.subscriptionId: number},
-      notice: 'Mobile number saved for ${sim.simLabel}.',
-    );
+    state = state.copyWith(numbers: {...state.numbers, sim.subscriptionId: number}, notice: 'Mobile number saved for ${sim.simLabel}.');
     return null;
   }
 

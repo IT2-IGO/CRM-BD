@@ -40,6 +40,7 @@ class LeadRepository(BaseRepository):
         created_from: datetime | None = None,
         created_to: datetime | None = None,
         lead_id_in: list[str] | None = None,
+        called: bool | None = None,
         limit: int = 20,
         offset: int = 0,
     ) -> tuple[list[dict[str, Any]], int]:
@@ -89,6 +90,12 @@ class LeadRepository(BaseRepository):
             query = query.gte("created_at", created_from.isoformat())
         if created_to is not None:
             query = query.lte("created_at", created_to.isoformat())
+        # `called` - the lead bucket. True = leads that have been called (stamped by the calls trigger),
+        # False = leads nobody has called yet (what Allocations shows).
+        if called is True:
+            query = query.gt("first_called_at", "1970-01-01T00:00:00+00:00")
+        elif called is False:
+            query = query.is_("first_called_at", "null")
         if lead_id_in is not None:
             if not lead_id_in:
                 # The tag matched no leads in this workspace — nothing
@@ -104,6 +111,9 @@ class LeadRepository(BaseRepository):
             term = search.replace("%", "").replace(",", "").replace("*", "").strip()
             if term:
                 query = query.or_(f"name.ilike.%{term}%,phone.ilike.%{term}%,email.ilike.%{term}%")
+        if called is True:
+            # Newest into the bucket first, like a stack.
+            query = query.order("first_called_at", desc=True)
         query = query.order("created_at", desc=True).range(offset, offset + limit - 1)
         response = query.execute()
         return response.data or [], response.count or 0

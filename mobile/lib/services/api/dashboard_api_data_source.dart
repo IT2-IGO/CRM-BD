@@ -10,7 +10,13 @@ import 'api_error_mapper.dart';
 /// app — converting JSON <-> DashboardSummary/RecentActivityItem is
 /// DashboardRepositoryImpl's job.
 abstract class DashboardApiDataSource {
-  Future<Map<String, dynamic>> getSummary({required String accessToken, required String workspaceId, String range = 'all'});
+  Future<Map<String, dynamic>> getSummary({
+    required String accessToken,
+    required String workspaceId,
+    String range = 'all',
+    String? dateFrom,
+    String? dateTo,
+  });
 
   Future<Map<String, dynamic>> getRecentActivity({
     required String accessToken,
@@ -18,6 +24,8 @@ abstract class DashboardApiDataSource {
     required int limit,
     required int offset,
   });
+
+  Future<Map<String, dynamic>> getFunnel({required String accessToken, required String workspaceId, String? dateFrom, String? dateTo});
 }
 
 class DioDashboardApiDataSource implements DashboardApiDataSource {
@@ -28,11 +36,36 @@ class DioDashboardApiDataSource implements DashboardApiDataSource {
   String _base(String workspaceId) => '/api/v1/workspaces/$workspaceId';
 
   @override
-  Future<Map<String, dynamic>> getSummary({required String accessToken, required String workspaceId, String range = 'all'}) async {
+  Future<Map<String, dynamic>> getSummary({
+    required String accessToken,
+    required String workspaceId,
+    String range = 'all',
+    String? dateFrom,
+    String? dateTo,
+  }) async {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '${_base(workspaceId)}/dashboard/summary',
-        queryParameters: {'range': range},
+        queryParameters: {'range': range, 'date_from': ?dateFrom, 'date_to': ?dateTo},
+        options: ApiClient.authOptions(accessToken),
+      );
+      return response.data ?? const {};
+    } on DioException catch (e) {
+      throw mapDioExceptionToAppException(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getFunnel({
+    required String accessToken,
+    required String workspaceId,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        '${_base(workspaceId)}/dashboard/funnel',
+        queryParameters: {'date_from': ?dateFrom, 'date_to': ?dateTo},
         options: ApiClient.authOptions(accessToken),
       );
       return response.data ?? const {};

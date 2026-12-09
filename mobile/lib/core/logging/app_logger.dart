@@ -23,12 +23,7 @@ class AppLogger {
 
   static void clearBuffer() => _buffer.clear();
 
-  static const Map<LogLevel, int> _severity = {
-    LogLevel.debug: 500,
-    LogLevel.info: 800,
-    LogLevel.warning: 900,
-    LogLevel.error: 1000,
-  };
+  static const Map<LogLevel, int> _severity = {LogLevel.debug: 500, LogLevel.info: 800, LogLevel.warning: 900, LogLevel.error: 1000};
 
   static void debug(String message) => _log(LogLevel.debug, message);
 
@@ -40,22 +35,11 @@ class AppLogger {
     _log(LogLevel.error, message, error: error, stackTrace: stackTrace);
   }
 
-  static void _log(
-    LogLevel level,
-    String message, {
-    Object? error,
-    StackTrace? stackTrace,
-  }) {
+  static void _log(LogLevel level, String message, {Object? error, StackTrace? stackTrace}) {
     if (capture) {
       _buffer.add('${DateTime.now().toIso8601String()} [${level.name.toUpperCase()}] $message${error == null ? '' : ' | $error'}');
       if (_buffer.length > maxBufferedLines) _buffer.removeRange(0, _buffer.length - maxBufferedLines);
     }
-    developer.log(
-      message,
-      name: 'CRM',
-      level: _severity[level]!,
-      error: error,
-      stackTrace: stackTrace,
-    );
+    developer.log(message, name: 'CRM', level: _severity[level]!, error: error, stackTrace: stackTrace);
   }
 }

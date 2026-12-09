@@ -17,10 +17,10 @@ class TemplateVariables {
   /// rep's name would go is a safer default to send than one that
   /// leaks template syntax to the customer.
   Map<String, String> toMap() => {
-        'name': name ?? '',
-        'phone': phone ?? '',
-        'company': company ?? '',
-        'status': status ?? '',
-        'assigned_member': assignedMember ?? '',
-      };
+    'name': name ?? '',
+    'phone': phone ?? '',
+    'company': company ?? '',
+    'status': status ?? '',
+    'assigned_member': assignedMember ?? '',
+  };
 }

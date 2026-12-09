@@ -24,8 +24,15 @@ Future<_RecordingLauncher> _pump(WidgetTester tester, {required String? phone, b
   final launcher = _RecordingLauncher()..result = launchWorks;
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [leadContactLauncherProvider.overrideWithValue(launcher), nativeDialerServiceProvider.overrideWithValue(FakeNativeDialerService())],
-      child: MaterialApp(home: Scaffold(body: Center(child: LeadContactActions(phone: phone)))),
+      overrides: [
+        leadContactLauncherProvider.overrideWithValue(launcher),
+        nativeDialerServiceProvider.overrideWithValue(FakeNativeDialerService()),
+      ],
+      child: MaterialApp(
+        home: Scaffold(
+          body: Center(child: LeadContactActions(phone: phone)),
+        ),
+      ),
     ),
   );
   return launcher;

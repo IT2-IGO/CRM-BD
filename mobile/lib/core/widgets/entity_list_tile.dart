@@ -50,14 +50,13 @@ class EntityListTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(title, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
+                      Expanded(
+                        child: Text(title, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis),
+                      ),
                       ?trailing,
                     ],
                   ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(subtitle!, style: theme.textTheme.bodyMedium),
-                  ],
+                  if (subtitle != null) ...[const SizedBox(height: AppSpacing.xs), Text(subtitle!, style: theme.textTheme.bodyMedium)],
                   if (metaItems.isNotEmpty || trailingMeta != null) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Row(

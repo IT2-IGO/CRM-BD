@@ -47,13 +47,13 @@ class BusinessSimSelection {
   bool matches(SimCard sim) => sim.subscriptionId == subscriptionId;
 
   Map<String, Object?> toJson() => {
-        'subscriptionId': subscriptionId,
-        'deviceInstallId': deviceInstallId,
-        'selectedAt': selectedAt.toUtc().toIso8601String(),
-        'slotIndex': slotIndex,
-        'carrierName': carrierName,
-        'displayName': displayName,
-      };
+    'subscriptionId': subscriptionId,
+    'deviceInstallId': deviceInstallId,
+    'selectedAt': selectedAt.toUtc().toIso8601String(),
+    'slotIndex': slotIndex,
+    'carrierName': carrierName,
+    'displayName': displayName,
+  };
 
   /// Null when the saved value is unusable (so a corrupted save means "nothing selected").
   static BusinessSimSelection? fromJson(Object? json) {

@@ -56,9 +56,9 @@ class AnalyticsHubScreen extends ConsumerWidget {
               if (canSeeTeam) {
                 context.push(RoutePaths.analyticsUsers);
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Manager access is required to view User Performances.')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Manager access is required to view User Performances.')));
               }
             },
           ),

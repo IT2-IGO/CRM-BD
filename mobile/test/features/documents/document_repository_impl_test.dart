@@ -58,6 +58,5 @@ void main() {
 
       expect(url, 'https://signed.example/d1');
     });
-
   });
 }

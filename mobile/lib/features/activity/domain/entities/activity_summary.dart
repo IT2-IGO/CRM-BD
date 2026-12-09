@@ -6,9 +6,9 @@ class ActivityStatus {
   static const off = ActivityStatus();
 
   factory ActivityStatus.fromJson(Map<String, dynamic> json) => ActivityStatus(
-        onBreak: json['on_break'] as bool? ?? false,
-        breakStartedAt: json['break_started_at'] != null ? DateTime.parse(json['break_started_at'] as String) : null,
-      );
+    onBreak: json['on_break'] as bool? ?? false,
+    breakStartedAt: json['break_started_at'] != null ? DateTime.parse(json['break_started_at'] as String) : null,
+  );
 
   final bool onBreak;
   final DateTime? breakStartedAt;
@@ -31,13 +31,13 @@ class ActivitySummary {
   static const empty = ActivitySummary(loginSeconds: 0, talkSeconds: 0, wrapUpSeconds: 0, breakSeconds: 0, idleSeconds: 0);
 
   factory ActivitySummary.fromJson(Map<String, dynamic> json) => ActivitySummary(
-        loginSeconds: json['login_seconds'] as int? ?? 0,
-        talkSeconds: json['talk_seconds'] as int? ?? 0,
-        wrapUpSeconds: json['wrap_up_seconds'] as int? ?? 0,
-        breakSeconds: json['break_seconds'] as int? ?? 0,
-        idleSeconds: json['idle_seconds'] as int? ?? 0,
-        status: ActivityStatus.fromJson(json),
-      );
+    loginSeconds: json['login_seconds'] as int? ?? 0,
+    talkSeconds: json['talk_seconds'] as int? ?? 0,
+    wrapUpSeconds: json['wrap_up_seconds'] as int? ?? 0,
+    breakSeconds: json['break_seconds'] as int? ?? 0,
+    idleSeconds: json['idle_seconds'] as int? ?? 0,
+    status: ActivityStatus.fromJson(json),
+  );
 
   final int loginSeconds;
   final int talkSeconds;

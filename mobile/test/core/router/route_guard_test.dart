@@ -88,11 +88,7 @@ void main() {
 
     test('mustChangePassword -> /change-password', () {
       expect(
-        resolveRedirect(
-          auth: const AuthState.mustChangePassword(),
-          workspace: const WorkspaceState.loading(),
-          location: RoutePaths.app,
-        ),
+        resolveRedirect(auth: const AuthState.mustChangePassword(), workspace: const WorkspaceState.loading(), location: RoutePaths.app),
         RoutePaths.changePassword,
       );
     });

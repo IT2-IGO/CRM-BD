@@ -22,6 +22,7 @@ class DashboardSummary {
     required this.totalCalls,
     required this.todaysCalls,
     required this.unreadNotifications,
+    this.leadBucket = 0,
     this.range = 'all',
     this.leadsCreatedInRange = 0,
     this.convertedLeadsInRange = 0,
@@ -34,31 +35,29 @@ class DashboardSummary {
   });
 
   factory DashboardSummary.fromJson(Map<String, dynamic> json) => DashboardSummary(
-        totalActiveLeads: json['total_active_leads'] as int? ?? 0,
-        newLeads: json['new_leads'] as int? ?? 0,
-        customers: json['customers'] as int? ?? 0,
-        pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
-        overdueFollowUps: json['overdue_follow_ups'] as int? ?? 0,
-        completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
-        totalCalls: json['total_calls'] as int? ?? 0,
-        todaysCalls: json['todays_calls'] as int? ?? 0,
-        unreadNotifications: json['unread_notifications'] as int? ?? 0,
-        range: json['range'] as String? ?? 'all',
-        leadsCreatedInRange: json['leads_created_in_range'] as int? ?? 0,
-        convertedLeadsInRange: json['converted_leads_in_range'] as int? ?? 0,
-        conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
-        callsConnectedInRange: json['calls_connected_in_range'] as int? ?? 0,
-        callsCompletedInRange: json['calls_completed_in_range'] as int? ?? 0,
-        completedFollowUpsInRange: json['completed_follow_ups_in_range'] as int? ?? 0,
-        leadsByStatus: (json['leads_by_status'] as List? ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(LeadsByStatusItem.fromJson)
-            .toList(),
-        teamProductivity: (json['team_productivity'] as List? ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(TeamProductivityRow.fromJson)
-            .toList(),
-      );
+    totalActiveLeads: json['total_active_leads'] as int? ?? 0,
+    newLeads: json['new_leads'] as int? ?? 0,
+    customers: json['customers'] as int? ?? 0,
+    pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
+    overdueFollowUps: json['overdue_follow_ups'] as int? ?? 0,
+    completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
+    totalCalls: json['total_calls'] as int? ?? 0,
+    todaysCalls: json['todays_calls'] as int? ?? 0,
+    unreadNotifications: json['unread_notifications'] as int? ?? 0,
+    leadBucket: json['lead_bucket'] as int? ?? 0,
+    range: json['range'] as String? ?? 'all',
+    leadsCreatedInRange: json['leads_created_in_range'] as int? ?? 0,
+    convertedLeadsInRange: json['converted_leads_in_range'] as int? ?? 0,
+    conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
+    callsConnectedInRange: json['calls_connected_in_range'] as int? ?? 0,
+    callsCompletedInRange: json['calls_completed_in_range'] as int? ?? 0,
+    completedFollowUpsInRange: json['completed_follow_ups_in_range'] as int? ?? 0,
+    leadsByStatus: (json['leads_by_status'] as List? ?? const []).cast<Map<String, dynamic>>().map(LeadsByStatusItem.fromJson).toList(),
+    teamProductivity: (json['team_productivity'] as List? ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(TeamProductivityRow.fromJson)
+        .toList(),
+  );
 
   // ---- Phase 11 — unchanged ----
   final int totalActiveLeads;
@@ -70,6 +69,9 @@ class DashboardSummary {
   final int totalCalls;
   final int todaysCalls;
   final int unreadNotifications;
+
+  /// Leads that have been called (Home's "Lead bucket" tile).
+  final int leadBucket;
 
   // ---- Phase 17 — period analytics ----
   final String range;

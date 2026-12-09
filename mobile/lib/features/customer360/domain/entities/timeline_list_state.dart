@@ -34,8 +34,7 @@ class TimelineListState {
   /// renders. Pagination (`hasMore`/`loadMore`) stays based on the raw,
   /// unfiltered `items`/`total`: filtering fewer items being *visible*
   /// doesn't mean fewer exist server-side.
-  List<TimelineItem> get visibleItems =>
-      filter == ActivityFilter.all ? items : items.where((i) => filter.matches(i.type)).toList();
+  List<TimelineItem> get visibleItems => filter == ActivityFilter.all ? items : items.where((i) => filter.matches(i.type)).toList();
 
   TimelineListState copyWith({
     TimelineListStatus? status,

@@ -10,10 +10,6 @@ class CustomFieldRepositoryImpl implements CustomFieldRepository {
   @override
   Future<List<CustomField>> listFields({required String accessToken, required String workspaceId}) async {
     final rows = await _dataSource.listFields(accessToken: accessToken, workspaceId: workspaceId);
-    return rows
-        .cast<Map<String, dynamic>>()
-        .map(CustomField.fromJson)
-        .toList()
-      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    return rows.cast<Map<String, dynamic>>().map(CustomField.fromJson).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   }
 }

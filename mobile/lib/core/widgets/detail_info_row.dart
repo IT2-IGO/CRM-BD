@@ -24,9 +24,14 @@ class DetailInfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 124,
-            child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w700),
+            ),
           ),
-          Expanded(child: Text(value, style: valueColor != null ? TextStyle(color: valueColor) : null)),
+          Expanded(
+            child: Text(value, style: valueColor != null ? TextStyle(color: valueColor) : null),
+          ),
           ?trailing,
         ],
       ),

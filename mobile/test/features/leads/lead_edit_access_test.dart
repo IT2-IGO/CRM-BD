@@ -51,10 +51,18 @@ Future<void> _pump(WidgetTester tester, {required Widget screen, required FakeLe
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => screen),
-      GoRoute(path: '/app/leads/:id/edit', builder: (context, state) => const Scaffold(body: Text('EDIT FORM'))),
+      GoRoute(
+        path: '/app/leads/:id/edit',
+        builder: (context, state) => const Scaffold(body: Text('EDIT FORM')),
+      ),
     ],
   );
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: MaterialApp.router(routerConfig: router)));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -79,7 +87,11 @@ void main() {
   group('Lead details', () {
     testWidgets('shows the edit icon on a lead the member created, and it opens the edit form', (tester) async {
       final repo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Mine', createdBy: _me);
-      await _pump(tester, screen: const LeadDetailScreen(leadId: 'l1'), repo: repo);
+      await _pump(
+        tester,
+        screen: const LeadDetailScreen(leadId: 'l1'),
+        repo: repo,
+      );
 
       expect(find.byIcon(Icons.edit), findsOneWidget);
 
@@ -90,7 +102,11 @@ void main() {
 
     testWidgets('hides the edit icon on a lead an admin allocated', (tester) async {
       final repo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Allocated', createdBy: _admin);
-      await _pump(tester, screen: const LeadDetailScreen(leadId: 'l1'), repo: repo);
+      await _pump(
+        tester,
+        screen: const LeadDetailScreen(leadId: 'l1'),
+        repo: repo,
+      );
 
       expect(find.text('Allocated'), findsWidgets);
       expect(find.byIcon(Icons.edit), findsNothing);
@@ -99,7 +115,11 @@ void main() {
 
     testWidgets('the lead is still workable: its call buttons and details are there without the edit icon', (tester) async {
       final repo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Allocated', createdBy: _admin);
-      await _pump(tester, screen: const LeadDetailScreen(leadId: 'l1'), repo: repo);
+      await _pump(
+        tester,
+        screen: const LeadDetailScreen(leadId: 'l1'),
+        repo: repo,
+      );
 
       expect(find.byKey(const Key('lead-call-button')), findsOneWidget);
       expect(find.text('Phone'), findsOneWidget);
@@ -112,7 +132,11 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await _pump(tester, screen: const LeadFormScreen(leadId: 'l1'), repo: repo);
+      await _pump(
+        tester,
+        screen: const LeadFormScreen(leadId: 'l1'),
+        repo: repo,
+      );
     }
 
     testWidgets('a lead an admin allocated cannot be edited even if the page is opened directly', (tester) async {

@@ -52,8 +52,7 @@ void main() {
 
     test('import uploads the picked csv content and lands in success with the summary', () async {
       final picker = FakeCsvFilePicker()..fileToReturn = const PickedCsvFile(fileName: 'leads.csv', content: 'name\nAcme Corp\n');
-      final leadRepo = FakeLeadRepository()
-        ..importResultToReturn = const LeadImportResult(total: 1, created: 1, failed: 0, errors: []);
+      final leadRepo = FakeLeadRepository()..importResultToReturn = const LeadImportResult(total: 1, created: 1, failed: 0, errors: []);
       final container = await buildLeadTestContainer(leadRepository: leadRepo, csvFilePicker: picker);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, leadImportControllerProvider).close);

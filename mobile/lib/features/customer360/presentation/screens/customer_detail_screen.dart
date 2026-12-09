@@ -77,93 +77,93 @@ class CustomerDetailScreen extends ConsumerWidget {
             ref.read(customerTimelineControllerProvider(customerId).notifier).refresh(),
           ]),
           child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          children: [
-            AccentCard(
-              accentColor: AppColors.success,
-              child: Row(
-                children: [
-                  InitialsAvatar(name: customer.name, size: 48),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(customer.name, style: Theme.of(context).textTheme.headlineSmall),
-                        const SizedBox(height: AppSpacing.xs),
-                        const AppStatusChip(label: 'Customer', tone: ChipTone.positive, icon: Icons.verified),
-                      ],
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              AccentCard(
+                accentColor: AppColors.success,
+                child: Row(
+                  children: [
+                    InitialsAvatar(name: customer.name, size: 48),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(customer.name, style: Theme.of(context).textTheme.headlineSmall),
+                          const SizedBox(height: AppSpacing.xs),
+                          const AppStatusChip(label: 'Customer', tone: ChipTone.positive, icon: Icons.verified),
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  MessagesEntryButton(leadId: customerId),
+                  WhatsAppSendButton(
+                    leadName: customer.name,
+                    leadPhone: customer.phone,
+                    leadStatus: customer.status?.name,
+                    assignedMemberName: customer.assignedMember?.fullName,
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                MessagesEntryButton(leadId: customerId),
-                WhatsAppSendButton(
-                  leadName: customer.name,
-                  leadPhone: customer.phone,
-                  leadStatus: customer.status?.name,
-                  assignedMemberName: customer.assignedMember?.fullName,
+              const SizedBox(height: AppSpacing.md),
+              const SectionHeader(icon: Icons.badge_outlined, title: 'Profile'),
+              const SizedBox(height: AppSpacing.sm),
+              DetailInfoRow(label: 'Phone', value: customer.phone ?? '—'),
+              DetailInfoRow(label: 'Email', value: customer.email ?? '—'),
+              CustomFieldRows(customFields: customer.customFields),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.assignment_ind_outlined, title: 'Status & assignment'),
+              const SizedBox(height: AppSpacing.sm),
+              BuiltInStatusRow(name: customer.status?.name),
+              DetailInfoRow(label: 'Priority', value: customer.priority),
+              DetailInfoRow(label: 'Source', value: customer.source?.name ?? '—'),
+              DetailInfoRow(label: 'Assigned to', value: customer.assignedMember?.fullName ?? 'Unassigned'),
+              DetailInfoRow(label: 'Created by', value: customer.createdByMember?.fullName ?? '—'),
+              DetailInfoRow(label: 'Created', value: _formatDateTime(customer.createdAt)),
+              DetailInfoRow(label: 'Updated', value: _formatDateTime(customer.updatedAt)),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.sell_outlined, title: 'Tags'),
+              const SizedBox(height: AppSpacing.sm),
+              if (customer.tags.isEmpty)
+                const Text('No tags.')
+              else
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: customer.tags.map((tag) => Chip(label: Text(tag.name))).toList(),
                 ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const SectionHeader(icon: Icons.badge_outlined, title: 'Profile'),
-            const SizedBox(height: AppSpacing.sm),
-            DetailInfoRow(label: 'Phone', value: customer.phone ?? '—'),
-            DetailInfoRow(label: 'Email', value: customer.email ?? '—'),
-            CustomFieldRows(customFields: customer.customFields),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.assignment_ind_outlined, title: 'Status & assignment'),
-            const SizedBox(height: AppSpacing.sm),
-            BuiltInStatusRow(name: customer.status?.name),
-            DetailInfoRow(label: 'Priority', value: customer.priority),
-            DetailInfoRow(label: 'Source', value: customer.source?.name ?? '—'),
-            DetailInfoRow(label: 'Assigned to', value: customer.assignedMember?.fullName ?? 'Unassigned'),
-            DetailInfoRow(label: 'Created by', value: customer.createdByMember?.fullName ?? '—'),
-            DetailInfoRow(label: 'Created', value: _formatDateTime(customer.createdAt)),
-            DetailInfoRow(label: 'Updated', value: _formatDateTime(customer.updatedAt)),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.sell_outlined, title: 'Tags'),
-            const SizedBox(height: AppSpacing.sm),
-            if (customer.tags.isEmpty)
-              const Text('No tags.')
-            else
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: customer.tags.map((tag) => Chip(label: Text(tag.name))).toList(),
+              const SizedBox(height: AppSpacing.lg),
+              DocumentsSection(leadId: customerId),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.event_note_outlined, title: 'Follow-ups'),
+              const SizedBox(height: AppSpacing.sm),
+              _FollowUpsSection(customerId: customerId),
+              const SizedBox(height: AppSpacing.lg),
+              SectionHeader(
+                icon: Icons.call_outlined,
+                title: 'Calls',
+                action: TextButton.icon(
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Log call'),
+                  onPressed: () => context.push(RoutePaths.callCreateForLead(customerId)),
+                ),
               ),
-            const SizedBox(height: AppSpacing.lg),
-            DocumentsSection(leadId: customerId),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.event_note_outlined, title: 'Follow-ups'),
-            const SizedBox(height: AppSpacing.sm),
-            _FollowUpsSection(customerId: customerId),
-            const SizedBox(height: AppSpacing.lg),
-            SectionHeader(
-              icon: Icons.call_outlined,
-              title: 'Calls',
-              action: TextButton.icon(
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Log call'),
-                onPressed: () => context.push(RoutePaths.callCreateForLead(customerId)),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _CallsSection(customerId: customerId),
-            const SizedBox(height: AppSpacing.lg),
-            const SectionHeader(icon: Icons.timeline_outlined, title: 'Activity timeline'),
-            const SizedBox(height: AppSpacing.sm),
-            _NoteComposer(customerId: customerId),
-            const SizedBox(height: AppSpacing.sm),
-            _TimelineFilterChips(customerId: customerId),
-            const SizedBox(height: AppSpacing.sm),
-            _TimelineSection(customerId: customerId),
+              const SizedBox(height: AppSpacing.sm),
+              _CallsSection(customerId: customerId),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(icon: Icons.timeline_outlined, title: 'Activity timeline'),
+              const SizedBox(height: AppSpacing.sm),
+              _NoteComposer(customerId: customerId),
+              const SizedBox(height: AppSpacing.sm),
+              _TimelineFilterChips(customerId: customerId),
+              const SizedBox(height: AppSpacing.sm),
+              _TimelineSection(customerId: customerId),
             ],
           ),
         );
@@ -182,7 +182,10 @@ class _FollowUpsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final followUpsAsync = ref.watch(customerFollowUpsProvider(customerId));
     return followUpsAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: LinearProgressIndicator(),
+      ),
       error: (error, stackTrace) => const Text('Could not load follow-ups.'),
       data: (followUps) {
         if (followUps.isEmpty) return const Text('No follow-ups yet.');
@@ -243,7 +246,10 @@ class _CallsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final callsAsync = ref.watch(leadCallsProvider(customerId));
     return callsAsync.when(
-      loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator()),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: LinearProgressIndicator(),
+      ),
       error: (error, stackTrace) => const Text('Could not load calls.'),
       data: (calls) {
         if (calls.isEmpty) return const Text('No calls logged yet.');
@@ -253,10 +259,7 @@ class _CallsSection extends ConsumerWidget {
           children: [
             ...preview.map((c) => CallTile(call: c, showLeadName: false)),
             if (calls.length > preview.length)
-              TextButton(
-                onPressed: () => context.push(RoutePaths.callsForLead(customerId)),
-                child: const Text('View all calls'),
-              ),
+              TextButton(onPressed: () => context.push(RoutePaths.callsForLead(customerId)), child: const Text('View all calls')),
           ],
         );
       },
@@ -395,7 +398,10 @@ class _TimelineSectionState extends ConsumerState<_TimelineSection> {
     switch (state.status) {
       case TimelineListStatus.initial:
       case TimelineListStatus.loading:
-        return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator());
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: LinearProgressIndicator(),
+        );
       case TimelineListStatus.error:
         return Text(state.errorMessage ?? 'Could not load the activity timeline.');
       case TimelineListStatus.empty:

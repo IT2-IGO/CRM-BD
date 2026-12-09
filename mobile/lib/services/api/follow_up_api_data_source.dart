@@ -21,7 +21,11 @@ abstract class FollowUpApiDataSource {
 
   Future<Map<String, dynamic>> getFollowUp({required String accessToken, required String workspaceId, required String followUpId});
 
-  Future<Map<String, dynamic>> createFollowUp({required String accessToken, required String workspaceId, required Map<String, dynamic> body});
+  Future<Map<String, dynamic>> createFollowUp({
+    required String accessToken,
+    required String workspaceId,
+    required Map<String, dynamic> body,
+  });
 
   Future<Map<String, dynamic>> updateFollowUp({
     required String accessToken,
@@ -52,12 +56,7 @@ class DioFollowUpApiDataSource implements FollowUpApiDataSource {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '${_base(workspaceId)}/follow-ups',
-        queryParameters: {
-          'lead_id': ?leadId,
-          'status': ?status,
-          'limit': limit,
-          'offset': offset,
-        },
+        queryParameters: {'lead_id': ?leadId, 'status': ?status, 'limit': limit, 'offset': offset},
         options: ApiClient.authOptions(accessToken),
       );
       return response.data ?? const {};

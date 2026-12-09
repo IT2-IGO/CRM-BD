@@ -6,13 +6,7 @@ enum NotificationListStatus { initial, loading, refreshing, loadingMore, success
 /// pull-to-refresh + offset-pagination (Phase 10 §3: paginate the
 /// notification list, don't load every notification at once).
 class NotificationListState {
-  const NotificationListState._({
-    required this.status,
-    this.items = const [],
-    this.total = 0,
-    this.limit = 20,
-    this.errorMessage,
-  });
+  const NotificationListState._({required this.status, this.items = const [], this.total = 0, this.limit = 20, this.errorMessage});
 
   const NotificationListState.initial() : this._(status: NotificationListStatus.initial);
 
@@ -46,7 +40,12 @@ class NotificationListState {
   /// refresh — keeps scroll position and the rest of the loaded page
   /// intact.
   NotificationListState replaceItem(AppNotification updated) {
-    return copyWith(items: [for (final item in items) if (item.id == updated.id) updated else item]);
+    return copyWith(
+      items: [
+        for (final item in items)
+          if (item.id == updated.id) updated else item,
+      ],
+    );
   }
 
   /// Marks every currently-loaded item read (after "mark all read") —

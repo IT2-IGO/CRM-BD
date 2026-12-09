@@ -23,8 +23,7 @@ void main() {
     });
 
     test('existing session detected on startup -> authenticated with profile', () async {
-      final repo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
+      final repo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
       final controller = AuthController(repo, FakeMeApiDataSource());
 
       await waitUntil(() => controller.state.status == AuthStatus.authenticated);
@@ -100,8 +99,7 @@ void main() {
     });
 
     test('sign-out -> unauthenticated and repository.signOut called', () async {
-      final repo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
+      final repo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
       final controller = AuthController(repo, FakeMeApiDataSource());
       await waitUntil(() => controller.state.status == AuthStatus.authenticated);
 
@@ -127,8 +125,7 @@ void main() {
     });
 
     test('backend 401 on /me forces sign-out and surfaces an error', () async {
-      final repo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
+      final repo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
       final controller = AuthController(repo, FakeMeApiDataSource()..result = const BackendMeUnauthorized());
 
       await waitUntil(() => controller.state.status == AuthStatus.error);
@@ -139,8 +136,7 @@ void main() {
     });
 
     test('backend 403 on /me surfaces an access-problem error', () async {
-      final repo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
+      final repo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
       final controller = AuthController(repo, FakeMeApiDataSource()..result = const BackendMeForbidden());
 
       await waitUntil(() => controller.state.status == AuthStatus.error);
@@ -151,12 +147,8 @@ void main() {
     });
 
     test('backend network error on /me is non-fatal — still authenticates', () async {
-      final repo = FakeAuthRepository()
-        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
-      final controller = AuthController(
-        repo,
-        FakeMeApiDataSource()..result = const BackendMeNetworkError('timeout'),
-      );
+      final repo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
+      final controller = AuthController(repo, FakeMeApiDataSource()..result = const BackendMeNetworkError('timeout'));
 
       await waitUntil(() => controller.state.status == AuthStatus.authenticated);
 
@@ -166,12 +158,7 @@ void main() {
 
     test('session with must_change_password -> mustChangePassword state, no profile/backend call', () async {
       final repo = FakeAuthRepository()
-        ..session = const SessionInfo(
-          userId: 'u1',
-          accessToken: 't1',
-          phone: '+919876543210',
-          mustChangePassword: true,
-        );
+        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210', mustChangePassword: true);
       final meApi = FakeMeApiDataSource();
       final controller = AuthController(repo, meApi);
 
@@ -188,12 +175,8 @@ void main() {
       final controller = AuthController(repo, FakeMeApiDataSource());
       await waitUntil(() => controller.state.status == AuthStatus.unauthenticated);
 
-      repo.signInWithPhonePasswordOverride = () => const SessionInfo(
-            userId: 'u1',
-            accessToken: 't1',
-            phone: '+919876543210',
-            mustChangePassword: true,
-          );
+      repo.signInWithPhonePasswordOverride = () =>
+          const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210', mustChangePassword: true);
       await controller.signIn(phone: '+919876543210', password: 'temp-pass');
 
       expect(controller.state.status, AuthStatus.mustChangePassword);
@@ -203,12 +186,7 @@ void main() {
 
     test('changePassword success -> re-establishes session as authenticated', () async {
       final repo = FakeAuthRepository()
-        ..session = const SessionInfo(
-          userId: 'u1',
-          accessToken: 't1',
-          phone: '+919876543210',
-          mustChangePassword: true,
-        );
+        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210', mustChangePassword: true);
       final controller = AuthController(repo, FakeMeApiDataSource());
       await waitUntil(() => controller.state.status == AuthStatus.mustChangePassword);
 
@@ -222,12 +200,7 @@ void main() {
 
     test('changePassword failure throws and leaves state at mustChangePassword', () async {
       final repo = FakeAuthRepository()
-        ..session = const SessionInfo(
-          userId: 'u1',
-          accessToken: 't1',
-          phone: '+919876543210',
-          mustChangePassword: true,
-        )
+        ..session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210', mustChangePassword: true)
         ..updatePasswordError = const AuthException('Password is too weak.');
       final controller = AuthController(repo, FakeMeApiDataSource());
       await waitUntil(() => controller.state.status == AuthStatus.mustChangePassword);

@@ -179,10 +179,7 @@ class SettingsScreen extends ConsumerWidget {
             key: const Key('settings-enable-log'),
             icon: Icons.description_outlined,
             title: 'Enable Log',
-            trailing: Switch(
-              value: settings.loggingEnabled,
-              onChanged: (value) => controller.setLoggingEnabled(value),
-            ),
+            trailing: Switch(value: settings.loggingEnabled, onChanged: (value) => controller.setLoggingEnabled(value)),
             onTap: () => controller.setLoggingEnabled(!settings.loggingEnabled),
           ),
           const SizedBox(height: 24),

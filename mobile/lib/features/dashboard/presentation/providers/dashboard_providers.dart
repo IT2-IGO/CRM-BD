@@ -1,16 +1,14 @@
+import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../services/api/dashboard_api_data_source.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
-import '../../../calls/domain/entities/call.dart';
-import '../../../calls/presentation/providers/call_providers.dart';
-import '../../../followups/domain/entities/follow_up.dart';
-import '../../../followups/presentation/providers/followup_providers.dart';
 import '../../../workspace/presentation/providers/workspace_providers.dart';
 import '../../data/dashboard_repository_impl.dart';
 import '../../domain/entities/activity_list_state.dart';
 import '../../domain/entities/dashboard_date_range.dart';
 import '../../domain/entities/dashboard_summary.dart';
+import '../../domain/entities/pipeline_funnel.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../controllers/activity_list_controller.dart';
 
@@ -29,6 +27,12 @@ final dashboardRepositoryProvider = Provider<DashboardRepository>((ref) {
 /// preserve current dashboard behavior").
 final dashboardDateRangeProvider = StateProvider<DashboardDateRange>((ref) => DashboardDateRange.all);
 
+/// The start-to-end dates picked with the calendar icon on "Analytics Dashboard"; null means all time.
+final dashboardCustomRangeProvider = StateProvider<DateTimeRange?>((ref) => null);
+
+String _isoDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
 /// KPI summary (Phase 11 §"Backend"; extended Phase 17 with period/
 /// productivity analytics) — one small request, re-fetched whenever the
 /// workspace or the selected date range changes, or the screen
@@ -38,6 +42,7 @@ final dashboardSummaryProvider = FutureProvider.autoDispose<DashboardSummary>((r
   final workspace = ref.watch(workspaceControllerProvider).selected;
   final user = ref.watch(authControllerProvider).user;
   final range = ref.watch(dashboardDateRangeProvider);
+  final custom = ref.watch(dashboardCustomRangeProvider);
   if (workspace == null || user == null) {
     return const DashboardSummary(
       totalActiveLeads: 0,
@@ -52,41 +57,31 @@ final dashboardSummaryProvider = FutureProvider.autoDispose<DashboardSummary>((r
     );
   }
   final repository = ref.watch(dashboardRepositoryProvider);
-  return repository.getSummary(accessToken: user.accessToken, workspaceId: workspace.workspace.id, range: range.apiValue);
+  return repository.getSummary(
+    accessToken: user.accessToken,
+    workspaceId: workspace.workspace.id,
+    range: range.apiValue,
+    dateFrom: custom == null ? null : _isoDay(custom.start),
+    dateTo: custom == null ? null : _isoDay(custom.end),
+  );
+});
+
+/// Distinct-lead sales funnel for the Home "Pipeline distribution" chart; follows the Analytics date range.
+final dashboardFunnelProvider = FutureProvider.autoDispose<PipelineFunnel>((ref) async {
+  final workspace = ref.watch(workspaceControllerProvider).selected;
+  final user = ref.watch(authControllerProvider).user;
+  final custom = ref.watch(dashboardCustomRangeProvider);
+  if (workspace == null || user == null) return PipelineFunnel.empty;
+  return ref
+      .watch(dashboardRepositoryProvider)
+      .getFunnel(
+        accessToken: user.accessToken,
+        workspaceId: workspace.workspace.id,
+        dateFrom: custom == null ? null : _isoDay(custom.start),
+        dateTo: custom == null ? null : _isoDay(custom.end),
+      );
 });
 
 final activityListControllerProvider = StateNotifierProvider.autoDispose<ActivityListController, ActivityListState>((ref) {
   return ActivityListController(ref.watch(dashboardRepositoryProvider), ref);
-});
-
-/// "Pending follow-ups" preview section — reuses the existing Phase 7
-/// `FollowUpRepository.listFollowUps(status:)` unchanged rather than
-/// asking the backend for a second, dashboard-specific follow-up list
-/// (Phase 11 §"reuse instead of duplicating logic"). `isOverdue` (a
-/// field the backend already computes per follow-up — Phase 7) is used
-/// client-side to split this same fetch into the "overdue" preview too,
-/// so there's only one network call for both sections.
-final dashboardPendingFollowUpsProvider = FutureProvider.autoDispose<List<FollowUp>>((ref) async {
-  final workspace = ref.watch(workspaceControllerProvider).selected;
-  final user = ref.watch(authControllerProvider).user;
-  if (workspace == null || user == null) return const [];
-  final repository = ref.watch(followUpRepositoryProvider);
-  final page = await repository.listFollowUps(
-    accessToken: user.accessToken,
-    workspaceId: workspace.workspace.id,
-    status: 'pending',
-    limit: 20,
-  );
-  return page.items;
-});
-
-/// "Call summary" preview section — reuses the existing Phase 9
-/// `CallRepository.listCalls` unchanged.
-final dashboardRecentCallsProvider = FutureProvider.autoDispose<List<Call>>((ref) async {
-  final workspace = ref.watch(workspaceControllerProvider).selected;
-  final user = ref.watch(authControllerProvider).user;
-  if (workspace == null || user == null) return const [];
-  final repository = ref.watch(callRepositoryProvider);
-  final page = await repository.listCalls(accessToken: user.accessToken, workspaceId: workspace.workspace.id, limit: 5);
-  return page.items;
 });

@@ -32,26 +32,20 @@ class RecordingImportState {
     bool? done,
     String? errorMessage,
     bool clearError = false,
-  }) =>
-      RecordingImportState(
-        loading: loading ?? this.loading,
-        candidates: candidates ?? this.candidates,
-        selectedCallId: clearSelection ? null : (selectedCallId ?? this.selectedCallId),
-        attaching: attaching ?? this.attaching,
-        done: done ?? this.done,
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      );
+  }) => RecordingImportState(
+    loading: loading ?? this.loading,
+    candidates: candidates ?? this.candidates,
+    selectedCallId: clearSelection ? null : (selectedCallId ?? this.selectedCallId),
+    attaching: attaching ?? this.attaching,
+    done: done ?? this.done,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 }
 
 /// Share > Sales CRM: works out which synced call a shared recording belongs to and attaches it.
 class RecordingImportController extends StateNotifier<RecordingImportState> {
-  RecordingImportController(
-    this._repository,
-    this._profileId,
-    this._workspaceId,
-    this.audio, {
-    required this._syncFirst,
-  }) : super(const RecordingImportState());
+  RecordingImportController(this._repository, this._profileId, this._workspaceId, this.audio, {required this._syncFirst})
+    : super(const RecordingImportState());
 
   final CallSyncRepository _repository;
   final String? _profileId;
@@ -89,12 +83,7 @@ class RecordingImportController extends StateNotifier<RecordingImportState> {
       }
       if (!mounted) return;
       final likely = candidates.where((c) => c.likely).firstOrNull;
-      state = state.copyWith(
-        loading: false,
-        candidates: candidates,
-        selectedCallId: likely?.call.callId,
-        clearSelection: likely == null,
-      );
+      state = state.copyWith(loading: false, candidates: candidates, selectedCallId: likely?.call.callId, clearSelection: likely == null);
     } catch (e) {
       AppLogger.warning('Listing calls for a shared recording failed: ${e.runtimeType}');
       if (mounted) state = state.copyWith(loading: false, errorMessage: 'Couldn\'t look up your calls. Try again.');
@@ -117,14 +106,15 @@ class RecordingImportController extends StateNotifier<RecordingImportState> {
       if (mounted) state = state.copyWith(attaching: false, errorMessage: _messageFor(e));
     } catch (e) {
       AppLogger.warning('Attaching a shared recording failed: ${e.runtimeType}');
-      if (mounted) state = state.copyWith(attaching: false, errorMessage: 'Couldn\'t add the recording. Check your connection and try again.');
+      if (mounted)
+        state = state.copyWith(attaching: false, errorMessage: 'Couldn\'t add the recording. Check your connection and try again.');
     }
   }
 
   static String _messageFor(CallSyncApiException e) => switch (e.code) {
-        'forbidden' => 'You can only add recordings to your own calls.',
-        'invalid_file' => 'This file can\'t be used as a call recording (it must be audio, up to 50 MB).',
-        'unauthorized' => 'Your session expired. Sign in again.',
-        _ => 'Couldn\'t add the recording. Try again.',
-      };
+    'forbidden' => 'You can only add recordings to your own calls.',
+    'invalid_file' => 'This file can\'t be used as a call recording (it must be audio, up to 50 MB).',
+    'unauthorized' => 'Your session expired. Sign in again.',
+    _ => 'Couldn\'t add the recording. Try again.',
+  };
 }

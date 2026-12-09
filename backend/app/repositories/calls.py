@@ -8,6 +8,9 @@ from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.timeparse import parse_supabase_datetime
 from app.repositories.base import BaseRepository
 
+# Postgres "query_canceled": what Supabase raises when a statement runs past its time limit.
+_STATEMENT_TIMEOUT_CODE = "57014"
+
 
 class CallRepository(BaseRepository):
     """`calls` (supabase/migrations/000009_calls_followups.sql). Read-only
@@ -35,17 +38,28 @@ class CallRepository(BaseRepository):
         limit: int = 20,
         offset: int = 0,
     ) -> tuple[list[dict[str, Any]], int]:
-        query = self._client.table("calls").select("*", count="exact").eq("workspace_id", str(workspace_id))
-        if phone_key:
-            # Numbers are stored in E.164 (+91...), so the last 10 digits always end the value.
-            query = query.like("phone_number", f"%{phone_key}")
-        if lead_id is not None:
-            query = query.eq("lead_id", str(lead_id))
-        if direction is not None:
-            query = query.eq("direction", direction)
-        query = query.order("started_at", desc=True).range(offset, offset + limit - 1)
-        response = query.execute()
-        return response.data or [], response.count or 0
+        def build(count: str | None):
+            query = self._client.table("calls").select("*", count=count).eq("workspace_id", str(workspace_id))
+            if phone_key:
+                # Numbers are stored in E.164 (+91...), so the last 10 digits always end the value.
+                query = query.like("phone_number", f"%{phone_key}")
+            if lead_id is not None:
+                query = query.eq("lead_id", str(lead_id))
+            if direction is not None:
+                query = query.eq("direction", direction)
+            return query.order("started_at", desc=True).range(offset, offset + limit - 1)
+
+        try:
+            response = build("exact").execute()
+            return response.data or [], response.count or 0
+        except APIError as e:
+            if getattr(e, "code", None) != _STATEMENT_TIMEOUT_CODE:
+                raise
+        # Counting every call a member may see (row-level security checks each row) ran past the
+        # database's time limit. Show the page without the exact total rather than failing the screen:
+        # the total is the rows seen so far, plus one when the page is full so "load more" still appears.
+        rows = build(None).execute().data or []
+        return rows, offset + len(rows) + (1 if len(rows) >= limit else 0)
 
     def get_for_workspace(self, workspace_id: UUID, call_id: UUID) -> dict[str, Any]:
         response = (
@@ -175,6 +189,40 @@ class CallRepository(BaseRepository):
             query = query.lt("started_at", until)
         rows = query.execute().data or []
         return {row["lead_id"] for row in rows if row.get("lead_id")}
+
+    def list_called_lead_ids(
+        self,
+        workspace_id: UUID,
+        *,
+        since: str | None = None,
+        until: str | None = None,
+        states: list[str] | None = None,
+        max_rows: int = 20000,
+    ) -> set[str]:
+        """Distinct leads that have a logged call in a window (everyone the caller can see, row-level
+        security decides). PostgREST has no COUNT(DISTINCT ...), so this reads only the `lead_id` column,
+        a page at a time (the API returns at most 1000 rows per request), and dedupes here."""
+        page = 1000
+        found: set[str] = set()
+        offset = 0
+        while offset < max_rows:
+            query = (
+                self._client.table("calls")
+                .select("lead_id")
+                .eq("workspace_id", str(workspace_id))
+            )
+            if since is not None:
+                query = query.gte("started_at", since)
+            if until is not None:
+                query = query.lt("started_at", until)
+            if states is not None:
+                query = query.in_("state", states)
+            rows = query.order("started_at").range(offset, offset + page - 1).execute().data or []
+            found.update(row["lead_id"] for row in rows if row.get("lead_id"))
+            if len(rows) < page:
+                break
+            offset += page
+        return found
 
     def list_for_trends(
         self,

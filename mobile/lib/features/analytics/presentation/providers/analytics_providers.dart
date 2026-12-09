@@ -36,7 +36,9 @@ final callTrendsProvider = FutureProvider.autoDispose<CallTrends>((ref) async {
   final period = ref.watch(callAnalyticsPeriodProvider);
   final direction = ref.watch(callTrendDirectionProvider);
   if (workspace == null || user == null) return CallTrends.empty;
-  return ref.watch(reportsRepositoryProvider).getCallTrends(
+  return ref
+      .watch(reportsRepositoryProvider)
+      .getCallTrends(
         accessToken: user.accessToken,
         workspaceId: workspace.workspace.id,
         since: period.since,

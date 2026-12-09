@@ -61,21 +61,24 @@ void main() {
   });
 
   CallSyncRepository repo() => CallSyncRepository(
-        source: source,
-        api: api,
-        store: CallSyncStore(storage),
-        sims: SimRepository(FakeSimPlatformSource(), FakeSimSelectionStorage()),
-        downloader: FakeRecordingDownloader(),
-        clock: () => now,
-      );
+    source: source,
+    api: api,
+    store: CallSyncStore(storage),
+    sims: SimRepository(FakeSimPlatformSource(), FakeSimSelectionStorage()),
+    downloader: FakeRecordingDownloader(),
+    clock: () => now,
+  );
 
-  Future<void> waiting(List<PendingRecording> calls) =>
-      CallSyncStore(storage).save('user-1', 'ws-1', CallSyncProgress(pending: calls));
+  Future<void> waiting(List<PendingRecording> calls) => CallSyncStore(storage).save('user-1', 'ws-1', CallSyncProgress(pending: calls));
 
   group('which call is the shared recording', () {
     test('the most recent call the recording fits comes first and is the likely one', () {
       final ranked = rankCandidates(
-        [_call('a', now.subtract(const Duration(hours: 3)), 120), _call('b', now.subtract(const Duration(minutes: 20)), 50), _call('c', now.subtract(const Duration(hours: 1)), 31)],
+        [
+          _call('a', now.subtract(const Duration(hours: 3)), 120),
+          _call('b', now.subtract(const Duration(minutes: 20)), 50),
+          _call('c', now.subtract(const Duration(hours: 1)), 31),
+        ],
         _audio('x', seconds: 47),
         now: now,
       );
@@ -104,7 +107,8 @@ void main() {
 
     test('Google Phone file names carry the call start time, and that picks the call exactly', () {
       final started = now.subtract(const Duration(minutes: 30));
-      SharedAudio named(int millis) => SharedAudio(path: 'x', name: 'record-$millis.wav', mimeType: 'audio/wav', sizeBytes: 1, durationMillis: 36000);
+      SharedAudio named(int millis) =>
+          SharedAudio(path: 'x', name: 'record-$millis.wav', mimeType: 'audio/wav', sizeBytes: 1, durationMillis: 36000);
       final audio = named(started.millisecondsSinceEpoch);
       expect(audio.recordedAt, started);
       // The 18:33-style call (41 s) is older than the call just made (36 s); the time decides, not length.
@@ -119,7 +123,13 @@ void main() {
 
     test('when no waiting call started at the recorded time nothing is guessed', () {
       final started = now.subtract(const Duration(minutes: 5));
-      final audio = SharedAudio(path: 'x', name: 'record-${started.millisecondsSinceEpoch}.wav', mimeType: 'audio/wav', sizeBytes: 1, durationMillis: 36000);
+      final audio = SharedAudio(
+        path: 'x',
+        name: 'record-${started.millisecondsSinceEpoch}.wav',
+        mimeType: 'audio/wav',
+        sizeBytes: 1,
+        durationMillis: 36000,
+      );
       final ranked = rankCandidates([_call('older', now.subtract(const Duration(minutes: 30)), 41)], audio, now: now);
       expect(ranked.any((c) => c.likely), isFalse);
     });
@@ -131,7 +141,11 @@ void main() {
 
     test('calls with no talk time are never offered, and an unknown length falls back to recency', () {
       final ranked = rankCandidates(
-        [_call('old', now.subtract(const Duration(hours: 5)), 30), _call('none', now, 0), _call('new', now.subtract(const Duration(hours: 1)), 30)],
+        [
+          _call('old', now.subtract(const Duration(hours: 5)), 30),
+          _call('none', now, 0),
+          _call('new', now.subtract(const Duration(hours: 1)), 30),
+        ],
         const SharedAudio(path: 'x', name: 'x.m4a', mimeType: 'audio/mp4', sizeBytes: 1),
         now: now,
       );
@@ -147,7 +161,13 @@ void main() {
     });
 
     test('a shared file is read from what the phone sends, and junk is ignored', () {
-      final audio = SharedAudio.fromPlatform({'path': '/c/x.m4a', 'name': 'r.m4a', 'mimeType': 'audio/mp4', 'size': 2048, 'durationMillis': 46500})!;
+      final audio = SharedAudio.fromPlatform({
+        'path': '/c/x.m4a',
+        'name': 'r.m4a',
+        'mimeType': 'audio/mp4',
+        'size': 2048,
+        'durationMillis': 46500,
+      })!;
       expect(audio.durationSeconds, 47);
       expect(SharedAudio.fromPlatform({'name': 'x'}), isNull);
       expect(SharedAudio.fromPlatform(null), isNull);
@@ -156,7 +176,10 @@ void main() {
 
   group('attaching a shared recording', () {
     test('uploads it for the chosen call, keeps a copy on the phone, and stops that call waiting', () async {
-      await waiting([_call('call-1', now.subtract(const Duration(minutes: 20)), 50), _call('call-2', now.subtract(const Duration(hours: 4)), 90)]);
+      await waiting([
+        _call('call-1', now.subtract(const Duration(minutes: 20)), 50),
+        _call('call-2', now.subtract(const Duration(hours: 4)), 90),
+      ]);
 
       await repo().attachSharedRecording(profileId: 'user-1', workspaceId: 'ws-1', callId: 'call-1', audio: _audio(sharedFile.path));
 
@@ -212,7 +235,9 @@ void main() {
         extraOverrides: [
           callSyncStorageProvider.overrideWithValue(storage),
           callSyncApiProvider.overrideWithValue(api),
-          callSyncControllerProvider.overrideWith((ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load()),
+          callSyncControllerProvider.overrideWith(
+            (ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load(),
+          ),
           recordingImportControllerProvider.overrideWith((ref, audio) {
             final controller = RecordingImportController(
               ref.watch(callSyncRepositoryProvider),
@@ -228,13 +253,21 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: ImportRecordingScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: ImportRecordingScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
       return container;
     }
 
     testWidgets('shows the recording and preselects the best-matching call', (tester) async {
-      await pump(tester, _audio(sharedFile.path, seconds: 47), [_call('call-1', DateTime.now().subtract(const Duration(minutes: 20)), 50), _call('call-2', DateTime.now().subtract(const Duration(hours: 4)), 120)]);
+      await pump(tester, _audio(sharedFile.path, seconds: 47), [
+        _call('call-1', DateTime.now().subtract(const Duration(minutes: 20)), 50),
+        _call('call-2', DateTime.now().subtract(const Duration(hours: 4)), 120),
+      ]);
 
       expect(find.text('Recording.m4a'), findsOneWidget);
       expect(find.text('Best match'), findsOneWidget);
@@ -254,7 +287,10 @@ void main() {
     });
 
     testWidgets('with no obvious match nothing is preselected and the member chooses', (tester) async {
-      await pump(tester, _audio(sharedFile.path, seconds: 400), [_call('call-1', DateTime.now(), 120), _call('call-2', DateTime.now().subtract(const Duration(hours: 2)), 300)]);
+      await pump(tester, _audio(sharedFile.path, seconds: 400), [
+        _call('call-1', DateTime.now(), 120),
+        _call('call-2', DateTime.now().subtract(const Duration(hours: 2)), 300),
+      ]);
 
       expect(find.text('Best match'), findsNothing);
       expect(tester.widget<FilledButton>(find.byKey(const Key('import-attach'))).onPressed, isNull);

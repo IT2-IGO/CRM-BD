@@ -34,7 +34,12 @@ class AllocationRangeChips extends StatelessWidget {
         children: [
           _RangeChip(key: const Key('range-overall'), label: 'Overall', selected: selected == AllocationRange.overall, onTap: onOverall),
           const SizedBox(width: AppSpacing.sm - 2),
-          _RangeChip(key: const Key('range-last-30'), label: 'Last 30 Days', selected: selected == AllocationRange.last30Days, onTap: onLast30Days),
+          _RangeChip(
+            key: const Key('range-last-30'),
+            label: 'Last 30 Days',
+            selected: selected == AllocationRange.last30Days,
+            onTap: onLast30Days,
+          ),
           const SizedBox(width: AppSpacing.sm - 2),
           _RangeChip(
             key: const Key('range-custom'),

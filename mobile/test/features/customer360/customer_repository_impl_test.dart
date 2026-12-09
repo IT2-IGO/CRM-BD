@@ -5,21 +5,21 @@ import 'package:mobile/features/customer360/data/customer_repository_impl.dart';
 import 'fake_customer_api_data_source.dart';
 
 Map<String, dynamic> _leadJson({String id = 'c1', bool isCustomer = true}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'name': 'Acme Corp',
-      'phone': '+15551234567',
-      'email': 'acme@example.com',
-      'priority': 'high',
-      'status': {'id': 's1', 'name': 'Qualified', 'code': 'qualified', 'sort_order': 30, 'stage': 'in_progress', 'is_default': false},
-      'source': null,
-      'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'is_customer': isCustomer,
-      'tags': [],
-      'created_at': '2026-01-01T00:00:00Z',
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'name': 'Acme Corp',
+  'phone': '+15551234567',
+  'email': 'acme@example.com',
+  'priority': 'high',
+  'status': {'id': 's1', 'name': 'Qualified', 'code': 'qualified', 'sort_order': 30, 'stage': 'in_progress', 'is_default': false},
+  'source': null,
+  'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'is_customer': isCustomer,
+  'tags': [],
+  'created_at': '2026-01-01T00:00:00Z',
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 void main() {
   group('CustomerRepositoryImpl', () {
@@ -112,10 +112,7 @@ void main() {
       final dataSource = FakeCustomerApiDataSource()..errorToThrow = const NotFoundException('Customer not found.');
       final repo = CustomerRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getCustomer(accessToken: 't', workspaceId: 'w1', customerId: 'missing'),
-        throwsA(isA<NotFoundException>()),
-      );
+      expect(() => repo.getCustomer(accessToken: 't', workspaceId: 'w1', customerId: 'missing'), throwsA(isA<NotFoundException>()));
     });
   });
 }

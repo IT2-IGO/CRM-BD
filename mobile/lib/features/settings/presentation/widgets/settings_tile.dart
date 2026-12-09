@@ -72,7 +72,10 @@ class SettingsTile extends StatelessWidget {
         minVerticalPadding: 14,
         leading: Icon(icon, color: AppColors.accent, size: 26),
         title: Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
-        trailing: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 170), child: Align(alignment: Alignment.centerRight, widthFactor: 1, child: end)),
+        trailing: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 170),
+          child: Align(alignment: Alignment.centerRight, widthFactor: 1, child: end),
+        ),
         onTap: comingSoon ? () => _explainComingSoon(context) : onTap,
       ),
     );
@@ -87,7 +90,10 @@ class _ComingSoonTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(color: AppColors.goldBg, borderRadius: BorderRadius.circular(20)),
-      child: const Text('Coming soon', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.gold)),
+      child: const Text(
+        'Coming soon',
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.gold),
+      ),
     );
   }
 }
@@ -116,13 +122,7 @@ Future<T?> showOptionSheet<T>(
             groupValue: selected,
             onChanged: (value) => Navigator.of(sheetContext).pop(value),
             child: Column(
-              children: [
-                for (final option in options)
-                  RadioListTile<T>(
-                    value: option,
-                    title: Text(labelOf(option)),
-                  ),
-              ],
+              children: [for (final option in options) RadioListTile<T>(value: option, title: Text(labelOf(option)))],
             ),
           ),
         ],

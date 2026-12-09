@@ -51,10 +51,7 @@ class DioMeApiDataSource implements MeApiDataSource {
   @override
   Future<BackendMeResult> fetchMe(String accessToken) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
-        '/api/v1/me',
-        options: ApiClient.authOptions(accessToken),
-      );
+      final response = await _dio.get<Map<String, dynamic>>('/api/v1/me', options: ApiClient.authOptions(accessToken));
       return BackendMeSuccess(response.data ?? const {});
     } on DioException catch (error) {
       return mapDioExceptionToMeResult(error);

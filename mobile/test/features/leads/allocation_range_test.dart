@@ -37,7 +37,10 @@ void main() {
   });
 
   test('allocationRangeLabel writes "12 Sep – 24 Sep", with Any for an open side', () {
-    expect(allocationRangeLabel(const LeadFilters.empty().withDates(from: DateTime(2026, 9, 12), to: DateTime(2026, 9, 24))), '12 Sep – 24 Sep');
+    expect(
+      allocationRangeLabel(const LeadFilters.empty().withDates(from: DateTime(2026, 9, 12), to: DateTime(2026, 9, 24))),
+      '12 Sep – 24 Sep',
+    );
     expect(allocationRangeLabel(const LeadFilters.empty().withDates(from: DateTime(2026, 9, 12))), '12 Sep – Any');
     expect(allocationRangeLabel(const LeadFilters.empty().withDates(to: DateTime(2026, 9, 24))), 'Any – 24 Sep');
   });

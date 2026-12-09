@@ -21,12 +21,7 @@ typedef IllustrationBuilder = Widget Function(BuildContext context, double intro
 /// Honors the OS "remove animations" setting: the finished illustration
 /// is shown static, with no ticking at all.
 class AnimatedIllustration extends StatefulWidget {
-  const AnimatedIllustration({
-    super.key,
-    required this.active,
-    required this.builder,
-    this.loopDuration = const Duration(seconds: 5),
-  });
+  const AnimatedIllustration({super.key, required this.active, required this.builder, this.loopDuration = const Duration(seconds: 5)});
 
   final bool active;
   final IllustrationBuilder builder;
@@ -169,9 +164,7 @@ BoxDecoration illustrationCard(BuildContext context, {double radius = 14}) {
     color: scheme.surface,
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-    boxShadow: [
-      BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5)),
-    ],
+    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
   );
 }
 

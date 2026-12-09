@@ -55,6 +55,5 @@ void main() {
 
       expect(dataSource.lastUpdateChanges, {'name': 'Renamed'});
     });
-
   });
 }

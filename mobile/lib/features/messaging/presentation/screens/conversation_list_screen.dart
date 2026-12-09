@@ -152,10 +152,7 @@ class ConversationTile extends StatelessWidget {
                   CircleAvatar(
                     radius: 10,
                     backgroundColor: theme.colorScheme.primary,
-                    child: Text(
-                      '${conversation.unreadCount}',
-                      style: TextStyle(fontSize: 10, color: theme.colorScheme.onPrimary),
-                    ),
+                    child: Text('${conversation.unreadCount}', style: TextStyle(fontSize: 10, color: theme.colorScheme.onPrimary)),
                   ),
                 ],
               ],

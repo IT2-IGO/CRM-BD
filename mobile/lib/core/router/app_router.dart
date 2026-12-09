@@ -26,6 +26,7 @@ import '../../features/followups/presentation/screens/follow_up_detail_screen.da
 import '../../features/followups/presentation/screens/follow_up_form_screen.dart';
 import '../../features/followups/presentation/screens/follow_up_list_screen.dart';
 import '../../features/leads/presentation/screens/lead_detail_screen.dart';
+import '../../features/transfers/presentation/screens/transfer_screens.dart';
 import '../../features/leads/presentation/screens/lead_form_screen.dart';
 import '../../features/leads/presentation/screens/lead_list_screen.dart';
 import '../../features/messaging/presentation/screens/conversation_detail_screen.dart';
@@ -33,6 +34,8 @@ import '../../features/messaging/presentation/screens/conversation_list_screen.d
 import '../../features/notifications/presentation/screens/notification_list_screen.dart';
 import '../../features/onboarding/presentation/providers/onboarding_providers.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/dashboard/presentation/screens/recent_activity_screen.dart';
+import '../../features/leads/presentation/screens/lead_bucket_screen.dart';
 import '../../features/pipeline/presentation/screens/pipeline_screen.dart';
 import '../../features/push/presentation/providers/push_providers.dart';
 import '../../features/rechurn/presentation/screens/rechurn_queue_screen.dart';
@@ -154,12 +157,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'create',
                     builder: (context, state) => LeadFormScreen(initialPhone: state.extra as String?),
                   ),
+                  // Lead detail lives on the root navigator (over the tab bar) so it can be pushed from any
+                  // screen, including routes outside this shell (Number, Calls, Dialer); pushing a shell-branch
+                  // route from outside the shell does nothing.
                   GoRoute(
                     path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => LeadDetailScreen(leadId: state.pathParameters['id']!),
                     routes: [
                       GoRoute(
                         path: 'edit',
+                        parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => LeadFormScreen(leadId: state.pathParameters['id']),
                       ),
                     ],
@@ -188,9 +196,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // `extra` is a number another app asked the dialer to show (a tel: link), or null.
-      GoRoute(path: RoutePaths.dialer, builder: (context, state) => DialerScreen(initialNumber: state.extra as String?)),
+      GoRoute(path: RoutePaths.transferRequests, builder: (context, state) => const TransferRequestsScreen()),
+      GoRoute(path: RoutePaths.transferredLeads, builder: (context, state) => const TransferredLeadsScreen()),
+      GoRoute(
+        path: RoutePaths.dialer,
+        builder: (context, state) => DialerScreen(initialNumber: state.extra as String?),
+      ),
       GoRoute(path: RoutePaths.defaultDialer, builder: (context, state) => const DefaultDialerScreen()),
       GoRoute(path: RoutePaths.pipeline, builder: (context, state) => const PipelineScreen()),
+      GoRoute(path: RoutePaths.recentActivity, builder: (context, state) => const RecentActivityScreen()),
+      GoRoute(path: RoutePaths.leadBucket, builder: (context, state) => const LeadBucketScreen()),
       GoRoute(path: RoutePaths.rechurn, builder: (context, state) => const RechurnQueueScreen()),
       GoRoute(path: RoutePaths.reports, builder: (context, state) => const ReportsScreen()),
       GoRoute(path: RoutePaths.settings, builder: (context, state) => const SettingsScreen()),

@@ -32,8 +32,10 @@ void main() {
     );
   });
 
-  Future<void> chooseSim() =>
-      SimRepository(FakeSimPlatformSource(), simStorage).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
+  Future<void> chooseSim() => SimRepository(
+    FakeSimPlatformSource(),
+    simStorage,
+  ).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
 
   group('RecorderStatus', () {
     test('ready only when microphone, accessibility and a writable folder are all in place', () {
@@ -105,13 +107,23 @@ void main() {
       addTearDown(tester.view.reset);
       final container = ProviderContainer(
         overrides: [
-          ...simOverrides(source: FakeSimPlatformSource(sims: [simMap(1, slot: 0)]), storage: simStorage),
+          ...simOverrides(
+            source: FakeSimPlatformSource(sims: [simMap(1, slot: 0)]),
+            storage: simStorage,
+          ),
           ...callSyncOverrides(source: source, storage: storage),
-          callSyncControllerProvider.overrideWith((ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load()),
+          callSyncControllerProvider.overrideWith(
+            (ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load(),
+          ),
         ],
       );
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: CallSyncScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: CallSyncScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
       return container;
     }

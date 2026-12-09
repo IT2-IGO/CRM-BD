@@ -57,6 +57,5 @@ void main() {
       expect(ok, isFalse);
       expect(container.read(messageTemplateListControllerProvider).errorMessage, contains('already exists'));
     });
-
   });
 }

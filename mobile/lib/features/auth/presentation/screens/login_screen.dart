@@ -86,15 +86,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     FocusScope.of(context).unfocus();
 
     if (_isPhoneMode) {
-      ref.read(authControllerProvider.notifier).signIn(
-            phone: normalizeLoginPhone(_phoneController.text),
-            password: _passwordController.text,
-          );
+      ref
+          .read(authControllerProvider.notifier)
+          .signIn(phone: normalizeLoginPhone(_phoneController.text), password: _passwordController.text);
     } else {
-      ref.read(authControllerProvider.notifier).signInWithEmail(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          );
+      ref.read(authControllerProvider.notifier).signInWithEmail(email: _emailController.text.trim(), password: _passwordController.text);
     }
   }
 
@@ -155,12 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.md,
-                    AppSpacing.lg,
-                    AppSpacing.xl,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xl),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -205,310 +196,239 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEAF0FD),
-                                borderRadius: BorderRadius.circular(8),
+                              decoration: BoxDecoration(color: const Color(0xFFEAF0FD), borderRadius: BorderRadius.circular(8)),
+                              child: const Icon(Icons.hub_outlined, size: 18, color: Color(0xFF1D4ED8)),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              AppConstants.appName.toUpperCase(),
+                              style: const TextStyle(
+                                color: Color(0xFF1D4ED8),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
                               ),
-                                    child: const Icon(
-                                      Icons.hub_outlined,
-                                      size: 18,
-                                      color: Color(0xFF1D4ED8),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    AppConstants.appName.toUpperCase(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF1D4ED8),
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.0,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
 
-                              // Welcome Heading
-                              const Text(
-                                'Welcome back',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                  color: Color(0xFF1F2430),
-                                ),
-                              ),
-                              const SizedBox(height: 3),
-                              const Text(
-                                'Enter your details to access your workspace',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  color: Color(0xFF8A93A6),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
+                        // Welcome Heading
+                        const Text(
+                          'Welcome back',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5, color: Color(0xFF1F2430)),
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
+                          'Enter your details to access your workspace',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12.5, color: Color(0xFF8A93A6)),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
 
-                              // Mode Toggle (Phone / Email Segmented Pill)
-                              Container(
-                                padding: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: _SegmentPill(
-                                        title: 'Phone',
-                                        icon: Icons.phone_outlined,
-                                        isActive: _isPhoneMode,
-                                        onTap: () => _switchMode(true),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: _SegmentPill(
-                                        title: 'Email',
-                                        icon: Icons.email_outlined,
-                                        isActive: !_isPhoneMode,
-                                        onTap: () => _switchMode(false),
-                                      ),
-                                    ),
-                                  ],
+                        // Mode Toggle (Phone / Email Segmented Pill)
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12)),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _SegmentPill(
+                                  title: 'Phone',
+                                  icon: Icons.phone_outlined,
+                                  isActive: _isPhoneMode,
+                                  onTap: () => _switchMode(true),
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.md),
-
-                              // Error Message Banner (matches spec styling)
-                              if (authState.status == AuthStatus.error &&
-                                  authState.errorMessage != null) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: AppSpacing.sm,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFDECEA),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                      color: const Color(0xFFE53935).withValues(alpha: 0.35),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.error_outline,
-                                        size: 18,
-                                        color: Color(0xFFE53935),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          authState.errorMessage!,
-                                          style: const TextStyle(
-                                            color: Color(0xFFE53935),
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                              ],
-
-                              // Active Input Field (Phone or Email)
-                              if (_isPhoneMode)
-                                TextFormField(
-                                  controller: _phoneController,
-                                  focusNode: _phoneFocusNode,
-                                  enabled: !isLoading,
-                                  keyboardType: TextInputType.phone,
-                                  autofillHints: const [AutofillHints.telephoneNumber],
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                    LengthLimitingTextInputFormatter(10),
-                                  ],
-                                  decoration: InputDecoration(
-                                    labelText: 'Mobile number',
-                                    prefixText: '+91  ',
-                                    prefixIcon: const Icon(Icons.phone_outlined, size: 20),
-                                    filled: true,
-                                    fillColor: const Color(0xFFF8FAFC),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF1D4ED8),
-                                        width: 1.8,
-                                      ),
-                                    ),
-                                  ),
-                                  validator: _validatePhone,
-                                )
-                              else
-                                TextFormField(
-                                  controller: _emailController,
-                                  focusNode: _emailFocusNode,
-                                  enabled: !isLoading,
-                                  keyboardType: TextInputType.emailAddress,
-                                  autofillHints: const [AutofillHints.email],
-                                  decoration: InputDecoration(
-                                    labelText: 'Email address',
-                                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
-                                    filled: true,
-                                    fillColor: const Color(0xFFF8FAFC),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF1D4ED8),
-                                        width: 1.8,
-                                      ),
-                                    ),
-                                  ),
-                                  validator: _validateEmail,
-                                ),
-                              const SizedBox(height: AppSpacing.sm + 4),
-
-                              // Password Field
-                              TextFormField(
-                                controller: _passwordController,
-                                focusNode: _passwordFocusNode,
-                                enabled: !isLoading,
-                                obscureText: _obscurePassword,
-                                autofillHints: const [AutofillHints.password],
-                                decoration: InputDecoration(
-                                  labelText: 'Password',
-                                  prefixIcon: const Icon(Icons.lock_outline, size: 20),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(
-                                      _obscurePassword
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                      size: 20,
-                                      color: const Color(0xFF8A93A6),
-                                    ),
-                                    onPressed: () {
-                                      setState(() => _obscurePassword = !_obscurePassword);
-                                    },
-                                  ),
-                                  filled: true,
-                                  fillColor: const Color(0xFFF8FAFC),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: const BorderSide(
-                                      color: Color(0xFF1D4ED8),
-                                      width: 1.8,
-                                    ),
-                                  ),
-                                ),
-                                validator: _validatePassword,
-                                onFieldSubmitted: (_) => _submit(),
-                              ),
-                              const SizedBox(height: AppSpacing.md + 4),
-
-                              // Submit Button
-                              Container(
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  gradient: const LinearGradient(
-                                    colors: [Color(0xFF1D4ED8), Color(0xFF3B82F6)],
-                                  ),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x3D1D4ED8),
-                                      blurRadius: 12,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: ElevatedButton(
-                                  onPressed: isLoading ? null : _submit,
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    foregroundColor: Colors.white,
-                                    shadowColor: Colors.transparent,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                  ),
-                                  child: isLoading
-                                      ? const SizedBox(
-                                          height: 20,
-                                          width: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                          ),
-                                        )
-                                      : const Text(
-                                          'Sign in',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: 0.3,
-                                          ),
-                                        ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-
-                              // Admin Reset Note
-                              const Text(
-                                'Forgot password? Ask your admin to reset it.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: Color(0xFF8A93A6),
+                              Expanded(
+                                child: _SegmentPill(
+                                  title: 'Email',
+                                  icon: Icons.email_outlined,
+                                  isActive: !_isPhoneMode,
+                                  onTap: () => _switchMode(false),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.md),
+
+                        // Error Message Banner (matches spec styling)
+                        if (authState.status == AuthStatus.error && authState.errorMessage != null) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFDECEA),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: const Color(0xFFE53935).withValues(alpha: 0.35)),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.error_outline, size: 18, color: Color(0xFFE53935)),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    authState.errorMessage!,
+                                    style: const TextStyle(color: Color(0xFFE53935), fontSize: 12.5, fontWeight: FontWeight.w500),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+
+                        // Active Input Field (Phone or Email)
+                        if (_isPhoneMode)
+                          TextFormField(
+                            controller: _phoneController,
+                            focusNode: _phoneFocusNode,
+                            enabled: !isLoading,
+                            keyboardType: TextInputType.phone,
+                            autofillHints: const [AutofillHints.telephoneNumber],
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                            decoration: InputDecoration(
+                              labelText: 'Mobile number',
+                              prefixText: '+91  ',
+                              prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFF1D4ED8), width: 1.8),
+                              ),
+                            ),
+                            validator: _validatePhone,
+                          )
+                        else
+                          TextFormField(
+                            controller: _emailController,
+                            focusNode: _emailFocusNode,
+                            enabled: !isLoading,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            decoration: InputDecoration(
+                              labelText: 'Email address',
+                              prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                              filled: true,
+                              fillColor: const Color(0xFFF8FAFC),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(color: Color(0xFF1D4ED8), width: 1.8),
+                              ),
+                            ),
+                            validator: _validateEmail,
+                          ),
+                        const SizedBox(height: AppSpacing.sm + 4),
+
+                        // Password Field
+                        TextFormField(
+                          controller: _passwordController,
+                          focusNode: _passwordFocusNode,
+                          enabled: !isLoading,
+                          obscureText: _obscurePassword,
+                          autofillHints: const [AutofillHints.password],
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                size: 20,
+                                color: const Color(0xFF8A93A6),
+                              ),
+                              onPressed: () {
+                                setState(() => _obscurePassword = !_obscurePassword);
+                              },
+                            ),
+                            filled: true,
+                            fillColor: const Color(0xFFF8FAFC),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFF1D4ED8), width: 1.8),
+                            ),
+                          ),
+                          validator: _validatePassword,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                        const SizedBox(height: AppSpacing.md + 4),
+
+                        // Submit Button
+                        Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            gradient: const LinearGradient(colors: [Color(0xFF1D4ED8), Color(0xFF3B82F6)]),
+                            boxShadow: const [BoxShadow(color: Color(0x3D1D4ED8), blurRadius: 12, offset: Offset(0, 4))],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : _submit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : const Text('Sign in', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: 0.3)),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+
+                        // Admin Reset Note
+                        const Text(
+                          'Forgot password? Ask your admin to reset it.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 11.5, color: Color(0xFF8A93A6)),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-          );
-        }
-      }
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _SegmentPill extends StatelessWidget {
-  const _SegmentPill({
-    required this.title,
-    required this.icon,
-    required this.isActive,
-    required this.onTap,
-  });
+  const _SegmentPill({required this.title, required this.icon, required this.isActive, required this.onTap});
 
   final String title;
   final IconData icon;
@@ -527,24 +447,12 @@ class _SegmentPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: isActive ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
-          boxShadow: isActive
-              ? const [
-                  BoxShadow(
-                    color: Color(0x18000000),
-                    blurRadius: 4,
-                    offset: Offset(0, 1.5),
-                  ),
-                ]
-              : null,
+          boxShadow: isActive ? const [BoxShadow(color: Color(0x18000000), blurRadius: 4, offset: Offset(0, 1.5))] : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              size: 15,
-              color: isActive ? const Color(0xFF1F2430) : const Color(0xFF64748B),
-            ),
+            Icon(icon, size: 15, color: isActive ? const Color(0xFF1F2430) : const Color(0xFF64748B)),
             const SizedBox(width: 6),
             Text(
               title,

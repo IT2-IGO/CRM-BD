@@ -7,19 +7,14 @@ import 'workspace.dart';
 enum WorkspaceStatus { loading, none, needsSelection, selected, error }
 
 class WorkspaceState {
-  const WorkspaceState._({
-    required this.status,
-    this.memberships = const [],
-    this.selected,
-    this.errorMessage,
-  });
+  const WorkspaceState._({required this.status, this.memberships = const [], this.selected, this.errorMessage});
 
   const WorkspaceState.loading() : this._(status: WorkspaceStatus.loading);
   const WorkspaceState.none() : this._(status: WorkspaceStatus.none);
   const WorkspaceState.needsSelection(List<WorkspaceMembership> memberships)
-      : this._(status: WorkspaceStatus.needsSelection, memberships: memberships);
+    : this._(status: WorkspaceStatus.needsSelection, memberships: memberships);
   const WorkspaceState.selected(List<WorkspaceMembership> memberships, WorkspaceMembership selected)
-      : this._(status: WorkspaceStatus.selected, memberships: memberships, selected: selected);
+    : this._(status: WorkspaceStatus.selected, memberships: memberships, selected: selected);
   const WorkspaceState.error(String message) : this._(status: WorkspaceStatus.error, errorMessage: message);
 
   final WorkspaceStatus status;

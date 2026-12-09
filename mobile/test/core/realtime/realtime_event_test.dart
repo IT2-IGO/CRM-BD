@@ -14,12 +14,7 @@ void main() {
     });
 
     test('resolves from the old record for a delete (new record is empty)', () {
-      const event = RealtimeRecordEvent(
-        table: 'leads',
-        type: RealtimeEventType.delete,
-        record: {},
-        oldRecord: {'id': 'lead-1'},
-      );
+      const event = RealtimeRecordEvent(table: 'leads', type: RealtimeEventType.delete, record: {}, oldRecord: {'id': 'lead-1'});
       expect(event.id, 'lead-1');
     });
 

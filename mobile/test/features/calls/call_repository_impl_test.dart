@@ -6,20 +6,20 @@ import 'package:mobile/features/calls/domain/entities/call_draft.dart';
 import 'fake_call_api_data_source.dart';
 
 Map<String, dynamic> _callJson({String id = 'call-1', String direction = 'outbound', int? durationSeconds}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'lead': {'id': 'l1', 'name': 'Acme Corp'},
-      'agent_member': {'id': 'm1', 'full_name': 'Agent One'},
-      'direction': direction,
-      'state': 'ENDED',
-      'outcome': {'id': 'oc-1', 'name': 'Connected', 'code': 'connected', 'is_positive': true, 'is_default': false},
-      'started_at': '2026-01-01T09:00:00Z',
-      'connected_at': durationSeconds != null ? '2026-01-01T09:00:00Z' : null,
-      'ended_at': durationSeconds != null ? '2026-01-01T09:01:30Z' : null,
-      'duration_seconds': durationSeconds,
-      'notes': 'Discussed pricing',
-      'created_at': '2026-01-01T09:02:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'lead': {'id': 'l1', 'name': 'Acme Corp'},
+  'agent_member': {'id': 'm1', 'full_name': 'Agent One'},
+  'direction': direction,
+  'state': 'ENDED',
+  'outcome': {'id': 'oc-1', 'name': 'Connected', 'code': 'connected', 'is_positive': true, 'is_default': false},
+  'started_at': '2026-01-01T09:00:00Z',
+  'connected_at': durationSeconds != null ? '2026-01-01T09:00:00Z' : null,
+  'ended_at': durationSeconds != null ? '2026-01-01T09:01:30Z' : null,
+  'duration_seconds': durationSeconds,
+  'notes': 'Discussed pricing',
+  'created_at': '2026-01-01T09:02:00Z',
+};
 
 void main() {
   group('CallRepositoryImpl', () {
@@ -99,10 +99,7 @@ void main() {
       final dataSource = FakeCallApiDataSource()..errorToThrow = const NotFoundException('Call not found.');
       final repo = CallRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getCall(accessToken: 't', workspaceId: 'w1', callId: 'missing'),
-        throwsA(isA<NotFoundException>()),
-      );
+      expect(() => repo.getCall(accessToken: 't', workspaceId: 'w1', callId: 'missing'), throwsA(isA<NotFoundException>()));
     });
   });
 }

@@ -5,18 +5,21 @@ import 'package:mobile/features/analytics/data/conversion_funnel_pdf.dart';
 import 'package:mobile/features/analytics/domain/conversion_funnel_report.dart';
 import 'package:mobile/features/analytics/domain/customer_funnel.dart';
 
-FunnelStage _stage(String stage, String label, Map<String, int> statuses) =>
-    FunnelStage(stage: stage, label: label, statuses: [for (final e in statuses.entries) FunnelStatusRow(name: e.key, count: e.value)]);
+FunnelStage _stage(String stage, String label, Map<String, int> statuses) => FunnelStage(
+  stage: stage,
+  label: label,
+  statuses: [for (final e in statuses.entries) FunnelStatusRow(name: e.key, count: e.value)],
+);
 
 ConversionFunnelReport _report(List<FunnelStage> stages) => ConversionFunnelReport(
-      scopeLabel: 'Team pipeline',
-      periodLabel: 'This week',
-      generatedAt: DateTime(2026, 9, 24, 13, 5),
-      customers: 3,
-      inPipeline: 7,
-      lost: 1,
-      stages: stages,
-    );
+  scopeLabel: 'Team pipeline',
+  periodLabel: 'This week',
+  generatedAt: DateTime(2026, 9, 24, 13, 5),
+  customers: 3,
+  inPipeline: 7,
+  lost: 1,
+  stages: stages,
+);
 
 final _sample = _report([
   _stage('start', 'Start', {'New': 4}),

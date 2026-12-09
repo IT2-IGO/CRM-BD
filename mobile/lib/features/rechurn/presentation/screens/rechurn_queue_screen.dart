@@ -61,11 +61,7 @@ class _RechurnQueueScreenState extends ConsumerState<RechurnQueueScreen> {
         title: const Text('Rechurn'),
         actions: [
           IconButton(
-            icon: Badge(
-              label: Text('$activeCount'),
-              isLabelVisible: activeCount > 0,
-              child: const Icon(Icons.filter_list),
-            ),
+            icon: Badge(label: Text('$activeCount'), isLabelVisible: activeCount > 0, child: const Icon(Icons.filter_list)),
             tooltip: 'Filter queue',
             onPressed: () => _openFilterSheet(context),
           ),
@@ -138,7 +134,10 @@ class _RechurnQueueScreenState extends ConsumerState<RechurnQueueScreen> {
             separatorBuilder: (_, _) => const Divider(height: 1),
             itemBuilder: (context, index) {
               if (index >= state.items.length) {
-                return const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+                return const Padding(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                );
               }
               return _RechurnCard(card: state.items[index]);
             },
@@ -184,9 +183,7 @@ class _RechurnCard extends ConsumerWidget {
           avatarName: card.name,
           title: card.name,
           onTap: () => context.push(RoutePaths.leadDetail(card.id)),
-          trailing: card.status == null
-              ? null
-              : AppStatusChip.forLeadStatus(name: card.status!.name, stage: card.status!.stage),
+          trailing: card.status == null ? null : AppStatusChip.forLeadStatus(name: card.status!.name, stage: card.status!.stage),
           subtitle: [card.phone, card.email].where((v) => v != null && v.isNotEmpty).join(' • ').isEmpty
               ? null
               : [card.phone, card.email].where((v) => v != null && v.isNotEmpty).join(' • '),
@@ -245,8 +242,7 @@ class _RechurnCard extends ConsumerWidget {
     }
   }
 
-  String _formatDate(DateTime date) =>
-      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  String _formatDate(DateTime date) => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
 /// Inline "Update status" picker — reuses `leadReferenceDataProvider`
@@ -270,12 +266,21 @@ class _StatusPickerSheet extends ConsumerWidget {
             const SizedBox(height: AppSpacing.sm),
             Flexible(
               child: referenceAsync.when(
-                loading: () => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
-                error: (error, stackTrace) => const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.md), child: Text('Could not load statuses.')),
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (error, stackTrace) => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  child: Text('Could not load statuses.'),
+                ),
                 data: (reference) {
                   final statuses = reference.statuses;
                   if (statuses.isEmpty) {
-                    return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.md), child: Text('No statuses configured for this workspace.'));
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      child: Text('No statuses configured for this workspace.'),
+                    );
                   }
                   return ListView.builder(
                     shrinkWrap: true,
@@ -327,13 +332,13 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   late int _inactiveDays = widget.initialFilters.inactiveDays;
 
   RechurnFilters get _current => RechurnFilters(
-        segment: widget.initialFilters.segment,
-        inactiveDays: _inactiveDays,
-        assignedMemberId: _assignedMemberId,
-        priority: _priority,
-        statusId: _statusId,
-        sourceId: _sourceId,
-      );
+    segment: widget.initialFilters.segment,
+    inactiveDays: _inactiveDays,
+    assignedMemberId: _assignedMemberId,
+    priority: _priority,
+    statusId: _statusId,
+    sourceId: _sourceId,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +347,12 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.md, top: AppSpacing.md, bottom: AppSpacing.md + MediaQuery.of(context).viewInsets.bottom),
+        padding: EdgeInsets.only(
+          left: AppSpacing.md,
+          right: AppSpacing.md,
+          top: AppSpacing.md,
+          bottom: AppSpacing.md + MediaQuery.of(context).viewInsets.bottom,
+        ),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
           child: SingleChildScrollView(
@@ -358,7 +368,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   spacing: AppSpacing.xs,
                   children: [
                     for (final days in const [14, 30, 60, 90])
-                      ChoiceChip(label: Text('$days days'), selected: _inactiveDays == days, onSelected: (_) => setState(() => _inactiveDays = days)),
+                      ChoiceChip(
+                        label: Text('$days days'),
+                        selected: _inactiveDays == days,
+                        onSelected: (_) => setState(() => _inactiveDays = days),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -370,9 +384,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   data: (reference) => Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any status'), selected: _statusId == null, onSelected: (_) => setState(() => _statusId = null)),
+                      ChoiceChip(
+                        label: const Text('Any status'),
+                        selected: _statusId == null,
+                        onSelected: (_) => setState(() => _statusId = null),
+                      ),
                       for (final status in reference.statuses)
-                        ChoiceChip(label: Text(status.name), selected: _statusId == status.id, onSelected: (_) => setState(() => _statusId = status.id)),
+                        ChoiceChip(
+                          label: Text(status.name),
+                          selected: _statusId == status.id,
+                          onSelected: (_) => setState(() => _statusId = status.id),
+                        ),
                     ],
                   ),
                 ),
@@ -385,9 +407,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   data: (reference) => Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any source'), selected: _sourceId == null, onSelected: (_) => setState(() => _sourceId = null)),
+                      ChoiceChip(
+                        label: const Text('Any source'),
+                        selected: _sourceId == null,
+                        onSelected: (_) => setState(() => _sourceId = null),
+                      ),
                       for (final source in reference.sources)
-                        ChoiceChip(label: Text(source.name), selected: _sourceId == source.id, onSelected: (_) => setState(() => _sourceId = source.id)),
+                        ChoiceChip(
+                          label: Text(source.name),
+                          selected: _sourceId == source.id,
+                          onSelected: (_) => setState(() => _sourceId = source.id),
+                        ),
                     ],
                   ),
                 ),
@@ -400,9 +430,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   data: (members) => Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any assignee'), selected: _assignedMemberId == null, onSelected: (_) => setState(() => _assignedMemberId = null)),
+                      ChoiceChip(
+                        label: const Text('Any assignee'),
+                        selected: _assignedMemberId == null,
+                        onSelected: (_) => setState(() => _assignedMemberId = null),
+                      ),
                       for (final member in members)
-                        ChoiceChip(label: Text(member.displayName), selected: _assignedMemberId == member.id, onSelected: (_) => setState(() => _assignedMemberId = member.id)),
+                        ChoiceChip(
+                          label: Text(member.displayName),
+                          selected: _assignedMemberId == member.id,
+                          onSelected: (_) => setState(() => _assignedMemberId = member.id),
+                        ),
                     ],
                   ),
                 ),
@@ -412,9 +450,17 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 Wrap(
                   spacing: AppSpacing.xs,
                   children: [
-                    ChoiceChip(label: const Text('Any priority'), selected: _priority == null, onSelected: (_) => setState(() => _priority = null)),
+                    ChoiceChip(
+                      label: const Text('Any priority'),
+                      selected: _priority == null,
+                      onSelected: (_) => setState(() => _priority = null),
+                    ),
                     for (final priority in const ['low', 'medium', 'high', 'urgent'])
-                      ChoiceChip(label: Text(priority), selected: _priority == priority, onSelected: (_) => setState(() => _priority = priority)),
+                      ChoiceChip(
+                        label: Text(priority),
+                        selected: _priority == priority,
+                        onSelected: (_) => setState(() => _priority = priority),
+                      ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),

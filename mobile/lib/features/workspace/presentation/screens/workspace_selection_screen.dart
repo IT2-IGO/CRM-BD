@@ -30,18 +30,13 @@ class WorkspaceSelectionScreen extends ConsumerWidget {
       ),
       body: switch (state.status) {
         WorkspaceStatus.loading => const Center(child: CircularProgressIndicator()),
-        WorkspaceStatus.error => _MessageView(
-            message: state.errorMessage ?? 'Something went wrong.',
-            icon: Icons.error_outline,
-          ),
+        WorkspaceStatus.error => _MessageView(message: state.errorMessage ?? 'Something went wrong.', icon: Icons.error_outline),
         WorkspaceStatus.none => const _MessageView(
-            message: 'No workspace is available for your account.\nPlease contact your administrator.',
-            icon: Icons.domain_disabled_outlined,
-          ),
-        WorkspaceStatus.needsSelection || WorkspaceStatus.selected => _WorkspaceList(
-            memberships: state.memberships,
-            selectedId: state.selected?.workspace.id,
-          ),
+          message: 'No workspace is available for your account.\nPlease contact your administrator.',
+          icon: Icons.domain_disabled_outlined,
+        ),
+        WorkspaceStatus.needsSelection ||
+        WorkspaceStatus.selected => _WorkspaceList(memberships: state.memberships, selectedId: state.selected?.workspace.id),
       },
     );
   }

@@ -6,13 +6,7 @@ enum FollowUpListStatus { initial, loading, refreshing, loadingMore, success, em
 /// pull-to-refresh + offset-pagination (Phase 7 §2A/§12: paginate the
 /// global list, don't load every follow-up at once).
 class FollowUpListState {
-  const FollowUpListState._({
-    required this.status,
-    this.items = const [],
-    this.total = 0,
-    this.limit = 20,
-    this.errorMessage,
-  });
+  const FollowUpListState._({required this.status, this.items = const [], this.total = 0, this.limit = 20, this.errorMessage});
 
   const FollowUpListState.initial() : this._(status: FollowUpListStatus.initial);
 

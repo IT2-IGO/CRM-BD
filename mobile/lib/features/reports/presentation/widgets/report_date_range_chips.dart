@@ -56,12 +56,7 @@ class _ReportDateRangeChipsState extends State<ReportDateRangeChips> {
     final initial = filter.customSince != null && filter.customUntil != null
         ? DateTimeRange(start: filter.customSince!, end: filter.customUntil!.subtract(const Duration(days: 1)))
         : null;
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
-      initialDateRange: initial,
-    );
+    final picked = await showDateRangePicker(context: context, firstDate: DateTime(now.year - 5), lastDate: now, initialDateRange: initial);
     if (picked == null) return;
     // The backend's window is a half-open `[since, until)` — add a day
     // to the picker's inclusive end date so the whole last day counts.
@@ -93,7 +88,11 @@ class _ReportDateRangeChipsState extends State<ReportDateRangeChips> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (final chip in chips) Padding(padding: const EdgeInsets.only(right: AppSpacing.xs), child: chip),
+            for (final chip in chips)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: chip,
+              ),
           ],
         ),
       );

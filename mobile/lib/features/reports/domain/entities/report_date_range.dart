@@ -19,26 +19,26 @@ enum ReportDateRange {
   /// The exact `range` query value the backend accepts
   /// (backend/app/core/date_ranges.py's `REPORT_DATE_RANGES`).
   String get apiValue => switch (this) {
-        ReportDateRange.today => 'today',
-        ReportDateRange.yesterday => 'yesterday',
-        ReportDateRange.thisWeek => 'this_week',
-        ReportDateRange.lastWeek => 'last_week',
-        ReportDateRange.thisMonth => 'this_month',
-        ReportDateRange.lastMonth => 'last_month',
-        ReportDateRange.custom => 'custom',
-        ReportDateRange.allTime => 'all_time',
-      };
+    ReportDateRange.today => 'today',
+    ReportDateRange.yesterday => 'yesterday',
+    ReportDateRange.thisWeek => 'this_week',
+    ReportDateRange.lastWeek => 'last_week',
+    ReportDateRange.thisMonth => 'this_month',
+    ReportDateRange.lastMonth => 'last_month',
+    ReportDateRange.custom => 'custom',
+    ReportDateRange.allTime => 'all_time',
+  };
 
   String get label => switch (this) {
-        ReportDateRange.today => 'Today',
-        ReportDateRange.yesterday => 'Yesterday',
-        ReportDateRange.thisWeek => 'This week',
-        ReportDateRange.lastWeek => 'Last week',
-        ReportDateRange.thisMonth => 'This month',
-        ReportDateRange.lastMonth => 'Last month',
-        ReportDateRange.custom => 'Custom',
-        ReportDateRange.allTime => 'All time',
-      };
+    ReportDateRange.today => 'Today',
+    ReportDateRange.yesterday => 'Yesterday',
+    ReportDateRange.thisWeek => 'This week',
+    ReportDateRange.lastWeek => 'Last week',
+    ReportDateRange.thisMonth => 'This month',
+    ReportDateRange.lastMonth => 'Last month',
+    ReportDateRange.custom => 'Custom',
+    ReportDateRange.allTime => 'All time',
+  };
 }
 
 /// The chip row's selection plus the custom-range bounds, when set. A
@@ -54,10 +54,10 @@ class ReportDateFilter {
   final DateTime? customUntil;
 
   ReportDateFilter copyWith({ReportDateRange? range, DateTime? customSince, DateTime? customUntil}) => ReportDateFilter(
-        range: range ?? this.range,
-        customSince: customSince ?? this.customSince,
-        customUntil: customUntil ?? this.customUntil,
-      );
+    range: range ?? this.range,
+    customSince: customSince ?? this.customSince,
+    customUntil: customUntil ?? this.customUntil,
+  );
 
   // Value equality — TeamReportController compares `previous != next` on
   // this provider (presentation/controllers/team_report_controller.dart)

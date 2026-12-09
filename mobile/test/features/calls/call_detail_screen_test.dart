@@ -21,13 +21,18 @@ Future<void> _pumpCallDetailScreen(
   required FakeCallRepository repository,
   List<GoRoute> extraRoutes = const [],
 }) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const CallDetailScreen(callId: 'call-1')), ...extraRoutes],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const CallDetailScreen(callId: 'call-1'),
+      ),
+      ...extraRoutes,
+    ],
   );
 
   await tester.pumpWidget(
@@ -75,7 +80,10 @@ void main() {
       tester,
       repository: repo,
       extraRoutes: [
-        GoRoute(path: '/app/leads/l1', builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER'))),
+        GoRoute(
+          path: '/app/leads/l1',
+          builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')),
+        ),
       ],
     );
 

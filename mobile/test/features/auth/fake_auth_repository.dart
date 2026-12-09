@@ -51,16 +51,14 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithPhonePassword({required String phone, required String password}) async {
     if (signInError != null) throw signInError!;
-    session = signInWithPhonePasswordOverride?.call() ??
-        SessionInfo(userId: 'user-1', accessToken: 'token-1', phone: phone);
+    session = signInWithPhonePasswordOverride?.call() ?? SessionInfo(userId: 'user-1', accessToken: 'token-1', phone: phone);
     _controller.add(null);
   }
 
   @override
   Future<void> signInWithEmailPassword({required String email, required String password}) async {
     if (signInError != null) throw signInError!;
-    session = signInWithPhonePasswordOverride?.call() ??
-        SessionInfo(userId: 'user-1', accessToken: 'token-1', phone: '+919876543210');
+    session = signInWithPhonePasswordOverride?.call() ?? SessionInfo(userId: 'user-1', accessToken: 'token-1', phone: '+919876543210');
     _controller.add(null);
   }
 

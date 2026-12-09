@@ -33,8 +33,8 @@ class SimReadException implements Exception {
 /// ```
 class SimRepository {
   SimRepository(this._source, this._storage, {Random? random, DateTime Function()? clock})
-      : _random = random ?? Random.secure(),
-        _clock = clock ?? DateTime.now;
+    : _random = random ?? Random.secure(),
+      _clock = clock ?? DateTime.now;
 
   final SimPlatformSource _source;
   final SimSelectionStorage _storage;

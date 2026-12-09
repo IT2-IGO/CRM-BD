@@ -114,7 +114,10 @@ void main() {
 
     test('uses the business SIM, unless another was picked on the dialer', () async {
       final simStorage = FakeSimSelectionStorage();
-      await SimRepository(FakeSimPlatformSource(), simStorage).select('user-1', const SimCard(subscriptionId: 7, slotIndex: 1, carrierName: 'airtel'));
+      await SimRepository(
+        FakeSimPlatformSource(),
+        simStorage,
+      ).select('user-1', const SimCard(subscriptionId: 7, slotIndex: 1, carrierName: 'airtel'));
       final service = FakeNativeDialerService(isDefault: true);
       final c = _container(service, simStorage: simStorage);
       // The business SIM is stored per signed-in employee; without one signed in the placer uses Android's default.
@@ -149,7 +152,12 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final c = _container(service);
-      await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const MaterialApp(home: DefaultDialerScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: const MaterialApp(home: DefaultDialerScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
       return c;
     }
@@ -217,7 +225,15 @@ void main() {
     });
 
     testWidgets('lists the phone\'s SIMs', (tester) async {
-      await pump(tester, FakeNativeDialerService(accounts: const [PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0), PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1)]));
+      await pump(
+        tester,
+        FakeNativeDialerService(
+          accounts: const [
+            PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0),
+            PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1),
+          ],
+        ),
+      );
       expect(find.text('Your SIMs'), findsOneWidget);
       expect(find.text('airtel'), findsOneWidget);
       expect(find.text('Jio'), findsOneWidget);
@@ -236,7 +252,12 @@ void main() {
       final svc = service ?? FakeNativeDialerService();
       final launcher = _Launcher();
       final c = _container(svc, launcher: launcher);
-      await tester.pumpWidget(UncontrolledProviderScope(container: c, child: MaterialApp(home: DialerScreen(initialNumber: initialNumber))));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp(home: DialerScreen(initialNumber: initialNumber)),
+        ),
+      );
       await tester.pumpAndSettle();
       return (c, svc, launcher);
     }
@@ -295,13 +316,19 @@ void main() {
     });
 
     testWidgets('SIM choice appears only as the Phone app on a two-SIM phone, and picking one is remembered', (tester) async {
-      const accounts = [PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0), PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1)];
+      const accounts = [
+        PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0),
+        PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1),
+      ];
       await pump(tester, service: FakeNativeDialerService(accounts: accounts)); // not the Phone app
       expect(find.byKey(const Key('dialer-sim-choice')), findsNothing);
     });
 
     testWidgets('as the Phone app with two SIMs, both are offered and the picked one is used for the call', (tester) async {
-      const accounts = [PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0), PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1)];
+      const accounts = [
+        PhoneAccountInfo(id: 'a', label: 'airtel', subscriptionId: 1, index: 0),
+        PhoneAccountInfo(id: 'b', label: 'Jio', subscriptionId: 2, index: 1),
+      ];
       final (_, service, _) = await pump(tester, service: FakeNativeDialerService(isDefault: true, accounts: accounts));
       expect(find.byKey(const Key('dialer-sim-choice')), findsOneWidget);
 

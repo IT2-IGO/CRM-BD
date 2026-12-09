@@ -13,8 +13,9 @@ final messageTemplateRepositoryProvider = Provider<MessageTemplateRepository>((r
   return MessageTemplateRepositoryImpl(ref.watch(messageTemplateApiDataSourceProvider));
 });
 
-final messageTemplateListControllerProvider =
-    StateNotifierProvider.autoDispose<MessageTemplateListController, MessageTemplateListState>((ref) {
+final messageTemplateListControllerProvider = StateNotifierProvider.autoDispose<MessageTemplateListController, MessageTemplateListState>((
+  ref,
+) {
   return MessageTemplateListController(ref.watch(messageTemplateRepositoryProvider), ref);
 });
 

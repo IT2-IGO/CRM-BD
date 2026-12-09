@@ -17,22 +17,22 @@ enum ActivityFilter {
   /// timeline item builders already use (call/note/follow_up/document/
   /// allocation — see TimelineItemOut's docstring).
   String? get _typeValue => switch (this) {
-        ActivityFilter.all => null,
-        ActivityFilter.calls => 'call',
-        ActivityFilter.followUps => 'follow_up',
-        ActivityFilter.notes => 'note',
-        ActivityFilter.allocations => 'allocation',
-        ActivityFilter.documents => 'document',
-      };
+    ActivityFilter.all => null,
+    ActivityFilter.calls => 'call',
+    ActivityFilter.followUps => 'follow_up',
+    ActivityFilter.notes => 'note',
+    ActivityFilter.allocations => 'allocation',
+    ActivityFilter.documents => 'document',
+  };
 
   bool matches(String itemType) => this == ActivityFilter.all || itemType == _typeValue;
 
   String get label => switch (this) {
-        ActivityFilter.all => 'All',
-        ActivityFilter.calls => 'Calls',
-        ActivityFilter.followUps => 'Follow-ups',
-        ActivityFilter.notes => 'Notes',
-        ActivityFilter.allocations => 'Allocations',
-        ActivityFilter.documents => 'Documents',
-      };
+    ActivityFilter.all => 'All',
+    ActivityFilter.calls => 'Calls',
+    ActivityFilter.followUps => 'Follow-ups',
+    ActivityFilter.notes => 'Notes',
+    ActivityFilter.allocations => 'Allocations',
+    ActivityFilter.documents => 'Documents',
+  };
 }

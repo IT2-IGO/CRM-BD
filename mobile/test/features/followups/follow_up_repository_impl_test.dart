@@ -6,21 +6,21 @@ import 'package:mobile/features/followups/domain/entities/follow_up_draft.dart';
 import 'fake_follow_up_api_data_source.dart';
 
 Map<String, dynamic> _followUpJson({String id = 'fu-1', String status = 'pending'}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'lead': {'id': 'l1', 'name': 'Acme Corp'},
-      'type': 'call',
-      'due_at': '2026-02-01T09:00:00Z',
-      'status': status,
-      'notes': 'Confirm budget',
-      'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'completed_at': null,
-      'cancelled_at': null,
-      'is_overdue': false,
-      'created_at': '2026-01-01T00:00:00Z',
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'lead': {'id': 'l1', 'name': 'Acme Corp'},
+  'type': 'call',
+  'due_at': '2026-02-01T09:00:00Z',
+  'status': status,
+  'notes': 'Confirm budget',
+  'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'created_by_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'completed_at': null,
+  'cancelled_at': null,
+  'is_overdue': false,
+  'created_at': '2026-01-01T00:00:00Z',
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 void main() {
   group('FollowUpRepositoryImpl', () {
@@ -109,10 +109,7 @@ void main() {
       final dataSource = FakeFollowUpApiDataSource()..errorToThrow = const NotFoundException('Follow-up not found.');
       final repo = FollowUpRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getFollowUp(accessToken: 't', workspaceId: 'w1', followUpId: 'missing'),
-        throwsA(isA<NotFoundException>()),
-      );
+      expect(() => repo.getFollowUp(accessToken: 't', workspaceId: 'w1', followUpId: 'missing'), throwsA(isA<NotFoundException>()));
     });
   });
 }

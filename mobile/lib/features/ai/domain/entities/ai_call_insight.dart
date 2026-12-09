@@ -5,12 +5,12 @@
 enum AiInsightStatus { pending, processing, completed, failed }
 
 AiInsightStatus _parseStatus(String value) => switch (value) {
-      'pending' => AiInsightStatus.pending,
-      'processing' => AiInsightStatus.processing,
-      'completed' => AiInsightStatus.completed,
-      'failed' => AiInsightStatus.failed,
-      _ => AiInsightStatus.failed,
-    };
+  'pending' => AiInsightStatus.pending,
+  'processing' => AiInsightStatus.processing,
+  'completed' => AiInsightStatus.completed,
+  'failed' => AiInsightStatus.failed,
+  _ => AiInsightStatus.failed,
+};
 
 class AiCallInsight {
   const AiCallInsight({
@@ -28,18 +28,18 @@ class AiCallInsight {
   });
 
   factory AiCallInsight.fromJson(Map<String, dynamic> json) => AiCallInsight(
-        id: json['id'] as String,
-        callId: json['call_id'] as String,
-        status: _parseStatus(json['status'] as String),
-        transcript: json['transcript'] as String?,
-        summary: json['summary'] as String?,
-        sentiment: json['sentiment'] as String?,
-        actionItems: (json['action_items'] as List? ?? const []).cast<String>(),
-        callScore: json['call_score'] as int?,
-        errorMessage: json['error_message'] as String?,
-        requestedAt: DateTime.parse(json['requested_at'] as String),
-        completedAt: json['completed_at'] != null ? DateTime.parse(json['completed_at'] as String) : null,
-      );
+    id: json['id'] as String,
+    callId: json['call_id'] as String,
+    status: _parseStatus(json['status'] as String),
+    transcript: json['transcript'] as String?,
+    summary: json['summary'] as String?,
+    sentiment: json['sentiment'] as String?,
+    actionItems: (json['action_items'] as List? ?? const []).cast<String>(),
+    callScore: json['call_score'] as int?,
+    errorMessage: json['error_message'] as String?,
+    requestedAt: DateTime.parse(json['requested_at'] as String),
+    completedAt: json['completed_at'] != null ? DateTime.parse(json['completed_at'] as String) : null,
+  );
 
   final String id;
   final String callId;

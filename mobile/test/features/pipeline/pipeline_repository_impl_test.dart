@@ -5,35 +5,35 @@ import 'package:mobile/features/pipeline/data/pipeline_repository_impl.dart';
 import 'fake_pipeline_api_data_source.dart';
 
 Map<String, dynamic> _leadStatusJson({String id = 's1', String name = 'New', int sortOrder = 10}) => {
-      'id': id,
-      'name': name,
-      'code': 'new',
-      'sort_order': sortOrder,
-      'stage': 'in_progress',
-      'is_default': true,
-    };
+  'id': id,
+  'name': name,
+  'code': 'new',
+  'sort_order': sortOrder,
+  'stage': 'in_progress',
+  'is_default': true,
+};
 
 Map<String, dynamic> _cardJson({String id = 'lead-1', String name = 'Acme Corp'}) => {
-      'id': id,
-      'name': name,
-      'phone': '+15551234567',
-      'email': null,
-      'priority': 'high',
-      'status': _leadStatusJson(),
-      'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': id,
+  'name': name,
+  'phone': '+15551234567',
+  'email': null,
+  'priority': 'high',
+  'status': _leadStatusJson(),
+  'assigned_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 Map<String, dynamic> _leadJson({String id = 'lead-1', String statusId = 's2'}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'name': 'Acme Corp',
-      'priority': 'medium',
-      'status': _leadStatusJson(id: statusId, name: 'Won'),
-      'is_customer': false,
-      'created_at': '2026-01-01T00:00:00Z',
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'name': 'Acme Corp',
+  'priority': 'medium',
+  'status': _leadStatusJson(id: statusId, name: 'Won'),
+  'is_customer': false,
+  'created_at': '2026-01-01T00:00:00Z',
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 void main() {
   group('PipelineRepositoryImpl', () {

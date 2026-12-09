@@ -41,11 +41,9 @@ class CallAnalyticsScreen extends ConsumerWidget {
     String pad(int n) => n.toString().padLeft(2, '0');
     final fileName = 'call-trends-${period.kind.name}-${start.year}-${pad(start.month)}-${pad(start.day)}.csv';
     try {
-      final saved = await ref.read(fileSaverProvider).saveBytes(
-            fileName: fileName,
-            bytes: Uint8List.fromList(utf8.encode(callTrendsCsv(trends))),
-            mimeType: 'text/csv',
-          );
+      final saved = await ref
+          .read(fileSaverProvider)
+          .saveBytes(fileName: fileName, bytes: Uint8List.fromList(utf8.encode(callTrendsCsv(trends))), mimeType: 'text/csv');
       if (saved) messenger.showSnackBar(const SnackBar(content: Text('Call trends saved.')));
     } catch (e) {
       AppLogger.warning('Could not save the call trends export: $e');
@@ -74,10 +72,7 @@ class CallAnalyticsScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text(
-                  'CALL TRENDS',
-                  style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textDim, letterSpacing: 0.8),
-                ),
+                Text('CALL TRENDS', style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textDim, letterSpacing: 0.8)),
                 const SizedBox(width: AppSpacing.xs),
                 IconButton(
                   key: const Key('export-call-trends'),
@@ -139,10 +134,8 @@ class CallAnalyticsScreen extends ConsumerWidget {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
                 child: Center(child: CircularProgressIndicator()),
               ),
-              error: (error, stackTrace) => AppRetryView(
-                message: 'Could not load your call analytics.',
-                onRetry: () => ref.invalidate(callTrendsProvider),
-              ),
+              error: (error, stackTrace) =>
+                  AppRetryView(message: 'Could not load your call analytics.', onRetry: () => ref.invalidate(callTrendsProvider)),
               data: (data) => _TrendCards(trends: data, counting: counting),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -218,13 +211,13 @@ class _TrendCards extends StatelessWidget {
 
 class _ChartCard extends StatelessWidget {
   const _ChartCard({required this.title, required String this.value, required this.hasData, required this.chartBuilder})
-      : unavailableMessage = null;
+    : unavailableMessage = null;
 
   const _ChartCard.unavailable({required this.title, required String message})
-      : value = null,
-        hasData = false,
-        chartBuilder = null,
-        unavailableMessage = message;
+    : value = null,
+      hasData = false,
+      chartBuilder = null,
+      unavailableMessage = message;
 
   final String title;
   final String? value;
@@ -238,10 +231,7 @@ class _ChartCard extends StatelessWidget {
       builder: (context) => Dialog.fullscreen(
         child: Scaffold(
           appBar: brandAppBar(title: Text(title), leading: const CloseButton()),
-          body: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: chartBuilder!(360),
-          ),
+          body: Padding(padding: const EdgeInsets.all(AppSpacing.md), child: chartBuilder!(360)),
         ),
       ),
     );
@@ -289,7 +279,11 @@ class _ChartCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.info_outline, size: 28, color: AppColors.textDim),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(unavailableMessage!, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim)),
+                  Text(
+                    unavailableMessage!,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim),
+                  ),
                 ],
               ),
             )

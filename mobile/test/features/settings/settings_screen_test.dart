@@ -44,19 +44,42 @@ Future<ProviderContainer> _pump(
     initialLocation: RoutePaths.settings,
     routes: [
       GoRoute(path: RoutePaths.settings, builder: (_, _) => const SettingsScreen()),
-      GoRoute(path: RoutePaths.troubleshooting, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('TROUBLESHOOTING PAGE'))),
-      GoRoute(path: RoutePaths.appSecurity, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('SECURITY PAGE'))),
-      GoRoute(path: RoutePaths.defaultDialer, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('DEFAULT DIALER PAGE'))),
-      GoRoute(path: RoutePaths.neverAttended, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('NEVER ATTENDED PAGE'))),
-      GoRoute(path: RoutePaths.notSync, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('NOT SYNC PAGE'))),
-      GoRoute(path: RoutePaths.callSync, builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('CALL SYNC PAGE'))),
+      GoRoute(
+        path: RoutePaths.troubleshooting,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('TROUBLESHOOTING PAGE')),
+      ),
+      GoRoute(
+        path: RoutePaths.appSecurity,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('SECURITY PAGE')),
+      ),
+      GoRoute(
+        path: RoutePaths.defaultDialer,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('DEFAULT DIALER PAGE')),
+      ),
+      GoRoute(
+        path: RoutePaths.neverAttended,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('NEVER ATTENDED PAGE')),
+      ),
+      GoRoute(
+        path: RoutePaths.notSync,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('NOT SYNC PAGE')),
+      ),
+      GoRoute(
+        path: RoutePaths.callSync,
+        builder: (_, _) => Scaffold(appBar: AppBar(), body: const Text('CALL SYNC PAGE')),
+      ),
       GoRoute(
         path: RoutePaths.connectedSim,
         builder: (_, _) => realSimScreen ? const ConnectedSimScreen() : Scaffold(appBar: AppBar(), body: const Text('SIM PAGE')),
       ),
     ],
   );
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: MaterialApp.router(routerConfig: router)));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
   await tester.pumpAndSettle();
   return container;
 }
@@ -229,7 +252,13 @@ void main() {
       saved: jsonEncode({
         'installId': 'abc',
         'selections': {
-          'user-1': BusinessSimSelection(subscriptionId: 2, deviceInstallId: 'abc', selectedAt: DateTime(2026, 10, 1), slotIndex: 1, carrierName: 'Airtel').toJson(),
+          'user-1': BusinessSimSelection(
+            subscriptionId: 2,
+            deviceInstallId: 'abc',
+            selectedAt: DateTime(2026, 10, 1),
+            slotIndex: 1,
+            carrierName: 'Airtel',
+          ).toJson(),
         },
       }),
     );
@@ -240,10 +269,12 @@ void main() {
 
   testWidgets('switching the SIM on its screen updates the value back on Settings', (tester) async {
     final simStorage = FakeSimSelectionStorage(writeDelay: const Duration(milliseconds: 50));
-    final simSource = FakeSimPlatformSource(sims: [
-      simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001'),
-      simMap(2, slot: 1, carrier: 'Airtel', number: '+919800000002'),
-    ]);
+    final simSource = FakeSimPlatformSource(
+      sims: [
+        simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001'),
+        simMap(2, slot: 1, carrier: 'Airtel', number: '+919800000002'),
+      ],
+    );
     await _pump(tester, authRepo: signedInAuthRepository(), simStorage: simStorage, simSource: simSource, realSimScreen: true);
 
     await tester.tap(find.byKey(const Key('settings-connected-sim')));

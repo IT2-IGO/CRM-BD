@@ -8,6 +8,8 @@ class FakePipelineApiDataSource implements PipelineApiDataSource {
   String? lastSearch;
   String? lastAssignedMemberId;
   String? lastSourceId;
+  String? lastDateFrom;
+  String? lastDateTo;
   String? lastLeadId;
   String? lastStatusId;
 
@@ -22,6 +24,8 @@ class FakePipelineApiDataSource implements PipelineApiDataSource {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     required int limit,
     required int offset,
   }) async {
@@ -29,6 +33,8 @@ class FakePipelineApiDataSource implements PipelineApiDataSource {
     lastSearch = search;
     lastAssignedMemberId = assignedMemberId;
     lastSourceId = sourceId;
+    lastDateFrom = dateFrom;
+    lastDateTo = dateTo;
     return pipelineResponse;
   }
 

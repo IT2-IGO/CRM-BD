@@ -23,10 +23,6 @@ class FilePickerDocumentFilePicker implements DocumentFilePicker {
     if (files.isEmpty) return null;
     final file = files.first;
     final bytes = await file.readAsBytes();
-    return PickedDocumentFile(
-      fileName: file.name,
-      bytes: bytes,
-      mimeType: lookupMimeType(file.name) ?? 'application/octet-stream',
-    );
+    return PickedDocumentFile(fileName: file.name, bytes: bytes, mimeType: lookupMimeType(file.name) ?? 'application/octet-stream');
   }
 }

@@ -23,6 +23,7 @@ abstract class LeadApiDataSource {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    bool? called,
     required int limit,
     required int offset,
   });
@@ -128,6 +129,7 @@ class DioLeadApiDataSource implements LeadApiDataSource {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    bool? called,
     required int limit,
     required int offset,
   }) async {
@@ -144,6 +146,7 @@ class DioLeadApiDataSource implements LeadApiDataSource {
           'created_from': ?createdFrom?.toIso8601String(),
           'created_to': ?createdTo?.toIso8601String(),
           'tag_id': ?tagId,
+          'called': ?called,
           'limit': limit,
           'offset': offset,
         },
@@ -158,7 +161,10 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   @override
   Future<Map<String, dynamic>> getLead({required String accessToken, required String workspaceId, required String leadId}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>('${_base(workspaceId)}/leads/$leadId', options: ApiClient.authOptions(accessToken));
+      final response = await _dio.get<Map<String, dynamic>>(
+        '${_base(workspaceId)}/leads/$leadId',
+        options: ApiClient.authOptions(accessToken),
+      );
       return response.data ?? const {};
     } on DioException catch (e) {
       throw mapDioExceptionToAppException(e);
@@ -166,7 +172,11 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> createLead({required String accessToken, required String workspaceId, required Map<String, dynamic> body}) async {
+  Future<Map<String, dynamic>> createLead({
+    required String accessToken,
+    required String workspaceId,
+    required Map<String, dynamic> body,
+  }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '${_base(workspaceId)}/leads',
@@ -242,7 +252,11 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> createTag({required String accessToken, required String workspaceId, required Map<String, dynamic> body}) async {
+  Future<Map<String, dynamic>> createTag({
+    required String accessToken,
+    required String workspaceId,
+    required Map<String, dynamic> body,
+  }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '${_base(workspaceId)}/tags',
@@ -258,7 +272,10 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   @override
   Future<List<dynamic>> listLeadTags({required String accessToken, required String workspaceId, required String leadId}) async {
     try {
-      final response = await _dio.get<List<dynamic>>('${_base(workspaceId)}/leads/$leadId/tags', options: ApiClient.authOptions(accessToken));
+      final response = await _dio.get<List<dynamic>>(
+        '${_base(workspaceId)}/leads/$leadId/tags',
+        options: ApiClient.authOptions(accessToken),
+      );
       return response.data ?? const [];
     } on DioException catch (e) {
       throw mapDioExceptionToAppException(e);
@@ -296,7 +313,10 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   @override
   Future<List<dynamic>> listInteractions({required String accessToken, required String workspaceId, required String leadId}) async {
     try {
-      final response = await _dio.get<List<dynamic>>('${_base(workspaceId)}/leads/$leadId/interactions', options: ApiClient.authOptions(accessToken));
+      final response = await _dio.get<List<dynamic>>(
+        '${_base(workspaceId)}/leads/$leadId/interactions',
+        options: ApiClient.authOptions(accessToken),
+      );
       return response.data ?? const [];
     } on DioException catch (e) {
       throw mapDioExceptionToAppException(e);
@@ -335,7 +355,10 @@ class DioLeadApiDataSource implements LeadApiDataSource {
   @override
   Future<List<dynamic>> listAllocations({required String accessToken, required String workspaceId, required String leadId}) async {
     try {
-      final response = await _dio.get<List<dynamic>>('${_base(workspaceId)}/leads/$leadId/allocations', options: ApiClient.authOptions(accessToken));
+      final response = await _dio.get<List<dynamic>>(
+        '${_base(workspaceId)}/leads/$leadId/allocations',
+        options: ApiClient.authOptions(accessToken),
+      );
       return response.data ?? const [];
     } on DioException catch (e) {
       throw mapDioExceptionToAppException(e);
@@ -354,12 +377,7 @@ class DioLeadApiDataSource implements LeadApiDataSource {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '${_base(workspaceId)}/leads/bulk',
-        data: {
-          'lead_ids': leadIds,
-          'action': action,
-          'member_id': ?memberId,
-          'status_id': ?statusId,
-        },
+        data: {'lead_ids': leadIds, 'action': action, 'member_id': ?memberId, 'status_id': ?statusId},
         options: ApiClient.authOptions(accessToken),
       );
       return response.data ?? const {};

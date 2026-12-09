@@ -8,13 +8,7 @@ enum ActivityListStatus { initial, loading, refreshing, loadingMore, success, em
 /// preview sections are each their own independent `FutureProvider`,
 /// not part of this state — see dashboard_providers.dart).
 class ActivityListState {
-  const ActivityListState._({
-    required this.status,
-    this.items = const [],
-    this.total = 0,
-    this.limit = 10,
-    this.errorMessage,
-  });
+  const ActivityListState._({required this.status, this.items = const [], this.total = 0, this.limit = 10, this.errorMessage});
 
   const ActivityListState.initial() : this._(status: ActivityListStatus.initial);
 

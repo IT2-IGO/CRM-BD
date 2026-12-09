@@ -22,14 +22,18 @@ import 'fake_ai_insight_repository.dart';
 /// every state the pipeline can produce without disturbing the rest of
 /// the (unmodified — §"Do not redesign Call Log") screen.
 Future<void> _pumpCallDetailScreen(WidgetTester tester, {required FakeAiInsightRepository aiInsightRepository}) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
   final callRepo = FakeCallRepository()..callToReturn = testCall(id: 'call-1', leadName: 'Acme Corp');
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const CallDetailScreen(callId: 'call-1'))],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const CallDetailScreen(callId: 'call-1'),
+      ),
+    ],
   );
 
   await tester.pumpWidget(
@@ -87,7 +91,10 @@ void main() {
 
   testWidgets('a failed analysis shows the error message and a retry action', (tester) async {
     final repo = FakeAiInsightRepository()
-      ..callInsightToReturn = testAiCallInsight(status: AiInsightStatus.failed, errorMessage: 'No call recording is available for this call yet.');
+      ..callInsightToReturn = testAiCallInsight(
+        status: AiInsightStatus.failed,
+        errorMessage: 'No call recording is available for this call yet.',
+      );
 
     await _pumpCallDetailScreen(tester, aiInsightRepository: repo);
 

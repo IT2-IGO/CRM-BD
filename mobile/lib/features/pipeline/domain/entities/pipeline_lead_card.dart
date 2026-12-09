@@ -19,16 +19,15 @@ class PipelineLeadCard {
   });
 
   factory PipelineLeadCard.fromJson(Map<String, dynamic> json) => PipelineLeadCard(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        phone: json['phone'] as String?,
-        email: json['email'] as String?,
-        priority: json['priority'] as String? ?? 'medium',
-        status: json['status'] != null ? LeadStatus.fromJson(json['status'] as Map<String, dynamic>) : null,
-        assignedMember:
-            json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
-        updatedAt: DateTime.parse(json['updated_at'] as String),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    phone: json['phone'] as String?,
+    email: json['email'] as String?,
+    priority: json['priority'] as String? ?? 'medium',
+    status: json['status'] != null ? LeadStatus.fromJson(json['status'] as Map<String, dynamic>) : null,
+    assignedMember: json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
+    updatedAt: DateTime.parse(json['updated_at'] as String),
+  );
 
   final String id;
   final String name;

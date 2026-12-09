@@ -23,8 +23,10 @@ final followUpListControllerProvider = StateNotifierProvider.autoDispose<FollowU
   return FollowUpListController(ref.watch(followUpRepositoryProvider), ref);
 });
 
-final followUpDetailControllerProvider =
-    StateNotifierProvider.autoDispose.family<FollowUpDetailController, FollowUpDetailState, String>((ref, followUpId) {
+final followUpDetailControllerProvider = StateNotifierProvider.autoDispose.family<FollowUpDetailController, FollowUpDetailState, String>((
+  ref,
+  followUpId,
+) {
   return FollowUpDetailController(ref.watch(followUpRepositoryProvider), ref, followUpId);
 });
 

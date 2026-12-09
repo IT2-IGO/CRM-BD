@@ -36,7 +36,10 @@ class _MessageTemplatesScreenState extends ConsumerState<MessageTemplatesScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Name')),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
               const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: bodyController,
@@ -67,7 +70,9 @@ class _MessageTemplatesScreenState extends ConsumerState<MessageTemplatesScreen>
     if (name.isEmpty || body.isEmpty) return;
 
     final controller = ref.read(messageTemplateListControllerProvider.notifier);
-    final ok = template == null ? await controller.createTemplate(name: name, body: body) : await controller.updateTemplate(template.id, name: name, body: body);
+    final ok = template == null
+        ? await controller.createTemplate(name: name, body: body)
+        : await controller.updateTemplate(template.id, name: name, body: body);
     if (!mounted) return;
     if (!ok) {
       final message = ref.read(messageTemplateListControllerProvider).errorMessage ?? 'Could not save this template.';

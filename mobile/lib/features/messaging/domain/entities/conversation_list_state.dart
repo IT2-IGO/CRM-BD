@@ -6,13 +6,7 @@ enum ConversationListStatus { initial, loading, refreshing, loadingMore, success
 /// + offset-pagination (Phase 16 §9: paginate the conversation list,
 /// don't load every conversation at once).
 class ConversationListState {
-  const ConversationListState._({
-    required this.status,
-    this.items = const [],
-    this.total = 0,
-    this.limit = 20,
-    this.errorMessage,
-  });
+  const ConversationListState._({required this.status, this.items = const [], this.total = 0, this.limit = 20, this.errorMessage});
 
   const ConversationListState.initial() : this._(status: ConversationListStatus.initial);
 

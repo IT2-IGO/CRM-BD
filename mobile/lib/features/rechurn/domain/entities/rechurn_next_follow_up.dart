@@ -5,11 +5,8 @@
 class RechurnNextFollowUp {
   const RechurnNextFollowUp({required this.id, required this.type, required this.dueAt});
 
-  factory RechurnNextFollowUp.fromJson(Map<String, dynamic> json) => RechurnNextFollowUp(
-        id: json['id'] as String,
-        type: json['type'] as String,
-        dueAt: DateTime.parse(json['due_at'] as String),
-      );
+  factory RechurnNextFollowUp.fromJson(Map<String, dynamic> json) =>
+      RechurnNextFollowUp(id: json['id'] as String, type: json['type'] as String, dueAt: DateTime.parse(json['due_at'] as String));
 
   final String id;
   final String type;

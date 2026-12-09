@@ -20,7 +20,9 @@ final conversationListControllerProvider = StateNotifierProvider.autoDispose<Con
 
 /// `.family` keyed by conversationId — a fresh controller (and load) per
 /// conversation, same pattern as `callDetailControllerProvider`.
-final messageListControllerProvider =
-    StateNotifierProvider.autoDispose.family<MessageListController, MessageListState, String>((ref, conversationId) {
+final messageListControllerProvider = StateNotifierProvider.autoDispose.family<MessageListController, MessageListState, String>((
+  ref,
+  conversationId,
+) {
   return MessageListController(ref.watch(messagingRepositoryProvider), ref, conversationId);
 });

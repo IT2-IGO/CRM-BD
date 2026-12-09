@@ -14,16 +14,16 @@ enum DashboardDateRange {
   /// The exact `range` query value the backend accepts
   /// (backend/app/api/v1/dashboard.py).
   String get apiValue => switch (this) {
-        DashboardDateRange.all => 'all',
-        DashboardDateRange.today => 'today',
-        DashboardDateRange.thisWeek => 'this_week',
-        DashboardDateRange.thisMonth => 'this_month',
-      };
+    DashboardDateRange.all => 'all',
+    DashboardDateRange.today => 'today',
+    DashboardDateRange.thisWeek => 'this_week',
+    DashboardDateRange.thisMonth => 'this_month',
+  };
 
   String get label => switch (this) {
-        DashboardDateRange.all => 'All time',
-        DashboardDateRange.today => 'Today',
-        DashboardDateRange.thisWeek => 'This week',
-        DashboardDateRange.thisMonth => 'This month',
-      };
+    DashboardDateRange.all => 'All time',
+    DashboardDateRange.today => 'Today',
+    DashboardDateRange.thisWeek => 'This week',
+    DashboardDateRange.thisMonth => 'This month',
+  };
 }

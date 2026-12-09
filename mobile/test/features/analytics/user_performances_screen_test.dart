@@ -79,7 +79,10 @@ void main() {
     testWidgets('shows the team totals above the ranking', (tester) async {
       final repo = FakeReportsRepository()
         ..teamReportToReturn = testTeamReportPage(
-          items: [testTeamRow(memberId: 'a', fullName: 'A'), testTeamRow(memberId: 'b', fullName: 'B')],
+          items: [
+            testTeamRow(memberId: 'a', fullName: 'A'),
+            testTeamRow(memberId: 'b', fullName: 'B'),
+          ],
           total: 2,
         );
 
@@ -131,8 +134,7 @@ void main() {
     });
 
     testWidgets('no Load more when everyone is already shown', (tester) async {
-      final repo = FakeReportsRepository()
-        ..teamReportToReturn = testTeamReportPage(items: [testTeamRow()], total: 1);
+      final repo = FakeReportsRepository()..teamReportToReturn = testTeamReportPage(items: [testTeamRow()], total: 1);
 
       await _pump(tester, repo);
 
@@ -163,8 +165,7 @@ void main() {
     });
 
     testWidgets('choosing a date range chip refetches for it', (tester) async {
-      final repo = FakeReportsRepository()
-        ..teamReportToReturn = testTeamReportPage(items: [testTeamRow()], total: 1);
+      final repo = FakeReportsRepository()..teamReportToReturn = testTeamReportPage(items: [testTeamRow()], total: 1);
       await _pump(tester, repo);
 
       await tester.tap(find.text('This month'));

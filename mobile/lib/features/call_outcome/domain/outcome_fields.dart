@@ -3,7 +3,10 @@ import '../../custom_fields/domain/entities/custom_field.dart';
 /// The admin's CRM fields the after-call pop-up asks about: every field the member may edit, in the
 /// admin's order. Nothing is named here, so a field the admin adds later appears without an app update.
 List<CustomField> outcomeFields(List<CustomField> all) {
-  final fields = [for (final f in all) if (!f.isReadonly) f]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  final fields = [
+    for (final f in all)
+      if (!f.isReadonly) f,
+  ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
   return fields;
 }
 
@@ -37,16 +40,53 @@ String? _optionCode(CustomField field, Object? stored) {
   return null;
 }
 
+/// The Status answers that mean the lead showed interest: only then does "Interested In" apply.
+const Set<String> interestedInStatusLabels = {'shared details', 'interested', 'group created'};
+
+/// The Status answer that allows a transfer.
+const String transferStatusLabel = 'language';
+
+/// The label (lower case) of the option picked in the Status field, or null when nothing is picked or
+/// there is no Status field.
+String? outcomeStatusLabel(List<CustomField> fields, Map<String, Object?> values) {
+  for (final f in fields) {
+    if (f.code != 'status') continue;
+    final picked = values[f.code];
+    for (final o in f.options) {
+      if (o.code == picked) return o.label.trim().toLowerCase();
+    }
+  }
+  return null;
+}
+
+bool _hasStatusField(List<CustomField> fields) => fields.any((f) => f.code == 'status');
+
+/// "Interested In" can be filled only after Shared details, Interested or Group created. With no Status
+/// field at all (an admin removed it) it stays available.
+bool outcomeInterestedInEnabled(List<CustomField> fields, Map<String, Object?> values) =>
+    !_hasStatusField(fields) || interestedInStatusLabels.contains(outcomeStatusLabel(fields, values));
+
+/// Transfer is available only when Status is Language.
+bool outcomeTransferEnabled(List<CustomField> fields, Map<String, Object?> values) =>
+    outcomeStatusLabel(fields, values) == transferStatusLabel;
+
+/// A field switched off by the current Status (Interested In), which is neither required nor saved.
+bool outcomeFieldDisabled(CustomField field, List<CustomField> fields, Map<String, Object?> values) =>
+    field.code == 'interested_in' && !outcomeInterestedInEnabled(fields, values);
+
 bool outcomeIsEmpty(Object? value) => value == null || (value is String && value.trim().isEmpty) || (value is List && value.isEmpty);
 
 /// Mandatory fields still empty - Submit stays disabled while there are any.
-List<CustomField> outcomeMissingMandatory(List<CustomField> fields, Map<String, Object?> values) =>
-    [for (final f in fields) if (f.isMandatory && outcomeIsEmpty(values[f.code])) f];
+List<CustomField> outcomeMissingMandatory(List<CustomField> fields, Map<String, Object?> values) => [
+  for (final f in fields)
+    if (f.isMandatory && !outcomeFieldDisabled(f, fields, values) && outcomeIsEmpty(values[f.code])) f,
+];
 
 /// What is sent to the server: every field that has a value. A number is sent as a number.
 Map<String, Object?> outcomePayload(List<CustomField> fields, Map<String, Object?> values) {
   final out = <String, Object?>{};
   for (final f in fields) {
+    if (outcomeFieldDisabled(f, fields, values)) continue;
     final v = values[f.code];
     if (outcomeIsEmpty(v)) continue;
     if (f.fieldType == 'number' && v is String) {

@@ -85,10 +85,7 @@ void main() {
 
     test('setFilter narrows visibleItems and resets pagination via a fresh refresh', () async {
       final repo = FakeLeadRepository()
-        ..activityItemsToReturn = [
-          testTimelineItem(id: 'call:a', type: 'call'),
-          testTimelineItem(id: 'note:b', type: 'note'),
-        ]
+        ..activityItemsToReturn = [testTimelineItem(id: 'call:a', type: 'call'), testTimelineItem(id: 'note:b', type: 'note')]
         ..activityTotalToReturn = 2;
       final container = await buildLeadTestContainer(leadRepository: repo);
       addTearDown(container.dispose);

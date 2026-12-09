@@ -164,6 +164,21 @@ class CustomFieldValueRepository:
             result.setdefault(row["lead_id"], {})[row["custom_field_id"]] = row["value"]
         return result
 
+    def lead_ids_with_value(self, workspace_id: UUID, custom_field_id: str, value: Any) -> set[str]:
+        """Leads whose value for one custom field equals `value` (e.g. the after-call Status "interested")."""
+        rows = (
+            self._client.table("custom_field_values")
+            .select("lead_id")
+            .eq("workspace_id", str(workspace_id))
+            .eq("custom_field_id", str(custom_field_id))
+            .eq("value", f'"{value}"')
+            .limit(5000)
+            .execute()
+            .data
+            or []
+        )
+        return {row["lead_id"] for row in rows}
+
     def upsert(self, workspace_id: UUID, lead_id: UUID, values: dict[str, Any]) -> None:
         """values is {custom_field_id: json_value}. A null value clears
         the field (delete the row) rather than storing json null, so

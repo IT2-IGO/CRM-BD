@@ -27,5 +27,4 @@ abstract class DocumentRepository {
     required String leadId,
     required String documentId,
   });
-
 }

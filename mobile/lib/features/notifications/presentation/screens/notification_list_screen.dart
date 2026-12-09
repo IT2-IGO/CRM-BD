@@ -114,13 +114,7 @@ class _NotificationListScreenState extends ConsumerState<NotificationListScreen>
     return Scaffold(
       appBar: brandAppBar(
         title: const Text('Notifications'),
-        actions: [
-          if (state.unreadCount > 0)
-            TextButton(
-              onPressed: _markAllRead,
-              child: const Text('Mark all read'),
-            ),
-        ],
+        actions: [if (state.unreadCount > 0) TextButton(onPressed: _markAllRead, child: const Text('Mark all read'))],
       ),
       body: _buildBody(state),
     );
@@ -133,10 +127,7 @@ class _NotificationListScreenState extends ConsumerState<NotificationListScreen>
         return const Center(child: CircularProgressIndicator());
 
       case NotificationListStatus.error:
-        return AppRetryView(
-          message: state.errorMessage ?? 'Could not load notifications.',
-          onRetry: _refresh,
-        );
+        return AppRetryView(message: state.errorMessage ?? 'Could not load notifications.', onRetry: _refresh);
 
       case NotificationListStatus.empty:
         return RefreshIndicator(

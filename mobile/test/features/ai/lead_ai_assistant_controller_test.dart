@@ -33,8 +33,7 @@ void main() {
     });
 
     test('ask shows the answer when the assistant is available', () async {
-      final repo = FakeAiInsightRepository()
-        ..askResult = const AiAssistantAnswer(available: true, answer: 'They want a quote by Friday.');
+      final repo = FakeAiInsightRepository()..askResult = const AiAssistantAnswer(available: true, answer: 'They want a quote by Friday.');
       final container = await buildAiTestContainer(aiInsightRepository: repo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, leadAiAssistantControllerProvider('l1')).close);

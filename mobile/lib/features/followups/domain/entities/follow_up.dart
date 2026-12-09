@@ -26,23 +26,21 @@ class FollowUp {
   });
 
   factory FollowUp.fromJson(Map<String, dynamic> json) => FollowUp(
-        id: json['id'] as String,
-        workspaceId: json['workspace_id'] as String,
-        lead: LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
-        type: json['type'] as String,
-        dueAt: DateTime.parse(json['due_at'] as String),
-        status: json['status'] as String,
-        notes: json['notes'] as String?,
-        assignedMember:
-            json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
-        createdByMember:
-            json['created_by_member'] != null ? MemberSummary.fromJson(json['created_by_member'] as Map<String, dynamic>) : null,
-        completedAt: json['completed_at'] != null ? DateTime.parse(json['completed_at'] as String) : null,
-        cancelledAt: json['cancelled_at'] != null ? DateTime.parse(json['cancelled_at'] as String) : null,
-        isOverdue: json['is_overdue'] as bool? ?? false,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        updatedAt: DateTime.parse(json['updated_at'] as String),
-      );
+    id: json['id'] as String,
+    workspaceId: json['workspace_id'] as String,
+    lead: LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
+    type: json['type'] as String,
+    dueAt: DateTime.parse(json['due_at'] as String),
+    status: json['status'] as String,
+    notes: json['notes'] as String?,
+    assignedMember: json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
+    createdByMember: json['created_by_member'] != null ? MemberSummary.fromJson(json['created_by_member'] as Map<String, dynamic>) : null,
+    completedAt: json['completed_at'] != null ? DateTime.parse(json['completed_at'] as String) : null,
+    cancelledAt: json['cancelled_at'] != null ? DateTime.parse(json['cancelled_at'] as String) : null,
+    isOverdue: json['is_overdue'] as bool? ?? false,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    updatedAt: DateTime.parse(json['updated_at'] as String),
+  );
 
   final String id;
   final String workspaceId;

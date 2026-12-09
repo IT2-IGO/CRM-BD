@@ -28,11 +28,7 @@ class MessagingRepositoryImpl implements MessagingRepository {
   }
 
   @override
-  Future<Conversation> getOrCreateConversation({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-  }) async {
+  Future<Conversation> getOrCreateConversation({required String accessToken, required String workspaceId, required String leadId}) async {
     final json = await _dataSource.getOrCreateConversation(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId);
     return Conversation.fromJson(json);
   }
@@ -68,16 +64,17 @@ class MessagingRepositoryImpl implements MessagingRepository {
     required String conversationId,
     required String body,
   }) async {
-    final json = await _dataSource.sendMessage(accessToken: accessToken, workspaceId: workspaceId, conversationId: conversationId, body: body);
+    final json = await _dataSource.sendMessage(
+      accessToken: accessToken,
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+      body: body,
+    );
     return Message.fromJson(json);
   }
 
   @override
-  Future<void> markConversationRead({
-    required String accessToken,
-    required String workspaceId,
-    required String conversationId,
-  }) {
+  Future<void> markConversationRead({required String accessToken, required String workspaceId, required String conversationId}) {
     return _dataSource.markConversationRead(accessToken: accessToken, workspaceId: workspaceId, conversationId: conversationId);
   }
 }

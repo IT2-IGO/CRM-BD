@@ -72,8 +72,10 @@ List<RecordingCandidate> rankCandidates(List<PendingRecording> pending, SharedAu
   final seconds = audio.durationSeconds;
   final recordedAt = audio.recordedAt?.millisecondsSinceEpoch;
   if (recordedAt != null) {
-    final byTime = [for (final c in pending) if (c.durationSeconds > 0) c]
-      ..sort((a, b) => (a.startMillis - recordedAt).abs().compareTo((b.startMillis - recordedAt).abs()));
+    final byTime = [
+      for (final c in pending)
+        if (c.durationSeconds > 0) c,
+    ]..sort((a, b) => (a.startMillis - recordedAt).abs().compareTo((b.startMillis - recordedAt).abs()));
     return [
       for (var i = 0; i < byTime.length; i++)
         RecordingCandidate(
@@ -84,13 +86,22 @@ List<RecordingCandidate> rankCandidates(List<PendingRecording> pending, SharedAu
     ];
   }
   bool fits(PendingRecording c) => seconds == null || seconds <= c.durationSeconds + _toleranceSeconds(c.durationSeconds);
-  final candidates = [for (final call in pending) if (call.durationSeconds > 0) call];
-  final fitting = [for (final c in candidates) if (fits(c)) c]..sort((a, b) => b.startMillis.compareTo(a.startMillis));
-  final others = [for (final c in candidates) if (!fits(c)) c]
-    ..sort((a, b) {
-      final da = (seconds! - a.durationSeconds).abs(), db = (seconds - b.durationSeconds).abs();
-      return da != db ? da.compareTo(db) : b.startMillis.compareTo(a.startMillis);
-    });
+  final candidates = [
+    for (final call in pending)
+      if (call.durationSeconds > 0) call,
+  ];
+  final fitting = [
+    for (final c in candidates)
+      if (fits(c)) c,
+  ]..sort((a, b) => b.startMillis.compareTo(a.startMillis));
+  final others =
+      [
+        for (final c in candidates)
+          if (!fits(c)) c,
+      ]..sort((a, b) {
+        final da = (seconds! - a.durationSeconds).abs(), db = (seconds - b.durationSeconds).abs();
+        return da != db ? da.compareTo(db) : b.startMillis.compareTo(a.startMillis);
+      });
   final clock = (now ?? DateTime.now()).millisecondsSinceEpoch;
   final newestFit = fitting.firstOrNull;
   final newestIsRecent = seconds != null && newestFit != null && clock - newestFit.startMillis <= _likelyWindow.inMilliseconds;

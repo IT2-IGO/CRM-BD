@@ -14,7 +14,21 @@ class FakeDashboardApiDataSource implements DashboardApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> getSummary({required String accessToken, required String workspaceId, String range = 'all'}) async {
+  Future<Map<String, dynamic>> getFunnel({
+    required String accessToken,
+    required String workspaceId,
+    String? dateFrom,
+    String? dateTo,
+  }) async => {'allocated': 46, 'called': 34, 'connected': 8, 'interested': 0, 'converted': 0, 'not_interested': 0};
+
+  @override
+  Future<Map<String, dynamic>> getSummary({
+    required String accessToken,
+    required String workspaceId,
+    String range = 'all',
+    String? dateFrom,
+    String? dateTo,
+  }) async {
     _maybeThrow();
     lastRange = range;
     return summaryResponse;

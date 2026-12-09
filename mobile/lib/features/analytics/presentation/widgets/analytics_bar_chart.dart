@@ -116,7 +116,11 @@ class _BarChartPainter extends CustomPainter {
   final TextStyle labelStyle;
 
   void _text(Canvas canvas, String text, Offset anchor, {required bool rightAligned, required bool centered}) {
-    final painter = TextPainter(text: TextSpan(text: text, style: labelStyle), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: labelStyle),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
     var dx = anchor.dx;
     if (rightAligned) dx -= painter.width;
     if (centered) dx -= painter.width / 2;

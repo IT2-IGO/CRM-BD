@@ -16,17 +16,22 @@ final aiInsightRepositoryProvider = Provider<AiInsightRepository>((ref) {
   return AiInsightRepositoryImpl(ref.watch(aiInsightApiDataSourceProvider));
 });
 
-final callAiInsightControllerProvider =
-    StateNotifierProvider.autoDispose.family<CallAiInsightController, CallAiInsightState, String>((ref, callId) {
+final callAiInsightControllerProvider = StateNotifierProvider.autoDispose.family<CallAiInsightController, CallAiInsightState, String>((
+  ref,
+  callId,
+) {
   return CallAiInsightController(ref.watch(aiInsightRepositoryProvider), ref, callId);
 });
 
-final leadAiInsightsControllerProvider =
-    StateNotifierProvider.autoDispose.family<LeadAiInsightsController, LeadAiInsightsState, String>((ref, leadId) {
+final leadAiInsightsControllerProvider = StateNotifierProvider.autoDispose.family<LeadAiInsightsController, LeadAiInsightsState, String>((
+  ref,
+  leadId,
+) {
   return LeadAiInsightsController(ref.watch(aiInsightRepositoryProvider), ref, leadId);
 });
 
-final leadAiAssistantControllerProvider =
-    StateNotifierProvider.autoDispose.family<LeadAiAssistantController, LeadAiAssistantState, String>((ref, leadId) {
-  return LeadAiAssistantController(ref.watch(aiInsightRepositoryProvider), ref, leadId);
-});
+final leadAiAssistantControllerProvider = StateNotifierProvider.autoDispose.family<LeadAiAssistantController, LeadAiAssistantState, String>(
+  (ref, leadId) {
+    return LeadAiAssistantController(ref.watch(aiInsightRepositoryProvider), ref, leadId);
+  },
+);

@@ -44,27 +44,16 @@ class AppStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final toneColor = _toneColor(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: toneColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
+      decoration: BoxDecoration(color: toneColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[
-              Icon(icon, size: 12, color: toneColor),
-              const SizedBox(width: 4),
-            ],
+            if (icon != null) ...[Icon(icon, size: 12, color: toneColor), const SizedBox(width: 4)],
             Text(
               label,
-              style: TextStyle(
-                fontFamily: AppTypography.fontFamily,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: toneColor,
-              ),
+              style: TextStyle(fontFamily: AppTypography.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: toneColor),
             ),
           ],
         ),

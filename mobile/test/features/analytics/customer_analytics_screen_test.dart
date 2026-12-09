@@ -53,8 +53,7 @@ void main() {
     });
 
     testWidgets('shows customers, active pipeline and lost from the snapshot', (tester) async {
-      final repo = FakeReportsRepository()
-        ..personalReportToReturn = testPersonalReport(); // customers 2, active 2, lost 1
+      final repo = FakeReportsRepository()..personalReportToReturn = testPersonalReport(); // customers 2, active 2, lost 1
 
       await _pump(tester, repo);
 
@@ -96,21 +95,33 @@ void main() {
 
   group('the funnel', () {
     PipelineReport report(List<PipelineStatusItem> items) => PipelineReport(
-          range: 'all_time',
-          leadsByStatus: items,
-          convertedCustomers: 0,
-          lostLeads: 0,
-          activeLeads: 0,
-          sourcePerformance: const [],
-          priorityDistribution: const [],
-        );
+      range: 'all_time',
+      leadsByStatus: items,
+      convertedCustomers: 0,
+      lostLeads: 0,
+      activeLeads: 0,
+      sourcePerformance: const [],
+      priorityDistribution: const [],
+    );
 
     testWidgets('groups statuses under their stage, in pipeline order, with counts and share', (tester) async {
       final repo = FakeReportsRepository()
         ..pipelineReportToReturn = report([
-          PipelineStatusItem(status: testStatus(id: 'l', name: 'Lost deal', stage: 'closed_lost'), count: 1, percentage: 10),
-          PipelineStatusItem(status: testStatus(id: 'n', name: 'New', stage: 'start'), count: 6, percentage: 60),
-          PipelineStatusItem(status: testStatus(id: 'c', name: 'Contacted', stage: 'in_progress'), count: 3, percentage: 30),
+          PipelineStatusItem(
+            status: testStatus(id: 'l', name: 'Lost deal', stage: 'closed_lost'),
+            count: 1,
+            percentage: 10,
+          ),
+          PipelineStatusItem(
+            status: testStatus(id: 'n', name: 'New', stage: 'start'),
+            count: 6,
+            percentage: 60,
+          ),
+          PipelineStatusItem(
+            status: testStatus(id: 'c', name: 'Contacted', stage: 'in_progress'),
+            count: 3,
+            percentage: 30,
+          ),
         ]);
 
       await _pump(tester, repo, role: 'manager');
@@ -152,7 +163,13 @@ void main() {
 
     testWidgets('a zero-lead status is still drawn, without dividing by zero', (tester) async {
       final repo = FakeReportsRepository()
-        ..pipelineReportToReturn = report([PipelineStatusItem(status: testStatus(name: 'New', stage: 'start'), count: 0, percentage: 0)]);
+        ..pipelineReportToReturn = report([
+          PipelineStatusItem(
+            status: testStatus(name: 'New', stage: 'start'),
+            count: 0,
+            percentage: 0,
+          ),
+        ]);
 
       await _pump(tester, repo, role: 'manager');
 

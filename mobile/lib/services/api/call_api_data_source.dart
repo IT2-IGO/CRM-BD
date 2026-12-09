@@ -49,13 +49,7 @@ class DioCallApiDataSource implements CallApiDataSource {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '${_base(workspaceId)}/calls',
-        queryParameters: {
-          'lead_id': ?leadId,
-          'direction': ?direction,
-          'phone': ?phone,
-          'limit': limit,
-          'offset': offset,
-        },
+        queryParameters: {'lead_id': ?leadId, 'direction': ?direction, 'phone': ?phone, 'limit': limit, 'offset': offset},
         options: ApiClient.authOptions(accessToken),
       );
       return response.data ?? const {};
@@ -111,10 +105,7 @@ class DioCallApiDataSource implements CallApiDataSource {
   @override
   Future<List<dynamic>> listCallOutcomes({required String accessToken, required String workspaceId}) async {
     try {
-      final response = await _dio.get<List<dynamic>>(
-        '${_base(workspaceId)}/call-outcomes',
-        options: ApiClient.authOptions(accessToken),
-      );
+      final response = await _dio.get<List<dynamic>>('${_base(workspaceId)}/call-outcomes', options: ApiClient.authOptions(accessToken));
       return response.data ?? const [];
     } on DioException catch (e) {
       throw mapDioExceptionToAppException(e);

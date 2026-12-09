@@ -14,7 +14,12 @@ Future<void> _pump(WidgetTester tester, {int? pingMs = 42}) async {
 
   final container = settingsContainer(ping: FakeServerPing(pingMs));
   addTearDown(container.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: TroubleshootingScreen())));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: TroubleshootingScreen()),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 

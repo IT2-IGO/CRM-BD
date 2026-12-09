@@ -13,6 +13,9 @@ import '../../../leads/presentation/providers/leads_providers.dart';
 import '../../../customer360/presentation/providers/customer360_providers.dart' show customerDetailControllerProvider;
 import '../../../pipeline/presentation/providers/pipeline_providers.dart';
 import '../../../call_sync/presentation/widgets/call_sync_trigger.dart' show refreshHomeData;
+import '../../../transfers/data/transfer_api.dart';
+import '../../../transfers/presentation/providers/transfer_providers.dart';
+import '../../../transfers/presentation/widgets/transfer_sheet.dart';
 import '../../domain/outcome_fields.dart';
 import '../providers/call_outcome_providers.dart';
 
@@ -50,6 +53,12 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
   String? _submitError;
   bool _submitting = false;
 
+  /// Who this lead can be transferred to. Null until loaded (or when loading failed: tapping Transfer
+  /// then tries again). Never blocks the call summary itself.
+  TransferTargets? _targets;
+  bool _loadingTargets = false;
+  String? _transferNote;
+
   /// The value of each field by its code (a String, or a List of option codes for multi-select).
   final Map<String, Object?> _values = {};
   final Map<String, TextEditingController> _texts = {};
@@ -58,6 +67,59 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
   void initState() {
     super.initState();
     _load();
+    _loadTargets();
+  }
+
+  /// Fetches the teammate list from the admin side. Returns the server's message on a refusal, null on success.
+  Future<String?> _loadTargets() async {
+    if (_loadingTargets) return null;
+    setState(() => _loadingTargets = true);
+    String? problem;
+    try {
+      final targets = await ref.read(transferApiProvider).targets();
+      if (mounted) setState(() => _targets = targets);
+    } on TransferApiException catch (e) {
+      problem = e.message;
+    } catch (e) {
+      AppLogger.error('Could not load transfer targets', error: e);
+      problem = 'Could not load teammates. Please try again.';
+    } finally {
+      if (mounted) setState(() => _loadingTargets = false);
+    }
+    return problem;
+  }
+
+  Future<void> _openTransfer() async {
+    var targets = _targets;
+    if (targets == null) {
+      final problem = await _loadTargets();
+      if (!mounted) return;
+      targets = _targets;
+      if (targets == null) {
+        setState(() => _transferNote = problem ?? 'Could not load teammates. Please try again.');
+        return;
+      }
+    }
+    if (!targets.allowed) return;
+    final loaded = targets;
+    final note = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => TransferSheet(api: ref.read(transferApiProvider), leadId: widget.leadId, leadName: widget.leadName, targets: loaded),
+    );
+    if (note == null || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    // The lead may have moved; every list that shows it reloads, and so does the Home card.
+    ref.invalidate(leadListControllerProvider);
+    ref.invalidate(customerListControllerProvider);
+    ref.invalidate(leadDetailControllerProvider(widget.leadId));
+    ref.invalidate(pipelineControllerProvider);
+    refreshHomeData(ref.invalidate);
+    // The transfer is done, so the call summary closes.
+    ref.read(pendingCallOutcomeProvider.notifier).state = null;
+    navigator.pop();
+    messenger.showSnackBar(SnackBar(content: Text(note)));
   }
 
   @override
@@ -87,14 +149,23 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
       ]);
       if (!mounted) return;
       final lead = results[0]! as Lead;
-      final fields = outcomeFields(results[1]! as List<CustomField>);
+      // Status first, then Interested In, then any other field in the admin's order.
+      int rank(CustomField f) => f.code == 'status' ? 0 : (f.code == 'interested_in' ? 1 : 2);
+      final ordered = outcomeFields(results[1]! as List<CustomField>);
+      final fields = [
+        for (final r in [0, 1, 2])
+          for (final f in ordered)
+            if (rank(f) == r) f,
+      ];
       for (final c in _texts.values) {
         c.dispose();
       }
       _texts.clear();
       _values.clear();
       for (final field in fields) {
-        final initial = initialOutcomeValue(field, lead.customFields[field.code]);
+        // Status and Interested In start on "Select" for every call: each call gets its own answer.
+        final blank = field.code == 'status' || field.code == 'interested_in';
+        final initial = blank ? null : initialOutcomeValue(field, lead.customFields[field.code]);
         _values[field.code] = initial;
         if (field.fieldType != 'options' && field.fieldType != 'multi_options' && field.fieldType != 'date') {
           _texts[field.code] = TextEditingController(text: initial is String ? initial : '');
@@ -121,7 +192,9 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
       _submitError = null;
     });
     try {
-      await ref.read(leadRepositoryProvider).applyCallOutcome(
+      await ref
+          .read(leadRepositoryProvider)
+          .applyCallOutcome(
             accessToken: context.accessToken,
             workspaceId: context.workspaceId,
             leadId: widget.leadId,
@@ -177,7 +250,10 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
     }
     final data = _data;
     if (data == null) {
-      return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator()));
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -191,17 +267,29 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
             key: const Key('call-outcome-no-fields'),
             style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim),
           ),
-        for (final field in data.fields) ...[
-          _fieldInput(field),
-          const SizedBox(height: AppSpacing.md),
-        ],
+        for (final field in data.fields) ...[_fieldInput(field), const SizedBox(height: AppSpacing.md)],
+        // Static, under the last field (Status): never part of the admin's field list.
+        _transferButton(),
+        const SizedBox(height: AppSpacing.sm),
         if (_submitError != null)
-          Text(_submitError!, key: const Key('call-outcome-error'), style: TextStyle(color: theme.colorScheme.error)),
+          Text(
+            _submitError!,
+            key: const Key('call-outcome-error'),
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        if (_transferNote != null)
+          Text(
+            _transferNote!,
+            key: const Key('call-outcome-transfer-note'),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textBody),
+          ),
       ],
     );
   }
 
-  String _label(CustomField field) => field.isMandatory ? '${field.name} *' : field.name;
+  bool _disabled(CustomField field) => _data != null && outcomeFieldDisabled(field, _data!.fields, _values);
+
+  String _label(CustomField field) => field.isMandatory && !_disabled(field) ? '${field.name} *' : field.name;
 
   Widget _fieldInput(CustomField field) {
     final key = Key('call-outcome-field-${field.code}');
@@ -213,9 +301,24 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
           initialValue: field.options.any((o) => o.code == value) ? value : null,
           isExpanded: true,
           decoration: InputDecoration(labelText: _label(field)),
-          hint: Text(field.options.isEmpty ? 'No options added yet' : 'Select'),
-          items: [for (final o in field.options) DropdownMenuItem(value: o.code, child: Text(o.label, overflow: TextOverflow.ellipsis))],
-          onChanged: field.options.isEmpty || _submitting ? null : (v) => setState(() => _values[field.code] = v),
+          // Enabled fields read in near-black; a disabled one keeps the theme's grey.
+          style: _disabled(field) ? null : const TextStyle(color: Color(0xFF111827), fontSize: 16, fontWeight: FontWeight.w500),
+          hint: Text(
+            field.options.isEmpty ? 'No options added yet' : 'Select',
+            style: _disabled(field) ? null : const TextStyle(color: Color(0xFF1F2937), fontWeight: FontWeight.w500),
+          ),
+          items: [
+            for (final o in field.options)
+              DropdownMenuItem(
+                value: o.code,
+                child: Text(
+                  o.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFF111827), fontWeight: FontWeight.w600),
+                ),
+              ),
+          ],
+          onChanged: field.options.isEmpty || _submitting || _disabled(field) ? null : (v) => setState(() => _values[field.code] = v),
         );
       case 'multi_options':
         final picked = (_values[field.code] as List?)?.cast<String>() ?? const <String>[];
@@ -235,12 +338,12 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
                     onSelected: _submitting
                         ? null
                         : (on) => setState(
-                              () => _values[field.code] = [
-                                for (final p in picked)
-                                  if (p != o.code) p,
-                                if (on) o.code,
-                              ],
-                            ),
+                            () => _values[field.code] = [
+                              for (final p in picked)
+                                if (p != o.code) p,
+                              if (on) o.code,
+                            ],
+                          ),
                   ),
               ],
             ),
@@ -277,6 +380,27 @@ class _CallOutcomeDialogState extends ConsumerState<CallOutcomeDialog> {
           onChanged: (v) => setState(() => _values[field.code] = v),
         );
     }
+  }
+
+  /// Always shown. Disabled (with the reason) only once the server said this member cannot transfer.
+  Widget _transferButton() {
+    final blocked = _targets != null && !_targets!.allowed;
+    final languagePicked = _data != null && outcomeTransferEnabled(_data!.fields, _values);
+    final button = OutlinedButton.icon(
+      key: const Key('call-outcome-transfer'),
+      onPressed: blocked || !languagePicked || _submitting || _loadingTargets ? null : _openTransfer,
+      icon: const Icon(Icons.swap_horiz, size: 18),
+      label: const Text('Transfer'),
+    );
+    if (!blocked) return button;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        button,
+        const SizedBox(height: AppSpacing.xs),
+        Text('You cannot transfer leads', key: const Key('call-outcome-no-transfer'), style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
   }
 
   List<Widget> _actions() {

@@ -32,7 +32,12 @@ class CustomerRepositoryImpl implements CustomerRepository {
       offset: offset,
     );
     final items = (json['items'] as List? ?? const []).cast<Map<String, dynamic>>().map(TimelineItem.fromJson).toList();
-    return TimelinePage(items: items, total: json['total'] as int? ?? items.length, limit: json['limit'] as int? ?? limit, offset: json['offset'] as int? ?? offset);
+    return TimelinePage(
+      items: items,
+      total: json['total'] as int? ?? items.length,
+      limit: json['limit'] as int? ?? limit,
+      offset: json['offset'] as int? ?? offset,
+    );
   }
 
   @override

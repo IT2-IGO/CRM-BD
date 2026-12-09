@@ -33,14 +33,16 @@ Future<void> _pumpCustomerDetail(
   await tester.binding.setSurfaceSize(const Size(800, 2800));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const CustomerDetailScreen(customerId: 'c1')),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const CustomerDetailScreen(customerId: 'c1'),
+      ),
       ...extraRoutes,
     ],
   );
@@ -82,7 +84,10 @@ void main() {
       customerRepository: customerRepo,
       messagingRepository: messagingRepo,
       extraRoutes: [
-        GoRoute(path: '/app/messages/conv-7', builder: (context, state) => const Scaffold(body: Text('CONVERSATION_DETAIL_MARKER'))),
+        GoRoute(
+          path: '/app/messages/conv-7',
+          builder: (context, state) => const Scaffold(body: Text('CONVERSATION_DETAIL_MARKER')),
+        ),
       ],
     );
 

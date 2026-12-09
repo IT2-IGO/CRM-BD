@@ -63,10 +63,7 @@ MetaItem? _extraDetail(TimelineItem item) {
     case 'call':
       final seconds = item.details['duration_seconds'] as int?;
       final state = item.details['state'] as String?;
-      final parts = [
-        ?state,
-        if (seconds != null) '${seconds}s',
-      ];
+      final parts = [?state, if (seconds != null) '${seconds}s'];
       return parts.isEmpty ? null : MetaItem(Icons.timer_outlined, parts.join(' • '));
     case 'follow_up':
       final status = item.details['status'] as String?;
@@ -109,7 +106,10 @@ class ActivityTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(item.actorMember?.fullName ?? 'System'),
-          if (extra != null) ...[const SizedBox(height: AppSpacing.xs), MetaRow(items: [extra])],
+          if (extra != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            MetaRow(items: [extra]),
+          ],
         ],
       ),
       isThreeLine: extra != null,

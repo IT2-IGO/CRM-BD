@@ -16,16 +16,14 @@ class Allocation {
   });
 
   factory Allocation.fromJson(Map<String, dynamic> json) => Allocation(
-        id: json['id'] as String,
-        previousMember:
-            json['previous_member'] != null ? MemberSummary.fromJson(json['previous_member'] as Map<String, dynamic>) : null,
-        assignedMember:
-            json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
-        assignedBy: json['assigned_by'] != null ? MemberSummary.fromJson(json['assigned_by'] as Map<String, dynamic>) : null,
-        status: json['status'] as String,
-        assignedAt: DateTime.parse(json['assigned_at'] as String),
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+    id: json['id'] as String,
+    previousMember: json['previous_member'] != null ? MemberSummary.fromJson(json['previous_member'] as Map<String, dynamic>) : null,
+    assignedMember: json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
+    assignedBy: json['assigned_by'] != null ? MemberSummary.fromJson(json['assigned_by'] as Map<String, dynamic>) : null,
+    status: json['status'] as String,
+    assignedAt: DateTime.parse(json['assigned_at'] as String),
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
 
   final String id;
   final MemberSummary? previousMember;

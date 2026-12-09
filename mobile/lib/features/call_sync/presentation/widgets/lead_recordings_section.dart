@@ -101,7 +101,8 @@ class _LeadRecordingsSectionState extends ConsumerState<LeadRecordingsSection> {
       if (mounted) setState(() => _playingId = r.id);
     } catch (e) {
       AppLogger.warning('Playing a recording failed: ${e.runtimeType}');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This recording can\'t be played on this phone.')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This recording can\'t be played on this phone.')));
     }
   }
 

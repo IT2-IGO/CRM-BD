@@ -46,25 +46,23 @@ void main() {
   tearDown(() => tmp.delete(recursive: true));
 
   CallSyncRepository repo({DateTime? at}) => CallSyncRepository(
-        source: source,
-        api: api,
-        store: CallSyncStore(storage),
-        sims: SimRepository(simSource, simStorage),
-        downloader: FakeRecordingDownloader(),
-        callBackFollowUps: followUps,
-        clock: () => at ?? now,
-      );
+    source: source,
+    api: api,
+    store: CallSyncStore(storage),
+    sims: SimRepository(simSource, simStorage),
+    downloader: FakeRecordingDownloader(),
+    callBackFollowUps: followUps,
+    clock: () => at ?? now,
+  );
 
   Future<void> chooseSim() =>
       SimRepository(simSource, simStorage).select('user-1', const SimCard(subscriptionId: 1, slotIndex: 0, carrierName: 'airtel'));
 
   Future<void> turnOn({DateTime? since}) async {
     await chooseSim();
-    await CallSyncStore(storage).save(
-      'user-1',
-      'ws-1',
-      CallSyncProgress(neverAttendedOn: true, neverAttendedSince: (since ?? enabledAt).millisecondsSinceEpoch),
-    );
+    await CallSyncStore(
+      storage,
+    ).save('user-1', 'ws-1', CallSyncProgress(neverAttendedOn: true, neverAttendedSince: (since ?? enabledAt).millisecondsSinceEpoch));
   }
 
   Future<CallSyncSummary> sync({bool fromStart = false, CallSyncRepository? r}) =>
@@ -74,10 +72,16 @@ void main() {
 
   group('which calls need a call back', () {
     SyncedDeviceCall call(String id, String lead, int type, DateTime at, {int duration = 0}) => SyncedDeviceCall(
-          callId: id,
-          leadId: lead,
-          call: DeviceCall(id: id.hashCode, type: type, dateMillis: at.millisecondsSinceEpoch, durationSeconds: duration, number: '+919800000001'),
-        );
+      callId: id,
+      leadId: lead,
+      call: DeviceCall(
+        id: id.hashCode,
+        type: type,
+        dateMillis: at.millisecondsSinceEpoch,
+        durationSeconds: duration,
+        number: '+919800000001',
+      ),
+    );
 
     CallBackPlan plan(List<SyncedDeviceCall> calls, {DateTime? since, Set<String> handled = const {}, int maxLeads = 20}) =>
         planCallBacks(calls: calls, sinceMillis: (since ?? DateTime(2026)).millisecondsSinceEpoch, handled: handled, maxLeads: maxLeads);
@@ -110,19 +114,13 @@ void main() {
     });
 
     test('a connected call BEFORE the unanswered one does not cancel the reminder', () {
-      final p = plan([
-        call('a', 'l1', DeviceCall.typeOutgoing, ago(60), duration: 90),
-        call('b', 'l1', DeviceCall.typeMissed, ago(10)),
-      ]);
+      final p = plan([call('a', 'l1', DeviceCall.typeOutgoing, ago(60), duration: 90), call('b', 'l1', DeviceCall.typeMissed, ago(10))]);
       expect(p.callBacks.single.leadId, 'l1');
       expect(p.answeredLeadIds, isEmpty);
     });
 
     test('several unanswered calls to one lead give one reminder, about the latest', () {
-      final p = plan([
-        call('a', 'l1', DeviceCall.typeMissed, ago(90)),
-        call('b', 'l1', DeviceCall.typeMissed, ago(30)),
-      ]);
+      final p = plan([call('a', 'l1', DeviceCall.typeMissed, ago(90)), call('b', 'l1', DeviceCall.typeMissed, ago(30))]);
       expect(p.callBacks, hasLength(1));
       expect(p.callBacks.single.latest.callId, 'b');
       expect(p.callBacks.single.callIds, {'a', 'b'});
@@ -130,7 +128,11 @@ void main() {
 
     test('calls from before the reminder was turned on, and ones already handled, are ignored', () {
       final p = plan(
-        [call('old', 'l1', DeviceCall.typeMissed, ago(300)), call('done', 'l2', DeviceCall.typeMissed, ago(30)), call('new', 'l3', DeviceCall.typeMissed, ago(20))],
+        [
+          call('old', 'l1', DeviceCall.typeMissed, ago(300)),
+          call('done', 'l2', DeviceCall.typeMissed, ago(30)),
+          call('new', 'l3', DeviceCall.typeMissed, ago(20)),
+        ],
         since: ago(120),
         handled: {'done'},
       );
@@ -318,7 +320,8 @@ void main() {
     });
 
     test('a completed or cancelled follow-up does not count as pending', () async {
-      final repository = FakeFollowUpRepository()..leadFollowUpsToReturn = [testFollowUp(status: 'completed'), testFollowUp(id: 'b', status: 'cancelled')];
+      final repository = FakeFollowUpRepository()
+        ..leadFollowUpsToReturn = [testFollowUp(status: 'completed'), testFollowUp(id: 'b', status: 'cancelled')];
       final creator = ApiCallBackFollowUps(repository, () => 'token');
       expect(await creator.schedule(workspaceId: 'ws-1', leadId: 'l9', dueAt: DateTime(2026, 10, 2, 16), notes: 'x'), isNotNull);
     });
@@ -355,7 +358,12 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: NeverAttendedScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: NeverAttendedScreen()),
+        ),
+      );
       await tester.pumpAndSettle();
       return container;
     }

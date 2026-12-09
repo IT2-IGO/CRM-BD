@@ -18,7 +18,13 @@ void main() {
 
   setUp(() {
     source = FakeCallLogSource(permission: 'notRequested')..notificationsOn = false;
-    sims = FakeSimPlatformSource(permission: 'granted', sims: [simMap(1, slot: 0, carrier: 'Jio'), simMap(2, slot: 1, carrier: 'Airtel')]);
+    sims = FakeSimPlatformSource(
+      permission: 'granted',
+      sims: [
+        simMap(1, slot: 0, carrier: 'Jio'),
+        simMap(2, slot: 1, carrier: 'Airtel'),
+      ],
+    );
     simStorage = FakeSimSelectionStorage();
     api = FakeCallSyncApi();
     storage = FakeCallSyncStorage();
@@ -36,14 +42,18 @@ void main() {
       extraOverrides: [
         callSyncStorageProvider.overrideWithValue(storage),
         callSyncApiProvider.overrideWithValue(api),
-        callSyncControllerProvider.overrideWith((ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load()),
+        callSyncControllerProvider.overrideWith(
+          (ref) => CallSyncController(ref.watch(callSyncRepositoryProvider), 'user-1', 'ws-1')..load(),
+        ),
       ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: Scaffold(body: SetupScreen(key: Key('setup-screen')))),
+        child: const MaterialApp(
+          home: Scaffold(body: SetupScreen(key: Key('setup-screen'))),
+        ),
       ),
     );
     await tester.pumpAndSettle();

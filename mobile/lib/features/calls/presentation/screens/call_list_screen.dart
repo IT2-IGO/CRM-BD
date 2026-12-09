@@ -67,25 +67,22 @@ class _CallListScreenState extends ConsumerState<CallListScreen> {
   CallListController get _notifier => widget.phone != null
       ? ref.read(phoneCallListControllerProvider(widget.phone!).notifier)
       : widget.leadId == null
-          ? ref.read(callListControllerProvider.notifier)
-          : ref.read(leadCallListControllerProvider(widget.leadId!).notifier);
+      ? ref.read(callListControllerProvider.notifier)
+      : ref.read(leadCallListControllerProvider(widget.leadId!).notifier);
 
   @override
   Widget build(BuildContext context) {
     final state = widget.phone != null
         ? ref.watch(phoneCallListControllerProvider(widget.phone!))
         : widget.leadId == null
-            ? ref.watch(callListControllerProvider)
-            : ref.watch(leadCallListControllerProvider(widget.leadId!));
+        ? ref.watch(callListControllerProvider)
+        : ref.watch(leadCallListControllerProvider(widget.leadId!));
 
     return Scaffold(
       appBar: brandAppBar(title: Text(widget.phone != null ? 'Call logs' : 'Calls')),
       body: Column(
         children: [
-          _FilterBar(
-            selected: _filter,
-            onSelected: (f) => setState(() => _filter = f),
-          ),
+          _FilterBar(selected: _filter, onSelected: (f) => setState(() => _filter = f)),
           Expanded(child: _buildBody(state)),
         ],
       ),
@@ -99,10 +96,7 @@ class _CallListScreenState extends ConsumerState<CallListScreen> {
         return const Center(child: CircularProgressIndicator());
 
       case CallListStatus.error:
-        return AppRetryView(
-          message: state.errorMessage ?? 'Could not load calls.',
-          onRetry: () => _notifier.refresh(),
-        );
+        return AppRetryView(message: state.errorMessage ?? 'Could not load calls.', onRetry: () => _notifier.refresh());
 
       case CallListStatus.empty:
         return RefreshIndicator(
@@ -118,7 +112,10 @@ class _CallListScreenState extends ConsumerState<CallListScreen> {
       case CallListStatus.success:
       case CallListStatus.refreshing:
       case CallListStatus.loadingMore:
-        final items = [for (final c in state.items) if (_filter.matches(c)) c];
+        final items = [
+          for (final c in state.items)
+            if (_filter.matches(c)) c,
+        ];
         final recordings = ref.watch(callRecordingsProvider(state.items.map((c) => c.id).take(100).join(','))).valueOrNull ?? const {};
         if (items.isEmpty && !state.hasMore) {
           return ListView(
@@ -160,11 +157,11 @@ class _CallListScreenState extends ConsumerState<CallListScreen> {
 /// Customer 360's Calls section — one tile widget, not three copies.
 /// Calls synced from the phone can be missed / unanswered / declined; say so on the tile.
 String? _unansweredLabel(Call call) => switch (call.state) {
-      'MISSED' => 'Missed',
-      'CANCELLED' => call.isInbound ? 'Declined' : 'Not answered',
-      'FAILED' => 'Failed',
-      _ => null,
-    };
+  'MISSED' => 'Missed',
+  'CANCELLED' => call.isInbound ? 'Declined' : 'Not answered',
+  'FAILED' => 'Failed',
+  _ => null,
+};
 
 /// The filter tabs on the Calls screen (the same set Callyzer has). Calls synced from the phone
 /// carry a direction and a state, which is all these need.
@@ -183,18 +180,18 @@ enum CallFilter {
   final IconData icon;
 
   bool matches(Call call) => switch (this) {
-        CallFilter.all => true,
-        CallFilter.incoming => call.isInbound,
-        CallFilter.outgoing => !call.isInbound,
-        // Missed: an incoming call nobody picked up (or that rang out).
-        CallFilter.missed => call.isInbound && call.state == 'MISSED',
-        // Rejected: an incoming call that was declined.
-        CallFilter.rejected => call.isInbound && call.state == 'CANCELLED',
-        // Never attended: every incoming call that went unanswered, either way.
-        CallFilter.neverAttended => call.isInbound && (call.state == 'MISSED' || call.state == 'CANCELLED'),
-        // Not picked up by the client: an outgoing call that went unanswered.
-        CallFilter.notPickedUp => !call.isInbound && call.state == 'CANCELLED',
-      };
+    CallFilter.all => true,
+    CallFilter.incoming => call.isInbound,
+    CallFilter.outgoing => !call.isInbound,
+    // Missed: an incoming call nobody picked up (or that rang out).
+    CallFilter.missed => call.isInbound && call.state == 'MISSED',
+    // Rejected: an incoming call that was declined.
+    CallFilter.rejected => call.isInbound && call.state == 'CANCELLED',
+    // Never attended: every incoming call that went unanswered, either way.
+    CallFilter.neverAttended => call.isInbound && (call.state == 'MISSED' || call.state == 'CANCELLED'),
+    // Not picked up by the client: an outgoing call that went unanswered.
+    CallFilter.notPickedUp => !call.isInbound && call.state == 'CANCELLED',
+  };
 }
 
 class CallTile extends StatelessWidget {
@@ -244,7 +241,11 @@ class CallTile extends StatelessWidget {
                       // The number under the name, as the phone's own log shows it (not repeated when the
                       // name is the number itself).
                       if (number != null && number != call.displayName)
-                        Text(number, key: Key('call-number-${call.id}'), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim)),
+                        Text(
+                          number,
+                          key: Key('call-number-${call.id}'),
+                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim),
+                        ),
                     ],
                   ),
                 ),

@@ -29,14 +29,16 @@ Future<void> _pumpPipelineScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const Scaffold(body: PipelineScreen())),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(body: PipelineScreen()),
+      ),
       ...extraRoutes,
     ],
   );
@@ -61,8 +63,14 @@ void main() {
     testWidgets('renders columns with their leads', (tester) async {
       final repo = FakePipelineRepository()
         ..columnsToReturn = [
-          testPipelineColumn(status: testLeadStatus(id: 's1', name: 'New'), leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')]),
-          testPipelineColumn(status: testLeadStatus(id: 's2', name: 'Won', isWon: true), leads: const []),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's1', name: 'New'),
+            leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')],
+          ),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's2', name: 'Won', isWon: true),
+            leads: const [],
+          ),
         ];
 
       await _pumpPipelineScreen(tester, pipelineRepository: repo);
@@ -92,12 +100,21 @@ void main() {
 
     testWidgets('tapping a lead card navigates to the existing Lead Detail route', (tester) async {
       final repo = FakePipelineRepository()
-        ..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')])];
+        ..columnsToReturn = [
+          testPipelineColumn(
+            leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')],
+          ),
+        ];
 
       await _pumpPipelineScreen(
         tester,
         pipelineRepository: repo,
-        extraRoutes: [GoRoute(path: '/app/leads/lead-1', builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')))],
+        extraRoutes: [
+          GoRoute(
+            path: '/app/leads/lead-1',
+            builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')),
+          ),
+        ],
       );
 
       await tester.tap(find.text('Acme Corp'));
@@ -110,7 +127,10 @@ void main() {
       final wonStatus = testLeadStatus(id: 's2', name: 'Won', isWon: true);
       final repo = FakePipelineRepository()
         ..columnsToReturn = [
-          testPipelineColumn(status: testLeadStatus(id: 's1', name: 'New'), leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')]),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's1', name: 'New'),
+            leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')],
+          ),
           testPipelineColumn(status: wonStatus, leads: const []),
         ]
         ..statusChangeResult = testLead(id: 'lead-1', status: wonStatus);
@@ -129,8 +149,14 @@ void main() {
     testWidgets('a failed status change shows a SnackBar with the server message', (tester) async {
       final repo = FakePipelineRepository()
         ..columnsToReturn = [
-          testPipelineColumn(status: testLeadStatus(id: 's1', name: 'New'), leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')]),
-          testPipelineColumn(status: testLeadStatus(id: 's2', name: 'Won', isWon: true), leads: const []),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's1', name: 'New'),
+            leads: [testPipelineLeadCard(id: 'lead-1', name: 'Acme Corp')],
+          ),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's2', name: 'Won', isWon: true),
+            leads: const [],
+          ),
         ]
         ..changeStatusError = const ValidationException('Selected status does not belong to this workspace.');
 
@@ -146,7 +172,12 @@ void main() {
 
     testWidgets('pull-to-refresh reloads the board', (tester) async {
       final repo = FakePipelineRepository()
-        ..columnsToReturn = [testPipelineColumn(status: testLeadStatus(name: 'New'), leads: [testPipelineLeadCard(id: 'lead-1', name: 'First')])];
+        ..columnsToReturn = [
+          testPipelineColumn(
+            status: testLeadStatus(name: 'New'),
+            leads: [testPipelineLeadCard(id: 'lead-1', name: 'First')],
+          ),
+        ];
 
       await _pumpPipelineScreen(tester, pipelineRepository: repo);
       expect(find.text('First'), findsOneWidget);
@@ -156,7 +187,12 @@ void main() {
       // test: exercise the underlying refresh directly through the
       // container rather than simulating RefreshIndicator's own drag
       // gesture.
-      repo.columnsToReturn = [testPipelineColumn(status: testLeadStatus(name: 'New'), leads: [testPipelineLeadCard(id: 'lead-2', name: 'Second')])];
+      repo.columnsToReturn = [
+        testPipelineColumn(
+          status: testLeadStatus(name: 'New'),
+          leads: [testPipelineLeadCard(id: 'lead-2', name: 'Second')],
+        ),
+      ];
       final context = tester.element(find.byType(PipelineScreen));
       await ProviderScope.containerOf(context).read(pipelineControllerProvider.notifier).refresh();
       await tester.pumpAndSettle();

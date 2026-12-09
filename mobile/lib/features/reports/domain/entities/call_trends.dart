@@ -10,10 +10,10 @@ enum CallTrendDirection {
   String get apiValue => name;
 
   String get label => switch (this) {
-        CallTrendDirection.all => 'Overall',
-        CallTrendDirection.outbound => 'Outbound',
-        CallTrendDirection.inbound => 'Inbound',
-      };
+    CallTrendDirection.all => 'Overall',
+    CallTrendDirection.outbound => 'Outbound',
+    CallTrendDirection.inbound => 'Inbound',
+  };
 }
 
 /// Bar width of the chart: one bar per `hour` (a single-day window) or per
@@ -29,19 +29,14 @@ enum CallTrendGranularity {
 /// Mirrors the backend's `CallTrendBucket` (backend/app/schemas/reports.py)
 /// — the calls that started in `[start, start + step)`.
 class CallTrendBucket {
-  const CallTrendBucket({
-    required this.start,
-    required this.calls,
-    required this.uniqueLeads,
-    required this.talkTimeSeconds,
-  });
+  const CallTrendBucket({required this.start, required this.calls, required this.uniqueLeads, required this.talkTimeSeconds});
 
   factory CallTrendBucket.fromJson(Map<String, dynamic> json) => CallTrendBucket(
-        start: DateTime.parse(json['start'] as String),
-        calls: json['calls'] as int? ?? 0,
-        uniqueLeads: json['unique_leads'] as int? ?? 0,
-        talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
-      );
+    start: DateTime.parse(json['start'] as String),
+    calls: json['calls'] as int? ?? 0,
+    uniqueLeads: json['unique_leads'] as int? ?? 0,
+    talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
+  );
 
   final DateTime start;
   final int calls;
@@ -70,12 +65,12 @@ class CallTrends {
   );
 
   factory CallTrends.fromJson(Map<String, dynamic> json) => CallTrends(
-        granularity: json['granularity'] == 'hour' ? CallTrendGranularity.hour : CallTrendGranularity.day,
-        buckets: (json['buckets'] as List? ?? const []).cast<Map<String, dynamic>>().map(CallTrendBucket.fromJson).toList(),
-        totalCalls: json['total_calls'] as int? ?? 0,
-        uniqueLeads: json['unique_leads'] as int? ?? 0,
-        totalTalkTimeSeconds: json['total_talk_time_seconds'] as int? ?? 0,
-      );
+    granularity: json['granularity'] == 'hour' ? CallTrendGranularity.hour : CallTrendGranularity.day,
+    buckets: (json['buckets'] as List? ?? const []).cast<Map<String, dynamic>>().map(CallTrendBucket.fromJson).toList(),
+    totalCalls: json['total_calls'] as int? ?? 0,
+    uniqueLeads: json['unique_leads'] as int? ?? 0,
+    totalTalkTimeSeconds: json['total_talk_time_seconds'] as int? ?? 0,
+  );
 
   final CallTrendGranularity granularity;
   final List<CallTrendBucket> buckets;

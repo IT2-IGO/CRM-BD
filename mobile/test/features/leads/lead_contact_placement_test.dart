@@ -43,7 +43,10 @@ Future<_RecordingLauncher> _pump(WidgetTester tester, {required Widget screen, r
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => screen),
-      GoRoute(path: '/app/leads/:id', builder: (context, state) => Scaffold(body: Text('DETAIL ${state.pathParameters['id']}'))),
+      GoRoute(
+        path: '/app/leads/:id',
+        builder: (context, state) => Scaffold(body: Text('DETAIL ${state.pathParameters['id']}')),
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -70,7 +73,11 @@ Future<_RecordingLauncher> _pump(WidgetTester tester, {required Widget screen, r
 void main() {
   testWidgets('Lead details: the call buttons sit on the name line, at the right end of the header card', (tester) async {
     final repo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Suguna');
-    await _pump(tester, screen: const LeadDetailScreen(leadId: 'l1'), repo: repo);
+    await _pump(
+      tester,
+      screen: const LeadDetailScreen(leadId: 'l1'),
+      repo: repo,
+    );
 
     final name = find.text('Suguna');
     final call = find.byKey(const Key('lead-call-button'));
@@ -89,7 +96,11 @@ void main() {
 
   testWidgets('Lead details: both buttons still work from their new spot', (tester) async {
     final repo = FakeLeadRepository()..leadToReturn = testLead(id: 'l1', name: 'Suguna');
-    final launcher = await _pump(tester, screen: const LeadDetailScreen(leadId: 'l1'), repo: repo);
+    final launcher = await _pump(
+      tester,
+      screen: const LeadDetailScreen(leadId: 'l1'),
+      repo: repo,
+    );
 
     await tester.tap(find.byKey(const Key('lead-call-button')));
     await tester.pump();
@@ -101,7 +112,8 @@ void main() {
   });
 
   group('Allocations list rows', () {
-    Future<_RecordingLauncher> pumpList(WidgetTester tester, FakeLeadRepository repo) => _pump(tester, screen: const LeadListScreen(), repo: repo);
+    Future<_RecordingLauncher> pumpList(WidgetTester tester, FakeLeadRepository repo) =>
+        _pump(tester, screen: const LeadListScreen(), repo: repo);
 
     testWidgets('every row has the call and WhatsApp-call buttons to the right of the name', (tester) async {
       final repo = FakeLeadRepository()

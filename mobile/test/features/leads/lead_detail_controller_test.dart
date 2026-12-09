@@ -55,7 +55,10 @@ void main() {
 
     test('removeTag drops the tag from the lead on success', () async {
       final leadRepo = FakeLeadRepository()
-        ..leadToReturn = testLead(id: 'l1', tags: const [Tag(id: 't1', name: 'VIP')]);
+        ..leadToReturn = testLead(
+          id: 'l1',
+          tags: const [Tag(id: 't1', name: 'VIP')],
+        );
       final container = await buildLeadTestContainer(leadRepository: leadRepo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, leadDetailControllerProvider('l1')).close);

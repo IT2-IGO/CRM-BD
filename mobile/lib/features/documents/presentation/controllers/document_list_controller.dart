@@ -15,9 +15,9 @@ import '../../domain/repositories/document_repository.dart';
 /// second document-management UI").
 class DocumentListController extends StateNotifier<DocumentListState> {
   DocumentListController(this._repository, this._ref, this.leadId, {DocumentFilePicker? filePicker, ExternalUrlLauncher? launcher})
-      : _filePicker = filePicker ?? FilePickerDocumentFilePicker(),
-        _launcher = launcher ?? DefaultExternalUrlLauncher(),
-        super(const DocumentListState.initial());
+    : _filePicker = filePicker ?? FilePickerDocumentFilePicker(),
+      _launcher = launcher ?? DefaultExternalUrlLauncher(),
+      super(const DocumentListState.initial());
 
   final DocumentRepository _repository;
   final Ref _ref;
@@ -131,5 +131,4 @@ class DocumentListController extends StateNotifier<DocumentListState> {
       return false;
     }
   }
-
 }

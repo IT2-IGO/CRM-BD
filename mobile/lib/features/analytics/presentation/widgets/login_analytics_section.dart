@@ -105,14 +105,58 @@ class _LoginAnalyticsSectionState extends ConsumerState<LoginAnalyticsSection> {
             padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (error, stackTrace) => AppRetryView(
-            message: 'Could not load your login analytics.',
-            onRetry: () => ref.invalidate(activitySummaryProvider),
-          ),
+          error: (error, stackTrace) =>
+              AppRetryView(message: 'Could not load your login analytics.', onRetry: () => ref.invalidate(activitySummaryProvider)),
           data: (summary) => _SummaryCard(summary: summary),
         ),
         const SizedBox(height: AppSpacing.md),
         _BreakControl(status: status, busy: _breakBusy, onToggle: () => _toggleBreak(status.onBreak)),
+      ],
+    );
+  }
+}
+
+/// Home page: the Login Analytics figures for Today only, with no range dropdown and no break control.
+class LoginAnalyticsToday extends ConsumerStatefulWidget {
+  const LoginAnalyticsToday({super.key});
+
+  @override
+  ConsumerState<LoginAnalyticsToday> createState() => _LoginAnalyticsTodayState();
+}
+
+class _LoginAnalyticsTodayState extends ConsumerState<LoginAnalyticsToday> {
+  Timer? _refreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) => ref.invalidate(activityTodaySummaryProvider));
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final summaryAsync = ref.watch(activityTodaySummaryProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('LOGIN ANALYTICS · TODAY', style: theme.textTheme.labelMedium?.copyWith(color: AppColors.textDim, letterSpacing: 0.8)),
+        const SizedBox(height: AppSpacing.sm),
+        summaryAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, stackTrace) =>
+              AppRetryView(message: 'Could not load your login analytics.', onRetry: () => ref.invalidate(activityTodaySummaryProvider)),
+          data: (summary) => _SummaryCard(summary: summary),
+        ),
       ],
     );
   }
@@ -235,7 +279,12 @@ class _Metric extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textBody), maxLines: 2, overflow: TextOverflow.ellipsis),
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textBody),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               const SizedBox(height: 2),
               Text(value, key: valueKey, style: theme.textTheme.labelLarge),
             ],
@@ -286,11 +335,7 @@ class _BreakControl extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textHeading),
             ),
           ),
-          FilledButton(
-            key: const Key('end-break'),
-            onPressed: busy ? null : onToggle,
-            child: busy ? spinner : const Text('End break'),
-          ),
+          FilledButton(key: const Key('end-break'), onPressed: busy ? null : onToggle, child: busy ? spinner : const Text('End break')),
         ],
       ),
     );

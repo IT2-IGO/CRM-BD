@@ -34,9 +34,8 @@ String? resolveRedirect({
     return location == RoutePaths.splash ? null : RoutePaths.splash;
   }
 
-  final hasNoSession = auth.status == AuthStatus.unauthenticated ||
-      auth.status == AuthStatus.authenticating ||
-      auth.status == AuthStatus.error;
+  final hasNoSession =
+      auth.status == AuthStatus.unauthenticated || auth.status == AuthStatus.authenticating || auth.status == AuthStatus.error;
   if (hasNoSession) {
     switch (onboarding) {
       case OnboardingStatus.loading:

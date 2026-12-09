@@ -76,8 +76,7 @@ Future<void> pumpAnalytics(
   FakeActivityRepository? activity,
 }) async {
   final activityRepo = activity ?? FakeActivityRepository();
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'), role: role)];
 
   final container = ProviderContainer(
@@ -112,13 +111,30 @@ Future<void> pumpAnalytics(
     initialLocation: '/',
     routes: [
       GoRoute(path: '/', builder: (context, state) => screen),
-      GoRoute(path: RoutePaths.analyticsCalls, builder: (context, state) => const Scaffold(body: Text(analyticsStubCalls))),
-      GoRoute(path: RoutePaths.analyticsCustomers, builder: (context, state) => const Scaffold(body: Text(analyticsStubCustomers))),
-      GoRoute(path: RoutePaths.analyticsUsers, builder: (context, state) => const Scaffold(body: Text(analyticsStubUsers))),
-      GoRoute(path: RoutePaths.analytics, builder: (context, state) => const Scaffold(body: Text('STUB: analytics hub'))),
+      GoRoute(
+        path: RoutePaths.analyticsCalls,
+        builder: (context, state) => const Scaffold(body: Text(analyticsStubCalls)),
+      ),
+      GoRoute(
+        path: RoutePaths.analyticsCustomers,
+        builder: (context, state) => const Scaffold(body: Text(analyticsStubCustomers)),
+      ),
+      GoRoute(
+        path: RoutePaths.analyticsUsers,
+        builder: (context, state) => const Scaffold(body: Text(analyticsStubUsers)),
+      ),
+      GoRoute(
+        path: RoutePaths.analytics,
+        builder: (context, state) => const Scaffold(body: Text('STUB: analytics hub')),
+      ),
     ],
   );
 
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: MaterialApp.router(routerConfig: router)));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(routerConfig: router),
+    ),
+  );
   await tester.pumpAndSettle();
 }

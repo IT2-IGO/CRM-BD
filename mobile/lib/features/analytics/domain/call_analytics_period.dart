@@ -2,7 +2,20 @@ import '../../reports/domain/entities/call_trends.dart';
 
 enum AnalyticsPeriodKind { day, week, month }
 
-const _monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 String monthName(int month) => _monthNames[month - 1];
 
@@ -41,10 +54,10 @@ class CallAnalyticsPeriod {
 
   /// Local midnight that closes the period — exclusive.
   DateTime get end => switch (kind) {
-        AnalyticsPeriodKind.day => DateTime(start.year, start.month, start.day + 1),
-        AnalyticsPeriodKind.week => DateTime(start.year, start.month, start.day + 7),
-        AnalyticsPeriodKind.month => DateTime(start.year, start.month + 1),
-      };
+    AnalyticsPeriodKind.day => DateTime(start.year, start.month, start.day + 1),
+    AnalyticsPeriodKind.week => DateTime(start.year, start.month, start.day + 7),
+    AnalyticsPeriodKind.month => DateTime(start.year, start.month + 1),
+  };
 
   /// UTC instant of [start] — the backend's `since`.
   DateTime get since => start.toUtc();
@@ -60,10 +73,10 @@ class CallAnalyticsPeriod {
 
   /// The same-kind period that is [steps] periods away (negative = past).
   CallAnalyticsPeriod shifted(int steps) => switch (kind) {
-        AnalyticsPeriodKind.day => CallAnalyticsPeriod.day(DateTime(start.year, start.month, start.day + steps)),
-        AnalyticsPeriodKind.week => CallAnalyticsPeriod.week(DateTime(start.year, start.month, start.day + 7 * steps)),
-        AnalyticsPeriodKind.month => CallAnalyticsPeriod.month(DateTime(start.year, start.month + steps)),
-      };
+    AnalyticsPeriodKind.day => CallAnalyticsPeriod.day(DateTime(start.year, start.month, start.day + steps)),
+    AnalyticsPeriodKind.week => CallAnalyticsPeriod.week(DateTime(start.year, start.month, start.day + 7 * steps)),
+    AnalyticsPeriodKind.month => CallAnalyticsPeriod.month(DateTime(start.year, start.month + steps)),
+  };
 
   /// The text on the period dropdown: "Today"/"This week"/"This month"
   /// while it is the current period, otherwise the concrete dates.
@@ -72,7 +85,9 @@ class CallAnalyticsPeriod {
       case AnalyticsPeriodKind.day:
         if (isCurrent(now)) return 'Today';
         if (CallAnalyticsPeriod.day(now).shifted(-1) == this) return 'Yesterday';
-        return start.year == now.year ? '${start.day} ${_shortMonth(start.month)}' : '${start.day} ${_shortMonth(start.month)} ${start.year}';
+        return start.year == now.year
+            ? '${start.day} ${_shortMonth(start.month)}'
+            : '${start.day} ${_shortMonth(start.month)} ${start.year}';
       case AnalyticsPeriodKind.week:
         if (isCurrent(now)) return 'This week';
         final last = DateTime(start.year, start.month, start.day + 6);

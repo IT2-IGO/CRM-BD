@@ -26,7 +26,11 @@ void main() {
   testWidgets('the floating tab shows the Analytics glyph and reports taps', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: Center(child: AnalyticsFloatingTab(onTap: () => taps++)))),
+      MaterialApp(
+        home: Scaffold(
+          body: Center(child: AnalyticsFloatingTab(onTap: () => taps++)),
+        ),
+      ),
     );
 
     expect(find.byIcon(Icons.insights), findsOneWidget);
@@ -41,14 +45,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final authRepo = FakeAuthRepository()
-      ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+    final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
     final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
     final router = GoRouter(
       initialLocation: '/',
       routes: [
         GoRoute(path: '/', builder: (context, state) => const AppShellScreen()),
-        GoRoute(path: RoutePaths.analytics, builder: (context, state) => const Scaffold(body: Text('ANALYTICS HUB'))),
+        GoRoute(
+          path: RoutePaths.analytics,
+          builder: (context, state) => const Scaffold(body: Text('ANALYTICS HUB')),
+        ),
       ],
     );
 
@@ -81,7 +87,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: Stack(children: [Align(alignment: const Alignment(1, -0.45), child: AnalyticsFloatingTab(onTap: () {}))]),
+          body: Stack(
+            children: [
+              Align(
+                alignment: const Alignment(1, -0.45),
+                child: AnalyticsFloatingTab(onTap: () {}),
+              ),
+            ],
+          ),
         ),
       ),
     );

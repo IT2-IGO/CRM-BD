@@ -85,10 +85,7 @@ void main() {
 
     test('setFilter narrows visibleItems and resets pagination via a fresh refresh', () async {
       final repo = FakeCustomerRepository()
-        ..timelineItemsToReturn = [
-          testTimelineItem(id: 'call:a', type: 'call'),
-          testTimelineItem(id: 'note:b', type: 'note'),
-        ]
+        ..timelineItemsToReturn = [testTimelineItem(id: 'call:a', type: 'call'), testTimelineItem(id: 'note:b', type: 'note')]
         ..timelineTotalToReturn = 2;
       final container = await buildCustomerTestContainer(customerRepository: repo);
       addTearDown(container.dispose);

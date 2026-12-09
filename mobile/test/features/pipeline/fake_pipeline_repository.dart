@@ -14,15 +14,14 @@ LeadStatus testLeadStatus({
   bool isWon = false,
   bool isLost = false,
   bool isDefault = false,
-}) =>
-    LeadStatus(
-      id: id,
-      name: name,
-      code: code,
-      sortOrder: sortOrder,
-      stage: isWon ? 'closed_won' : (isLost ? 'closed_lost' : stage),
-      isDefault: isDefault,
-    );
+}) => LeadStatus(
+  id: id,
+  name: name,
+  code: code,
+  sortOrder: sortOrder,
+  stage: isWon ? 'closed_won' : (isLost ? 'closed_lost' : stage),
+  isDefault: isDefault,
+);
 
 PipelineLeadCard testPipelineLeadCard({
   String id = 'lead-1',
@@ -33,17 +32,16 @@ PipelineLeadCard testPipelineLeadCard({
   LeadStatus? status,
   MemberSummary? assignedMember,
   DateTime? updatedAt,
-}) =>
-    PipelineLeadCard(
-      id: id,
-      name: name,
-      phone: phone,
-      email: email,
-      priority: priority,
-      status: status ?? testLeadStatus(),
-      assignedMember: assignedMember,
-      updatedAt: updatedAt ?? DateTime.utc(2026, 1, 1),
-    );
+}) => PipelineLeadCard(
+  id: id,
+  name: name,
+  phone: phone,
+  email: email,
+  priority: priority,
+  status: status ?? testLeadStatus(),
+  assignedMember: assignedMember,
+  updatedAt: updatedAt ?? DateTime.utc(2026, 1, 1),
+);
 
 PipelineColumn testPipelineColumn({LeadStatus? status, List<PipelineLeadCard> leads = const [], int? total}) {
   final resolvedStatus = status ?? testLeadStatus();
@@ -51,15 +49,15 @@ PipelineColumn testPipelineColumn({LeadStatus? status, List<PipelineLeadCard> le
 }
 
 Lead testLead({String id = 'lead-1', String name = 'Acme Corp', LeadStatus? status}) => Lead(
-      id: id,
-      workspaceId: 'w1',
-      name: name,
-      priority: 'medium',
-      status: status ?? testLeadStatus(),
-      isCustomer: false,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+  id: id,
+  workspaceId: 'w1',
+  name: name,
+  priority: 'medium',
+  status: status ?? testLeadStatus(),
+  isCustomer: false,
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
 
 class FakePipelineRepository implements PipelineRepository {
   List<PipelineColumn> columnsToReturn = [];
@@ -69,6 +67,8 @@ class FakePipelineRepository implements PipelineRepository {
   Object? changeStatusError;
 
   String? lastSearch;
+  String? lastDateFrom;
+  String? lastDateTo;
   String? lastLeadId;
   String? lastStatusId;
   int changeStatusCallCount = 0;
@@ -80,11 +80,15 @@ class FakePipelineRepository implements PipelineRepository {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     int limit = 20,
     int offset = 0,
   }) async {
     if (getPipelineError != null) throw getPipelineError!;
     lastSearch = search;
+    lastDateFrom = dateFrom;
+    lastDateTo = dateTo;
     return columnsToReturn;
   }
 

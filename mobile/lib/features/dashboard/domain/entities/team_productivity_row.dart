@@ -16,11 +16,11 @@ class TeamProductivityRow {
   });
 
   factory TeamProductivityRow.fromJson(Map<String, dynamic> json) => TeamProductivityRow(
-        member: MemberSummary.fromJson(json['member'] as Map<String, dynamic>),
-        leadsCount: json['leads_count'] as int? ?? 0,
-        callsCount: json['calls_count'] as int? ?? 0,
-        completedFollowUpsCount: json['completed_follow_ups_count'] as int? ?? 0,
-      );
+    member: MemberSummary.fromJson(json['member'] as Map<String, dynamic>),
+    leadsCount: json['leads_count'] as int? ?? 0,
+    callsCount: json['calls_count'] as int? ?? 0,
+    completedFollowUpsCount: json['completed_follow_ups_count'] as int? ?? 0,
+  );
 
   final MemberSummary member;
   final int leadsCount;

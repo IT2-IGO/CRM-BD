@@ -14,8 +14,7 @@ import 'fake_ai_insight_repository.dart';
 /// real, authenticated session with a single selected workspace already
 /// established.
 Future<ProviderContainer> buildAiTestContainer({FakeAiInsightRepository? aiInsightRepository}) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final container = ProviderContainer(

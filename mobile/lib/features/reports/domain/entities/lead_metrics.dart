@@ -15,12 +15,12 @@ class LeadMetrics {
   static const empty = LeadMetrics(leadsCreated: 0, leadsAssigned: 0, leadsContacted: 0, leadsConverted: 0, conversionRate: 0.0);
 
   factory LeadMetrics.fromJson(Map<String, dynamic> json) => LeadMetrics(
-        leadsCreated: json['leads_created'] as int? ?? 0,
-        leadsAssigned: json['leads_assigned'] as int? ?? 0,
-        leadsContacted: json['leads_contacted'] as int? ?? 0,
-        leadsConverted: json['leads_converted'] as int? ?? 0,
-        conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
-      );
+    leadsCreated: json['leads_created'] as int? ?? 0,
+    leadsAssigned: json['leads_assigned'] as int? ?? 0,
+    leadsContacted: json['leads_contacted'] as int? ?? 0,
+    leadsConverted: json['leads_converted'] as int? ?? 0,
+    conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
+  );
 
   final int leadsCreated;
   final int leadsAssigned;

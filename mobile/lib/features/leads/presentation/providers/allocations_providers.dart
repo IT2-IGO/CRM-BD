@@ -10,8 +10,12 @@ import 'leads_providers.dart';
 /// Recounts whenever the customer list itself finishes (re)loading, so a pull-to-refresh, a realtime
 /// update or a newly converted lead moves the badge with the list.
 final customersTotalProvider = FutureProvider.autoDispose<int>((ref) async {
-  ref.watch(customerListControllerProvider.select((s) => s.status == LeadListStatus.success || s.status == LeadListStatus.empty ? s.total : -1));
+  ref.watch(
+    customerListControllerProvider.select((s) => s.status == LeadListStatus.success || s.status == LeadListStatus.empty ? s.total : -1),
+  );
   final context = resolveLeadContext(ref.read);
   if (context == null) return 0;
-  return ref.read(leadRepositoryProvider).countVisibleLeads(accessToken: context.accessToken, workspaceId: context.workspaceId, isCustomer: true);
+  return ref
+      .read(leadRepositoryProvider)
+      .countVisibleLeads(accessToken: context.accessToken, workspaceId: context.workspaceId, isCustomer: true);
 });

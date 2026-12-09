@@ -14,9 +14,7 @@ class AppConfig {
   static late final AppFlavor flavor;
   static bool _loaded = false;
 
-  static Future<void> load({
-    AppFlavor flavor = AppFlavor.development,
-  }) async {
+  static Future<void> load({AppFlavor flavor = AppFlavor.development}) async {
     AppConfig.flavor = flavor;
     await dotenv.load(fileName: 'env/.env.${flavor.name}');
     _loaded = true;
@@ -24,9 +22,7 @@ class AppConfig {
 
   static String _require(String key) {
     if (!_loaded) {
-      throw StateError(
-        'AppConfig.load() must complete before reading configuration.',
-      );
+      throw StateError('AppConfig.load() must complete before reading configuration.');
     }
     final value = dotenv.env[key];
     if (value == null || value.isEmpty) {

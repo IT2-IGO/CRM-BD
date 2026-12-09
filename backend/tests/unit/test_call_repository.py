@@ -249,3 +249,71 @@ def test_list_for_trends_is_scoped_to_the_workspace_agent_and_window():
     assert ("eq", ("agent_member_id", _MEMBER)) in calls
     assert ("gte", ("started_at", _SINCE)) in calls
     assert ("lt", ("started_at", _UNTIL)) in calls
+
+
+# ---- list_for_workspace when counting everything runs past the database's time limit ----
+
+
+class _CountingTimesOutClient:
+    """`select(..., count="exact")` raises a statement timeout when executed; the same query without a
+    count returns the rows. Records the count mode of every query it was asked to run."""
+
+    def __init__(self, rows):
+        self._rows = rows
+        self.count_modes: list[str | None] = []
+
+    def table(self, _name):
+        return _Builder(self)
+
+
+class _Builder:
+    def __init__(self, client):
+        self._client = client
+        self._count = None
+
+    def select(self, *_args, count=None):
+        self._count = count
+        return self
+
+    def __getattr__(self, _name):
+        return lambda *a, **k: self
+
+    def execute(self):
+        from postgrest.exceptions import APIError
+
+        self._client.count_modes.append(self._count)
+        if self._count == "exact":
+            raise APIError({"message": "canceling statement due to statement timeout", "code": "57014"})
+        return FakeResponse(data=self._client._rows, count=None)
+
+
+def test_list_for_workspace_falls_back_to_no_count_on_a_statement_timeout():
+    rows = [_row(), _row(), _row()]
+    client = _CountingTimesOutClient(rows)
+
+    got, total = CallRepository(client).list_for_workspace(WORKSPACE_ID, limit=20, offset=0)
+
+    assert got == rows
+    assert client.count_modes == ["exact", None]  # tried the exact count first, then without it
+    assert total == 3  # a short page: that is all there is
+
+
+def test_list_for_workspace_timeout_fallback_keeps_load_more_available_on_a_full_page():
+    rows = [_row() for _ in range(20)]
+
+    _, total = CallRepository(_CountingTimesOutClient(rows)).list_for_workspace(WORKSPACE_ID, limit=20, offset=0)
+
+    assert total == 21  # more than the page, so the app offers "load more"
+
+
+def test_list_for_workspace_still_raises_an_error_that_is_not_a_timeout():
+    from postgrest.exceptions import APIError
+
+    class _Denied(_CountingTimesOutClient):
+        def table(self, _name):
+            b = super().table(_name)
+            b.execute = lambda: (_ for _ in ()).throw(APIError({"message": "permission denied", "code": "42501"}))
+            return b
+
+    with pytest.raises(APIError):
+        CallRepository(_Denied([])).list_for_workspace(WORKSPACE_ID)

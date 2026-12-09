@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/reports/domain/entities/report_date_range.dart';
 import 'package:mobile/features/reports/presentation/widgets/report_date_range_chips.dart';
 
-Future<List<ReportDateFilter>> _pump(WidgetTester tester, {required bool singleRow, ReportDateFilter filter = const ReportDateFilter()}) async {
+Future<List<ReportDateFilter>> _pump(
+  WidgetTester tester, {
+  required bool singleRow,
+  ReportDateFilter filter = const ReportDateFilter(),
+}) async {
   final changes = <ReportDateFilter>[];
   await tester.pumpWidget(
     MaterialApp(
@@ -31,7 +35,10 @@ void main() {
     expect(scroll.scrollDirection, Axis.horizontal);
     expect(find.byType(Wrap), findsNothing);
     // Every chip sits on the same baseline — one row, not several.
-    final tops = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip, skipOffstage: false)).map((c) => tester.getTopLeft(find.byWidget(c)).dy).toSet();
+    final tops = tester
+        .widgetList<ChoiceChip>(find.byType(ChoiceChip, skipOffstage: false))
+        .map((c) => tester.getTopLeft(find.byWidget(c)).dy)
+        .toSet();
     expect(tops.length, 1);
   });
 
@@ -88,7 +95,11 @@ void main() {
 
   testWidgets('the selected chip is marked in both layouts', (tester) async {
     for (final singleRow in [false, true]) {
-      await _pump(tester, singleRow: singleRow, filter: const ReportDateFilter(range: ReportDateRange.thisWeek));
+      await _pump(
+        tester,
+        singleRow: singleRow,
+        filter: const ReportDateFilter(range: ReportDateRange.thisWeek),
+      );
 
       final selected = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip, skipOffstage: false)).where((c) => c.selected).toList();
       expect(selected.length, 1, reason: 'singleRow=$singleRow');

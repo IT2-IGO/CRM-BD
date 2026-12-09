@@ -12,6 +12,8 @@ import '../../../dialer/presentation/providers/native_dialer_providers.dart';
 import '../../../calls/presentation/providers/call_providers.dart' show callListControllerProvider;
 import '../../../../services/api/api_client.dart';
 import '../../../dashboard/presentation/providers/dashboard_providers.dart';
+import '../../../transfers/presentation/providers/transfer_providers.dart' show transferHomeProvider;
+import '../../../leads/presentation/providers/leads_providers.dart' show leadBucketControllerProvider, leadListControllerProvider;
 import '../providers/call_sync_providers.dart';
 
 /// Keeps call history syncing on its own while the app is in use: when the app opens, each time
@@ -129,8 +131,10 @@ class _CallSyncTriggerState extends ConsumerState<CallSyncTrigger> with WidgetsB
 /// Follow-ups, recent Calls, Activity). Called after calls sync and after the after-call pop-up saves.
 void refreshHomeData(void Function(ProviderOrFamily) invalidate) {
   invalidate(dashboardSummaryProvider);
-  invalidate(dashboardPendingFollowUpsProvider);
-  invalidate(dashboardRecentCallsProvider);
+  invalidate(dashboardFunnelProvider);
+  invalidate(leadListControllerProvider);
+  invalidate(leadBucketControllerProvider);
   invalidate(activityListControllerProvider);
   invalidate(callListControllerProvider);
+  invalidate(transferHomeProvider);
 }

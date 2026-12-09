@@ -29,8 +29,7 @@ class _FakePushRepo implements PushRepository {
   final deregistered = <String>[];
 
   @override
-  Future<void> registerToken({required String accessToken, required String token, required String platform}) async =>
-      registered.add(token);
+  Future<void> registerToken({required String accessToken, required String token, required String platform}) async => registered.add(token);
   @override
   Future<void> deregisterToken({required String accessToken, required String token}) async => deregistered.add(token);
 }
@@ -60,12 +59,8 @@ void main() {
     auth.close();
   });
 
-  PushRegistrar build(AuthState initial) => registrar = PushRegistrar(
-        initialAuth: initial,
-        authChanges: auth.stream,
-        source: source,
-        repository: repo,
-      );
+  PushRegistrar build(AuthState initial) =>
+      registrar = PushRegistrar(initialAuth: initial, authChanges: auth.stream, source: source, repository: repo);
 
   test('registers the token when the user logs in', () async {
     build(_out);

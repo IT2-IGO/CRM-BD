@@ -15,16 +15,16 @@ class TeamMemberReportRow {
   });
 
   factory TeamMemberReportRow.fromJson(Map<String, dynamic> json) => TeamMemberReportRow(
-        member: MemberSummary.fromJson(json['member'] as Map<String, dynamic>),
-        leadsAssigned: json['leads_assigned'] as int? ?? 0,
-        leadsConverted: json['leads_converted'] as int? ?? 0,
-        conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
-        calls: json['calls'] as int? ?? 0,
-        connectedCalls: json['connected_calls'] as int? ?? 0,
-        talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
-        completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
-        pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
-      );
+    member: MemberSummary.fromJson(json['member'] as Map<String, dynamic>),
+    leadsAssigned: json['leads_assigned'] as int? ?? 0,
+    leadsConverted: json['leads_converted'] as int? ?? 0,
+    conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
+    calls: json['calls'] as int? ?? 0,
+    connectedCalls: json['connected_calls'] as int? ?? 0,
+    talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
+    completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
+    pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
+  );
 
   final MemberSummary member;
   final int leadsAssigned;
@@ -63,15 +63,15 @@ class TeamTotals {
   );
 
   factory TeamTotals.fromJson(Map<String, dynamic> json) => TeamTotals(
-        leadsAssigned: json['leads_assigned'] as int? ?? 0,
-        leadsConverted: json['leads_converted'] as int? ?? 0,
-        conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
-        calls: json['calls'] as int? ?? 0,
-        connectedCalls: json['connected_calls'] as int? ?? 0,
-        talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
-        completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
-        pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
-      );
+    leadsAssigned: json['leads_assigned'] as int? ?? 0,
+    leadsConverted: json['leads_converted'] as int? ?? 0,
+    conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
+    calls: json['calls'] as int? ?? 0,
+    connectedCalls: json['connected_calls'] as int? ?? 0,
+    talkTimeSeconds: json['talk_time_seconds'] as int? ?? 0,
+    completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
+    pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
+  );
 
   final int leadsAssigned;
   final int leadsConverted;
@@ -100,15 +100,15 @@ class TeamReportPage {
   });
 
   factory TeamReportPage.fromJson(Map<String, dynamic> json) => TeamReportPage(
-        range: json['range'] as String? ?? 'all_time',
-        since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
-        until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
-        items: (json['items'] as List? ?? const []).cast<Map<String, dynamic>>().map(TeamMemberReportRow.fromJson).toList(),
-        total: json['total'] as int? ?? 0,
-        limit: json['limit'] as int? ?? 20,
-        offset: json['offset'] as int? ?? 0,
-        totals: TeamTotals.fromJson(json['totals'] as Map<String, dynamic>? ?? const {}),
-      );
+    range: json['range'] as String? ?? 'all_time',
+    since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
+    until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
+    items: (json['items'] as List? ?? const []).cast<Map<String, dynamic>>().map(TeamMemberReportRow.fromJson).toList(),
+    total: json['total'] as int? ?? 0,
+    limit: json['limit'] as int? ?? 20,
+    offset: json['offset'] as int? ?? 0,
+    totals: TeamTotals.fromJson(json['totals'] as Map<String, dynamic>? ?? const {}),
+  );
 
   final String range;
   final DateTime? since;

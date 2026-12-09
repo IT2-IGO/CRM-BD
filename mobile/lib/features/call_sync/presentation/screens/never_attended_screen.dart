@@ -81,7 +81,12 @@ class _NeverAttendedScreenState extends ConsumerState<NeverAttendedScreen> with 
         // Long title beside the info button: shrink to fit rather than cut it off with "...".
         title: const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Never Attended Call Reminder')),
         actions: [
-          IconButton(key: const Key('never-attended-info'), icon: const Icon(Icons.info_outline), tooltip: 'About this reminder', onPressed: _showInfo),
+          IconButton(
+            key: const Key('never-attended-info'),
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'About this reminder',
+            onPressed: _showInfo,
+          ),
         ],
       ),
       body: ListView(
@@ -115,8 +120,8 @@ class _NeverAttendedScreenState extends ConsumerState<NeverAttendedScreen> with 
             child: Text(
               on
                   ? 'When you miss a lead\'s call, decline it, or call and they don\'t pick up, Sales CRM adds a "call back" '
-                      'follow-up for that lead and reminds you on this phone about 30 minutes later. Calls from before you '
-                      'turned this on are ignored, and a lead who already has a pending follow-up isn\'t given another.'
+                        'follow-up for that lead and reminds you on this phone about 30 minutes later. Calls from before you '
+                        'turned this on are ignored, and a lead who already has a pending follow-up isn\'t given another.'
                   : 'Turn this on to be reminded to call back leads you missed.',
               key: const Key('never-attended-detail'),
               style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textDim),

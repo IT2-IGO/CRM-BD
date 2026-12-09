@@ -58,12 +58,7 @@ class HubIllustration extends StatelessWidget {
 
         final positions = [
           for (var i = 0; i < _orbiters.length; i++)
-            center +
-                Offset(
-                  math.cos(-math.pi / 2 + i * math.pi / 2 + spin),
-                  math.sin(-math.pi / 2 + i * math.pi / 2 + spin),
-                ) *
-                    orbit,
+            center + Offset(math.cos(-math.pi / 2 + i * math.pi / 2 + spin), math.sin(-math.pi / 2 + i * math.pi / 2 + spin)) * orbit,
         ];
 
         return IllustrationStage(
@@ -100,14 +95,8 @@ class HubIllustration extends StatelessWidget {
                   height: 88,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: AppColors.gradientBrand,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 8)),
-                    ],
+                    gradient: const LinearGradient(colors: AppColors.gradientBrand, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    boxShadow: [BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 8))],
                   ),
                   child: const Icon(Icons.hub_rounded, color: Colors.white, size: 42),
                 ),
@@ -145,7 +134,10 @@ class _OrbiterBubble extends StatelessWidget {
           child: Icon(icon, color: color, size: 26),
         ),
         const SizedBox(height: 3),
-        Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: scheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: scheme.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -245,23 +237,14 @@ class AnalyticsIllustration extends StatelessWidget {
                             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: scheme.onSurface),
                           ),
                           const Spacer(),
-                          Icon(
-                            Icons.trending_up_rounded,
-                            size: 16,
-                            color: AppColors.success.withValues(alpha: segment(intro, 0.6, 1)),
-                          ),
+                          Icon(Icons.trending_up_rounded, size: 16, color: AppColors.success.withValues(alpha: segment(intro, 0.6, 1))),
                         ],
                       ),
                       const SizedBox(height: 10),
                       Expanded(
                         child: CustomPaint(
                           size: Size.infinite,
-                          painter: _BarsPainter(
-                            intro: intro,
-                            loop: loop,
-                            lineColor: AppColors.success,
-                            dotRing: scheme.surface,
-                          ),
+                          painter: _BarsPainter(intro: intro, loop: loop, lineColor: AppColors.success, dotRing: scheme.surface),
                         ),
                       ),
                     ],
@@ -289,14 +272,8 @@ class AnalyticsIllustration extends StatelessWidget {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: AppColors.gradientBrand,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5)),
-                    ],
+                    gradient: const LinearGradient(colors: AppColors.gradientBrand, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    boxShadow: [BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 5))],
                   ),
                   child: const Icon(Icons.call_rounded, color: Colors.white, size: 24),
                 ),
@@ -329,15 +306,14 @@ class _DonutCard extends StatelessWidget {
         children: [
           CustomPaint(
             size: const Size(46, 46),
-            painter: _DonutPainter(
-              value: value * progress,
-              color: color,
-              track: scheme.outlineVariant.withValues(alpha: 0.7),
-            ),
+            painter: _DonutPainter(value: value * progress, color: color, track: scheme.outlineVariant.withValues(alpha: 0.7)),
           ),
           Opacity(
             opacity: progress,
-            child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.onSurface)),
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.onSurface),
+            ),
           ),
         ],
       ),
@@ -386,10 +362,7 @@ class _BarsPainter extends CustomPainter {
 
     for (var i = 0; i < n; i++) {
       final h = size.height * _values[i] * segment(intro, 0.1 + i * 0.07, 0.55 + i * 0.07);
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(i * (barW + gap), size.height - h, barW, h),
-        const Radius.circular(4),
-      );
+      final rect = RRect.fromRectAndRadius(Rect.fromLTWH(i * (barW + gap), size.height - h, barW, h), const Radius.circular(4));
       final best = i == 5;
       canvas.drawRRect(
         rect,
@@ -468,10 +441,7 @@ class TimelineIllustration extends StatelessWidget {
               width: 2.5,
               height: step * (_events.length - 1) * segment(intro, 0, 0.6),
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+                decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(2)),
               ),
             ),
             for (var i = 0; i < _events.length; i++)
@@ -527,7 +497,10 @@ class _TimelineRow extends StatelessWidget {
             child: Container(
               width: 34 + 20 * glow!,
               height: 34 + 20 * glow!,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.28 * (1 - glow!))),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color.withValues(alpha: 0.28 * (1 - glow!)),
+              ),
             ),
           ),
         Positioned(
@@ -593,11 +566,7 @@ class FollowUpsIllustration extends StatelessWidget {
 
   static const _tasks = ['Call back customer', 'Send quote on WhatsApp', 'Product demo'];
 
-  static const _chips = [
-    ('Interested', AppColors.success, 34.0),
-    ('Callback', AppColors.gold, 132.0),
-    ('Won', AppColors.accent, 218.0),
-  ];
+  static const _chips = [('Interested', AppColors.success, 34.0), ('Callback', AppColors.gold, 132.0), ('Won', AppColors.accent, 218.0)];
 
   @override
   Widget build(BuildContext context) {
@@ -650,14 +619,8 @@ class FollowUpsIllustration extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: AppColors.gradientGold,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      boxShadow: [
-                        BoxShadow(color: AppColors.gold.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 5)),
-                      ],
+                      gradient: const LinearGradient(colors: AppColors.gradientGold, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                      boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 5))],
                     ),
                     child: const Icon(Icons.notifications_active_rounded, color: Colors.white, size: 24),
                   ),
@@ -667,7 +630,8 @@ class FollowUpsIllustration extends StatelessWidget {
             for (var i = 0; i < _chips.length; i++)
               Positioned(
                 left: _chips[i].$3,
-                top: 228 +
+                top:
+                    228 +
                     (1 - segment(intro, 0.65 + i * 0.1, 0.95 + i * 0.05, Curves.easeOutBack)) * 20 +
                     math.sin((loop + i * 0.33) * 2 * math.pi) * 2.5,
                 child: Opacity(
@@ -768,9 +732,16 @@ class _OutcomeChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: color)),
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          ),
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+          Text(
+            label,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+          ),
         ],
       ),
     );
@@ -825,7 +796,10 @@ class TeamIllustration extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text('Team', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: scheme.onSurface)),
+                          Text(
+                            'Team',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: scheme.onSurface),
+                          ),
                           const Spacer(),
                           _LivePill(blink: blink),
                         ],
@@ -861,7 +835,10 @@ class TeamIllustration extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Login time', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.onSurface)),
+                      Text(
+                        'Login time',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: scheme.onSurface),
+                      ),
                       const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(6),
@@ -898,7 +875,11 @@ class TeamIllustration extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 for (final s in _split) ...[
-                                  Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: s.$2)),
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(shape: BoxShape.circle, color: s.$2),
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     s.$3,
@@ -939,10 +920,16 @@ class _LivePill extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.danger.withValues(alpha: 0.35 + 0.65 * blink)),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.danger.withValues(alpha: 0.35 + 0.65 * blink),
+            ),
           ),
           const SizedBox(width: 4),
-          const Text('LIVE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.danger)),
+          const Text(
+            'LIVE',
+            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.danger),
+          ),
         ],
       ),
     );
@@ -981,7 +968,10 @@ class _AgentRow extends StatelessWidget {
             CircleAvatar(
               radius: 12,
               backgroundColor: color,
-              child: Text(initial, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
+              child: Text(
+                initial,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white),
+              ),
             ),
             const SizedBox(width: 10),
             SkeletonBar(width: skeleton),
@@ -1001,7 +991,10 @@ class _AgentRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  Text(status, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusColor)),
+                  Text(
+                    status,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: statusColor),
+                  ),
                 ],
               ),
             ),

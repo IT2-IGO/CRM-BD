@@ -4,10 +4,8 @@
 class MemberSummary {
   const MemberSummary({required this.id, this.fullName});
 
-  factory MemberSummary.fromJson(Map<String, dynamic> json) => MemberSummary(
-        id: json['id'] as String,
-        fullName: json['full_name'] as String?,
-      );
+  factory MemberSummary.fromJson(Map<String, dynamic> json) =>
+      MemberSummary(id: json['id'] as String, fullName: json['full_name'] as String?);
 
   final String id;
   final String? fullName;

@@ -28,10 +28,18 @@ final activitySummaryProvider = FutureProvider.autoDispose<ActivitySummary>((ref
   final context = resolveLeadContext(ref.read);
   if (context == null) return ActivitySummary.empty;
   final period = ref.watch(activityRangeProvider).period(DateTime.now());
-  return ref.watch(activityRepositoryProvider).getSummary(
-        accessToken: context.accessToken,
-        workspaceId: context.workspaceId,
-        since: period.since,
-        until: period.until,
-      );
+  return ref
+      .watch(activityRepositoryProvider)
+      .getSummary(accessToken: context.accessToken, workspaceId: context.workspaceId, since: period.since, until: period.until);
+});
+
+/// Today's totals for the Home page's Login Analytics card. Separate from [activitySummaryProvider] so the
+/// Home card always shows Today, whatever window was last picked on the Call Analytics dropdown.
+final activityTodaySummaryProvider = FutureProvider.autoDispose<ActivitySummary>((ref) async {
+  final context = resolveLeadContext(ref.read);
+  if (context == null) return ActivitySummary.empty;
+  final period = ActivityRange.today.period(DateTime.now());
+  return ref
+      .watch(activityRepositoryProvider)
+      .getSummary(accessToken: context.accessToken, workspaceId: context.workspaceId, since: period.since, until: period.until);
 });

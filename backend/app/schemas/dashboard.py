@@ -39,6 +39,17 @@ class TeamProductivityRow(BaseModel):
     completed_follow_ups_count: int
 
 
+class DashboardFunnelOut(BaseModel):
+    """`GET /workspaces/{workspace_id}/dashboard/funnel` — distinct-lead counts for the sales funnel."""
+
+    allocated: int
+    called: int
+    connected: int
+    interested: int
+    converted: int
+    not_interested: int
+
+
 class DashboardSummaryOut(BaseModel):
     """`GET /workspaces/{workspace_id}/dashboard/summary` (Phase 11; extended
     Phase 17). Every count field is a single aggregate — RLS (via the
@@ -73,6 +84,8 @@ class DashboardSummaryOut(BaseModel):
     total_calls: int
     todays_calls: int
     unread_notifications: int
+    # Leads that have been called (the Home "Lead bucket"). Not windowed by `range`.
+    lead_bucket: int = 0
 
     # ---- Phase 17 — period analytics ----
     range: str
@@ -84,3 +97,7 @@ class DashboardSummaryOut(BaseModel):
     completed_follow_ups_in_range: int
     leads_by_status: list[LeadsByStatusItem]
     team_productivity: list[TeamProductivityRow]
+
+    # True only when a `calls` count timed out in the database and was reported as 0 instead of
+    # failing the whole summary. The call-related numbers are then incomplete.
+    partial: bool = False

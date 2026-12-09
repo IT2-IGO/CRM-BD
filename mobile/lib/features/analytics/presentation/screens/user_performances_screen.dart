@@ -64,7 +64,10 @@ class _PerformanceBody extends ConsumerWidget {
           onRefresh: controller.refresh,
           child: ListView(
             children: const [
-              Padding(padding: EdgeInsets.all(AppSpacing.lg), child: EmptyStateView(icon: Icons.groups_outlined, message: 'No team activity in this period yet.')),
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: EmptyStateView(icon: Icons.groups_outlined, message: 'No team activity in this period yet.'),
+              ),
             ],
           ),
         );
@@ -78,14 +81,31 @@ class _PerformanceBody extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: AnalyticsStatTile(icon: Icons.call_outlined, color: AppColors.accent, value: '${state.totals.calls}', label: 'Calls')),
-                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: AnalyticsStatTile(icon: Icons.phone_in_talk_outlined, color: AppColors.success, value: '${state.totals.connectedCalls}', label: 'Connected'),
+                    child: AnalyticsStatTile(
+                      icon: Icons.call_outlined,
+                      color: AppColors.accent,
+                      value: '${state.totals.calls}',
+                      label: 'Calls',
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: AnalyticsStatTile(icon: Icons.timer_outlined, color: AppColors.gold, value: formatTalkTime(state.totals.talkTimeSeconds), label: 'Talk time'),
+                    child: AnalyticsStatTile(
+                      icon: Icons.phone_in_talk_outlined,
+                      color: AppColors.success,
+                      value: '${state.totals.connectedCalls}',
+                      label: 'Connected',
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: AnalyticsStatTile(
+                      icon: Icons.timer_outlined,
+                      color: AppColors.gold,
+                      value: formatTalkTime(state.totals.talkTimeSeconds),
+                      label: 'Talk time',
+                    ),
                   ),
                 ],
               ),
@@ -151,7 +171,10 @@ class _AgentCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(width: 28, child: Text('#$rank', style: theme.textTheme.labelLarge?.copyWith(color: rankColor))),
+          SizedBox(
+            width: 28,
+            child: Text('#$rank', style: theme.textTheme.labelLarge?.copyWith(color: rankColor)),
+          ),
           InitialsAvatar(name: name, size: 40),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

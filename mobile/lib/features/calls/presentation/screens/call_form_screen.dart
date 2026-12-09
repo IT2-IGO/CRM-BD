@@ -134,10 +134,7 @@ class _CallFormScreenState extends ConsumerState<CallFormScreen> {
               TextFormField(
                 controller: _durationController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Duration (seconds)',
-                  helperText: 'Leave blank if the call never connected',
-                ),
+                decoration: const InputDecoration(labelText: 'Duration (seconds)', helperText: 'Leave blank if the call never connected'),
               ),
               const SizedBox(height: AppSpacing.md),
               TextFormField(

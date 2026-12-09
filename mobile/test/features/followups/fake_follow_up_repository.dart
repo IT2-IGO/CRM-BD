@@ -15,21 +15,20 @@ FollowUp testFollowUp({
   String? notes,
   MemberSummary? assignedMember,
   bool isOverdue = false,
-}) =>
-    FollowUp(
-      id: id,
-      workspaceId: 'w1',
-      lead: LeadSummary(id: leadId, name: leadName),
-      type: type,
-      dueAt: dueAt ?? DateTime.utc(2026, 2, 1, 9, 0),
-      status: status,
-      notes: notes,
-      assignedMember: assignedMember,
-      createdByMember: const MemberSummary(id: 'm1', fullName: 'Rep One'),
-      isOverdue: isOverdue,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+}) => FollowUp(
+  id: id,
+  workspaceId: 'w1',
+  lead: LeadSummary(id: leadId, name: leadName),
+  type: type,
+  dueAt: dueAt ?? DateTime.utc(2026, 2, 1, 9, 0),
+  status: status,
+  notes: notes,
+  assignedMember: assignedMember,
+  createdByMember: const MemberSummary(id: 'm1', fullName: 'Rep One'),
+  isOverdue: isOverdue,
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
 
 class FakeFollowUpRepository implements FollowUpRepository {
   List<FollowUp> itemsToReturn = [];

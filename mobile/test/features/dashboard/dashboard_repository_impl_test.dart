@@ -5,46 +5,46 @@ import 'package:mobile/features/dashboard/data/dashboard_repository_impl.dart';
 import 'fake_dashboard_api_data_source.dart';
 
 Map<String, dynamic> _summaryJson() => {
-      'total_active_leads': 4,
-      'new_leads': 1,
-      'customers': 2,
-      'pending_follow_ups': 3,
-      'overdue_follow_ups': 1,
-      'completed_follow_ups': 5,
-      'total_calls': 10,
-      'todays_calls': 2,
-      'unread_notifications': 1,
-      'range': 'this_week',
-      'leads_created_in_range': 3,
-      'converted_leads_in_range': 1,
-      'conversion_rate': 0.5,
-      'calls_connected_in_range': 6,
-      'calls_completed_in_range': 4,
-      'completed_follow_ups_in_range': 2,
-      'leads_by_status': [
-        {
-          'status': {'id': 's1', 'name': 'New', 'code': 'new', 'sort_order': 10, 'stage': 'in_progress', 'is_default': true},
-          'count': 3,
-        },
-      ],
-      'team_productivity': [
-        {
-          'member': {'id': 'm1', 'full_name': 'Jamie Rep'},
-          'leads_count': 3,
-          'calls_count': 6,
-          'completed_follow_ups_count': 2,
-        },
-      ],
-    };
+  'total_active_leads': 4,
+  'new_leads': 1,
+  'customers': 2,
+  'pending_follow_ups': 3,
+  'overdue_follow_ups': 1,
+  'completed_follow_ups': 5,
+  'total_calls': 10,
+  'todays_calls': 2,
+  'unread_notifications': 1,
+  'range': 'this_week',
+  'leads_created_in_range': 3,
+  'converted_leads_in_range': 1,
+  'conversion_rate': 0.5,
+  'calls_connected_in_range': 6,
+  'calls_completed_in_range': 4,
+  'completed_follow_ups_in_range': 2,
+  'leads_by_status': [
+    {
+      'status': {'id': 's1', 'name': 'New', 'code': 'new', 'sort_order': 10, 'stage': 'in_progress', 'is_default': true},
+      'count': 3,
+    },
+  ],
+  'team_productivity': [
+    {
+      'member': {'id': 'm1', 'full_name': 'Jamie Rep'},
+      'leads_count': 3,
+      'calls_count': 6,
+      'completed_follow_ups_count': 2,
+    },
+  ],
+};
 
 Map<String, dynamic> _activityItemJson({String id = 'call:call-1', String type = 'call'}) => {
-      'id': id,
-      'type': type,
-      'occurred_at': '2026-01-01T09:00:00Z',
-      'actor_member': {'id': 'm1', 'full_name': 'Rep One'},
-      'summary': 'Outbound call — ended',
-      'details': <String, dynamic>{},
-    };
+  'id': id,
+  'type': type,
+  'occurred_at': '2026-01-01T09:00:00Z',
+  'actor_member': {'id': 'm1', 'full_name': 'Rep One'},
+  'summary': 'Outbound call — ended',
+  'details': <String, dynamic>{},
+};
 
 void main() {
   group('DashboardRepositoryImpl', () {
@@ -147,10 +147,7 @@ void main() {
       final dataSource = FakeDashboardApiDataSource()..errorToThrow = const NetworkException('Could not reach the server.');
       final repo = DashboardRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getSummary(accessToken: 't', workspaceId: 'w1'),
-        throwsA(isA<NetworkException>()),
-      );
+      expect(() => repo.getSummary(accessToken: 't', workspaceId: 'w1'), throwsA(isA<NetworkException>()));
     });
   });
 }

@@ -19,11 +19,7 @@ class DashboardDateRangeChips extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         for (final range in DashboardDateRange.values)
-          ChoiceChip(
-            label: Text(range.label),
-            selected: selected == range,
-            onSelected: (_) => onChanged(range),
-          ),
+          ChoiceChip(label: Text(range.label), selected: selected == range, onSelected: (_) => onChanged(range)),
       ],
     );
   }

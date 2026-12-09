@@ -17,12 +17,12 @@ class FollowUpMetrics {
   );
 
   factory FollowUpMetrics.fromJson(Map<String, dynamic> json) => FollowUpMetrics(
-        totalFollowUps: json['total_follow_ups'] as int? ?? 0,
-        pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
-        completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
-        cancelledFollowUps: json['cancelled_follow_ups'] as int? ?? 0,
-        overdueFollowUps: json['overdue_follow_ups'] as int? ?? 0,
-      );
+    totalFollowUps: json['total_follow_ups'] as int? ?? 0,
+    pendingFollowUps: json['pending_follow_ups'] as int? ?? 0,
+    completedFollowUps: json['completed_follow_ups'] as int? ?? 0,
+    cancelledFollowUps: json['cancelled_follow_ups'] as int? ?? 0,
+    overdueFollowUps: json['overdue_follow_ups'] as int? ?? 0,
+  );
 
   final int totalFollowUps;
   final int pendingFollowUps;

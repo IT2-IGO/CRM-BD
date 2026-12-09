@@ -15,12 +15,12 @@ enum SimPermissionStatus {
   unavailable;
 
   static SimPermissionStatus fromPlatform(Object? value) => switch (value) {
-        'granted' => granted,
-        'notRequested' => notRequested,
-        'denied' => denied,
-        'permanentlyDenied' => permanentlyDenied,
-        'unavailable' => unavailable,
-        // Unknown answer: treat as not allowed, so the screen offers the permission flow.
-        _ => denied,
-      };
+    'granted' => granted,
+    'notRequested' => notRequested,
+    'denied' => denied,
+    'permanentlyDenied' => permanentlyDenied,
+    'unavailable' => unavailable,
+    // Unknown answer: treat as not allowed, so the screen offers the permission flow.
+    _ => denied,
+  };
 }

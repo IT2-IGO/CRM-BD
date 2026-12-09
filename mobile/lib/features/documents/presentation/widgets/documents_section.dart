@@ -89,7 +89,10 @@ class _DocumentsSectionState extends ConsumerState<DocumentsSection> {
     switch (state.status) {
       case DocumentListStatus.initial:
       case DocumentListStatus.loading:
-        return const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.sm), child: LinearProgressIndicator());
+        return const Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: LinearProgressIndicator(),
+        );
 
       case DocumentListStatus.error:
         return AppRetryView(
@@ -105,10 +108,7 @@ class _DocumentsSectionState extends ConsumerState<DocumentsSection> {
       case DocumentListStatus.loadingMore:
         return Column(
           children: [
-            ...state.items.map((d) => _DocumentTile(
-                  document: d,
-                  onOpen: () => _open(d),
-                )),
+            ...state.items.map((d) => _DocumentTile(document: d, onOpen: () => _open(d))),
             if (state.hasMore)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),

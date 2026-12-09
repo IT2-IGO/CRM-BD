@@ -6,21 +6,21 @@ import 'package:mobile/features/ai/domain/entities/ai_call_insight.dart';
 import 'fake_ai_insight_api_data_source.dart';
 
 Map<String, dynamic> _insightJson({String status = 'completed'}) => {
-      'id': 'insight-1',
-      'call_id': 'call-1',
-      'status': status,
-      'provider': null,
-      'transcript': status == 'completed' ? 'stub transcript' : null,
-      'summary': status == 'completed' ? 'stub summary' : null,
-      'sentiment': status == 'completed' ? 'positive' : null,
-      'action_items': status == 'completed' ? ['Send quote'] : <String>[],
-      'call_score': status == 'completed' ? 82 : null,
-      'error_message': status == 'failed' ? 'No recording available.' : null,
-      'requested_at': '2026-01-01T00:00:00Z',
-      'completed_at': status == 'completed' ? '2026-01-01T00:05:00Z' : null,
-      'created_at': '2026-01-01T00:00:00Z',
-      'updated_at': '2026-01-01T00:00:00Z',
-    };
+  'id': 'insight-1',
+  'call_id': 'call-1',
+  'status': status,
+  'provider': null,
+  'transcript': status == 'completed' ? 'stub transcript' : null,
+  'summary': status == 'completed' ? 'stub summary' : null,
+  'sentiment': status == 'completed' ? 'positive' : null,
+  'action_items': status == 'completed' ? ['Send quote'] : <String>[],
+  'call_score': status == 'completed' ? 82 : null,
+  'error_message': status == 'failed' ? 'No recording available.' : null,
+  'requested_at': '2026-01-01T00:00:00Z',
+  'completed_at': status == 'completed' ? '2026-01-01T00:05:00Z' : null,
+  'created_at': '2026-01-01T00:00:00Z',
+  'updated_at': '2026-01-01T00:00:00Z',
+};
 
 void main() {
   group('AiInsightRepositoryImpl', () {
@@ -106,10 +106,7 @@ void main() {
       final dataSource = FakeAiInsightApiDataSource()..getCallInsightError = const NetworkException('Could not reach the server.');
       final repo = AiInsightRepositoryImpl(dataSource);
 
-      expect(
-        () => repo.getCallInsight(accessToken: 't', workspaceId: 'w1', callId: 'call-1'),
-        throwsA(isA<NetworkException>()),
-      );
+      expect(() => repo.getCallInsight(accessToken: 't', workspaceId: 'w1', callId: 'call-1'), throwsA(isA<NetworkException>()));
     });
   });
 }

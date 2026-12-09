@@ -34,9 +34,23 @@ void main() {
     });
 
     test('the name the phone has for the number goes with the entry; an empty name is left out', () {
-      final named = DeviceCall(id: 7, type: DeviceCall.typeIncoming, dateMillis: DateTime.utc(2026, 10, 1, 10).millisecondsSinceEpoch, durationSeconds: 5, number: '8072295987', name: '  Thara ');
+      final named = DeviceCall(
+        id: 7,
+        type: DeviceCall.typeIncoming,
+        dateMillis: DateTime.utc(2026, 10, 1, 10).millisecondsSinceEpoch,
+        durationSeconds: 5,
+        number: '8072295987',
+        name: '  Thara ',
+      );
       expect(named.toSyncEntry('abc')!['name'], 'Thara');
-      final blank = DeviceCall(id: 8, type: DeviceCall.typeIncoming, dateMillis: DateTime.utc(2026, 10, 1, 10).millisecondsSinceEpoch, durationSeconds: 5, number: '8072295987', name: '  ');
+      final blank = DeviceCall(
+        id: 8,
+        type: DeviceCall.typeIncoming,
+        dateMillis: DateTime.utc(2026, 10, 1, 10).millisecondsSinceEpoch,
+        durationSeconds: 5,
+        number: '8072295987',
+        name: '  ',
+      );
       expect(blank.toSyncEntry('abc')!.containsKey('name'), isFalse);
       expect(DeviceCall.fromPlatform({'id': 1, 'type': 1, 'date': 5, 'duration': 3, 'number': '1', 'name': 'Thara'})!.name, 'Thara');
     });
@@ -68,7 +82,10 @@ void main() {
     });
 
     test('a contact-name file with a yyMMddHHmm stamp is not mistaken for a phone number', () {
-      final m = matchRecordings([pending('c1', t0, 60)], [file('Suguna Akka IGO Office-2610051711.mp3', t0.add(const Duration(seconds: 65)))]);
+      final m = matchRecordings(
+        [pending('c1', t0, 60)],
+        [file('Suguna Akka IGO Office-2610051711.mp3', t0.add(const Duration(seconds: 65)))],
+      );
       expect(m['c1']!.name, 'Suguna Akka IGO Office-2610051711.mp3');
       // A real number in the name still has to be the call's number.
       expect(matchRecordings([pending('c1', t0, 60)], [file('Ravi-9876543210.mp3', t0.add(const Duration(seconds: 65)))]), isEmpty);

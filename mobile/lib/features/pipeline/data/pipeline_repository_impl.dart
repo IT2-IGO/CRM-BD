@@ -15,6 +15,8 @@ class PipelineRepositoryImpl implements PipelineRepository {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -24,6 +26,8 @@ class PipelineRepositoryImpl implements PipelineRepository {
       search: search,
       assignedMemberId: assignedMemberId,
       sourceId: sourceId,
+      dateFrom: dateFrom,
+      dateTo: dateTo,
       limit: limit,
       offset: offset,
     );
@@ -37,12 +41,7 @@ class PipelineRepositoryImpl implements PipelineRepository {
     required String leadId,
     required String statusId,
   }) async {
-    final json = await _dataSource.changeLeadStatus(
-      accessToken: accessToken,
-      workspaceId: workspaceId,
-      leadId: leadId,
-      statusId: statusId,
-    );
+    final json = await _dataSource.changeLeadStatus(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, statusId: statusId);
     return Lead.fromJson(json);
   }
 }

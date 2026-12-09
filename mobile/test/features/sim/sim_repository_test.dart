@@ -209,7 +209,9 @@ void main() {
       expect(await repo.loadSelection('user-1'), isNull);
 
       storage.saved = jsonEncode({
-        'selections': {'user-1': {'subscriptionId': 'one'}},
+        'selections': {
+          'user-1': {'subscriptionId': 'one'},
+        },
       });
       expect(await repo.loadSelection('user-1'), isNull);
 
@@ -237,7 +239,9 @@ void main() {
 
     test('unreadable saved numbers are ignored', () async {
       storage.saved = jsonEncode({
-        'numbers': {'user-1': {'x': '+91', '3': 7, '4': '+919800000004'}},
+        'numbers': {
+          'user-1': {'x': '+91', '3': 7, '4': '+919800000004'},
+        },
       });
       expect(await repo.loadNumbers('user-1'), {4: '+919800000004'});
     });

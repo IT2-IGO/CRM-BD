@@ -9,10 +9,10 @@ class PipelineColumn {
   const PipelineColumn({required this.status, required this.leads, required this.total});
 
   factory PipelineColumn.fromJson(Map<String, dynamic> json) => PipelineColumn(
-        status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>),
-        leads: (json['leads'] as List? ?? const []).cast<Map<String, dynamic>>().map(PipelineLeadCard.fromJson).toList(),
-        total: json['total'] as int? ?? 0,
-      );
+    status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>),
+    leads: (json['leads'] as List? ?? const []).cast<Map<String, dynamic>>().map(PipelineLeadCard.fromJson).toList(),
+    total: json['total'] as int? ?? 0,
+  );
 
   final LeadStatus status;
   final List<PipelineLeadCard> leads;

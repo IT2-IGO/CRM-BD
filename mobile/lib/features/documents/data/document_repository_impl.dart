@@ -25,7 +25,12 @@ class DocumentRepositoryImpl implements DocumentRepository {
       offset: offset,
     );
     final items = (json['items'] as List? ?? const []).cast<Map<String, dynamic>>().map(Document.fromJson).toList();
-    return DocumentPage(items: items, total: json['total'] as int? ?? items.length, limit: json['limit'] as int? ?? limit, offset: json['offset'] as int? ?? offset);
+    return DocumentPage(
+      items: items,
+      total: json['total'] as int? ?? items.length,
+      limit: json['limit'] as int? ?? limit,
+      offset: json['offset'] as int? ?? offset,
+    );
   }
 
   @override
@@ -49,5 +54,4 @@ class DocumentRepositoryImpl implements DocumentRepository {
     final json = await _dataSource.getSignedUrl(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, documentId: documentId);
     return json['url'] as String;
   }
-
 }

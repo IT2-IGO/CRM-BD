@@ -16,12 +16,7 @@ abstract class CallRepository {
 
   Future<Call> getCall({required String accessToken, required String workspaceId, required String callId});
 
-  Future<Call> createCall({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    required CallDraft draft,
-  });
+  Future<Call> createCall({required String accessToken, required String workspaceId, required String leadId, required CallDraft draft});
 
   Future<List<Call>> listLeadCalls({required String accessToken, required String workspaceId, required String leadId});
 

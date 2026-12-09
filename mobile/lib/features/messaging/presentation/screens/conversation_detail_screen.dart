@@ -74,12 +74,7 @@ class _ConversationDetailScreenState extends ConsumerState<ConversationDetailScr
         children: [
           Expanded(child: _buildMessages(state, currentMemberId)),
           const Divider(height: 1),
-          _Composer(
-            controller: _textController,
-            canSend: _canSend,
-            sending: state.sending,
-            onSend: _send,
-          ),
+          _Composer(controller: _textController, canSend: _canSend, sending: state.sending, onSend: _send),
         ],
       ),
     );
@@ -92,10 +87,7 @@ class _ConversationDetailScreenState extends ConsumerState<ConversationDetailScr
         return const Center(child: CircularProgressIndicator());
 
       case MessageListStatus.error:
-        return AppRetryView(
-          message: state.errorMessage ?? 'Could not load messages.',
-          onRetry: () => _notifier.load(),
-        );
+        return AppRetryView(message: state.errorMessage ?? 'Could not load messages.', onRetry: () => _notifier.load());
 
       case MessageListStatus.empty:
         return const EmptyStateView(icon: Icons.forum_outlined, message: 'No messages yet. Say hello!');
@@ -115,9 +107,7 @@ class _ConversationDetailScreenState extends ConsumerState<ConversationDetailScr
                       )
                     : OutlinedButton(onPressed: () => _notifier.loadMore(), child: const Text('Load earlier messages')),
               ),
-            ...state.items.map(
-              (m) => _MessageBubble(message: m, isMine: currentMemberId != null && m.senderMember.id == currentMemberId),
-            ),
+            ...state.items.map((m) => _MessageBubble(message: m, isMine: currentMemberId != null && m.senderMember.id == currentMemberId)),
           ],
         );
     }

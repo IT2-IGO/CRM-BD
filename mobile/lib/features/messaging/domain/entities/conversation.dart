@@ -20,15 +20,15 @@ class Conversation {
   });
 
   factory Conversation.fromJson(Map<String, dynamic> json) => Conversation(
-        id: json['id'] as String,
-        workspaceId: json['workspace_id'] as String,
-        lead: LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
-        latestMessagePreview: json['latest_message_preview'] as String?,
-        latestMessageAt: json['latest_message_at'] != null ? DateTime.parse(json['latest_message_at'] as String) : null,
-        unreadCount: json['unread_count'] as int? ?? 0,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        updatedAt: DateTime.parse(json['updated_at'] as String),
-      );
+    id: json['id'] as String,
+    workspaceId: json['workspace_id'] as String,
+    lead: LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
+    latestMessagePreview: json['latest_message_preview'] as String?,
+    latestMessageAt: json['latest_message_at'] != null ? DateTime.parse(json['latest_message_at'] as String) : null,
+    unreadCount: json['unread_count'] as int? ?? 0,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    updatedAt: DateTime.parse(json['updated_at'] as String),
+  );
 
   final String id;
   final String workspaceId;

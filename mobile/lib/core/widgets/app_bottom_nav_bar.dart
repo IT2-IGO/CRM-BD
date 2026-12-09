@@ -58,12 +58,7 @@ class AppBottomNavBar extends StatelessWidget {
             selected: currentTab == AppNavTab.customers,
             onTap: () => onSelect(AppNavTab.customers),
           ),
-          _NavItem(
-            icon: Icons.menu_rounded,
-            label: 'Menu',
-            selected: currentTab == AppNavTab.menu,
-            onTap: () => onSelect(AppNavTab.menu),
-          ),
+          _NavItem(icon: Icons.menu_rounded, label: 'Menu', selected: currentTab == AppNavTab.menu, onTap: () => onSelect(AppNavTab.menu)),
         ],
       ),
     );

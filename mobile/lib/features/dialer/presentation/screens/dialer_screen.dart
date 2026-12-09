@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/back_navigation.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -138,90 +139,85 @@ class _DialerScreenState extends ConsumerState<DialerScreen> {
     final theme = Theme.of(context);
     final number = _digits.toString();
 
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => context.pop(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              CircleAvatar(
-                radius: 40,
-                backgroundColor: theme.colorScheme.outline.withValues(alpha: 0.15),
-                child: Icon(Icons.person, size: 44, color: theme.colorScheme.outline),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              OutlinedButton.icon(
-                // go(), not push(): RoutePaths.leadCreate lives inside the
-                // bottom-nav shell's Allocations branch (app_router.dart),
-                // and the dialer itself sits outside the shell entirely
-                // (a plain root-level route). Pushing a shell-branch route
-                // on top of a non-shell one makes both the dialer's own
-                // route AND the whole shell's branch Navigators (each with
-                // their own GlobalKey) coexist mid-transition, which trips
-                // Navigator's "!keyReservation.contains(key)" assertion.
-                // go() replaces the stack outright instead of layering, so
-                // that coexistence never happens.
-                onPressed: () => context.go(RoutePaths.leadCreate, extra: number.isEmpty ? null : number),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.accent,
-                  side: const BorderSide(color: AppColors.accent),
-                ),
-                icon: const Icon(Icons.person_add_alt_1, size: 18),
-                label: const Text('Create new customer'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _LeadMatchCard(number: _lookupNumber),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      number,
-                      style: theme.textTheme.headlineSmall,
-                      overflow: TextOverflow.fade,
-                      softWrap: false,
-                    ),
-                  ),
-                  if (number.isNotEmpty)
-                    Tooltip(
-                      message: 'Backspace',
-                      child: InkResponse(
-                        key: const Key('dialer-backspace'),
-                        onTap: _backspace,
-                        onLongPress: _clearAll,
-                        radius: 24,
-                        child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.backspace_outlined)),
-                      ),
-                    ),
-                ],
-              ),
-              Container(height: 2, color: AppColors.accent),
-              const SizedBox(height: AppSpacing.xl),
-              for (var row = 0; row < _kKeys.length; row += 3) ...[
-                if (row > 0) const SizedBox(height: AppSpacing.lg),
+    return BackOrHomeScope(
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Column(
+              children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    for (final key in _kKeys.skip(row).take(3))
-                      _KeypadButton(keyDef: key, onTap: () => _append(key.digit)),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      // Back one screen, or Home if this is the only screen (see goBackOrHome).
+                      onPressed: () => goBackFrom(context),
+                    ),
                   ],
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                CircleAvatar(
+                  radius: 40,
+                  backgroundColor: theme.colorScheme.outline.withValues(alpha: 0.15),
+                  child: Icon(Icons.person, size: 44, color: theme.colorScheme.outline),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OutlinedButton.icon(
+                  // go(), not push(): RoutePaths.leadCreate lives inside the
+                  // bottom-nav shell's Allocations branch (app_router.dart),
+                  // and the dialer itself sits outside the shell entirely
+                  // (a plain root-level route). Pushing a shell-branch route
+                  // on top of a non-shell one makes both the dialer's own
+                  // route AND the whole shell's branch Navigators (each with
+                  // their own GlobalKey) coexist mid-transition, which trips
+                  // Navigator's "!keyReservation.contains(key)" assertion.
+                  // go() replaces the stack outright instead of layering, so
+                  // that coexistence never happens.
+                  onPressed: () => context.go(RoutePaths.leadCreate, extra: number.isEmpty ? null : number),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.accent,
+                    side: const BorderSide(color: AppColors.accent),
+                  ),
+                  icon: const Icon(Icons.person_add_alt_1, size: 18),
+                  label: const Text('Create new customer'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _LeadMatchCard(number: _lookupNumber),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(number, style: theme.textTheme.headlineSmall, overflow: TextOverflow.fade, softWrap: false),
+                    ),
+                    if (number.isNotEmpty)
+                      Tooltip(
+                        message: 'Backspace',
+                        child: InkResponse(
+                          key: const Key('dialer-backspace'),
+                          onTap: _backspace,
+                          onLongPress: _clearAll,
+                          radius: 24,
+                          child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.backspace_outlined)),
+                        ),
+                      ),
+                  ],
+                ),
+                Container(height: 2, color: AppColors.accent),
+                const SizedBox(height: AppSpacing.xl),
+                for (var row = 0; row < _kKeys.length; row += 3) ...[
+                  if (row > 0) const SizedBox(height: AppSpacing.lg),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [for (final key in _kKeys.skip(row).take(3)) _KeypadButton(keyDef: key, onTap: () => _append(key.digit))],
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                const _SimChoice(),
+                const SizedBox(height: AppSpacing.md),
+                _CallButton(onPressed: _call),
+                const SizedBox(height: AppSpacing.lg),
               ],
-              const SizedBox(height: AppSpacing.md),
-              const _SimChoice(),
-              const SizedBox(height: AppSpacing.md),
-              _CallButton(onPressed: _call),
-              const SizedBox(height: AppSpacing.lg),
-            ],
+            ),
           ),
         ),
       ),
@@ -255,11 +251,7 @@ class _KeypadButton extends StatelessWidget {
                 if (keyDef.letters.isNotEmpty)
                   Text(
                     keyDef.letters,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 9,
-                      letterSpacing: 0.5,
-                    ),
+                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 9, letterSpacing: 0.5),
                   ),
               ],
             ),
@@ -305,12 +297,21 @@ class _LeadMatchCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final match = ref.watch(leadMatchProvider(number));
     return match.when(
-      loading: () => const SizedBox(height: 44, child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))),
+      loading: () => const SizedBox(
+        height: 44,
+        child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+      ),
       error: (_, _) => const SizedBox(height: 44),
       data: (lead) => lead == null
           ? SizedBox(
               height: 44,
-              child: Center(child: Text('Not in your CRM yet', key: const Key('dialer-no-match'), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim))),
+              child: Center(
+                child: Text(
+                  'Not in your CRM yet',
+                  key: const Key('dialer-no-match'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.textDim),
+                ),
+              ),
             )
           : Card(
               key: const Key('dialer-match'),

@@ -5,15 +5,14 @@ import 'package:mobile/features/rechurn/domain/entities/rechurn_next_follow_up.d
 import 'package:mobile/features/rechurn/domain/entities/rechurn_page.dart';
 import 'package:mobile/features/rechurn/domain/repositories/rechurn_repository.dart';
 
-LeadStatus testRechurnStatus({String id = 's1', String name = 'New', bool isWon = false, bool isLost = false}) =>
-    LeadStatus(
-      id: id,
-      name: name,
-      code: name.toLowerCase(),
-      sortOrder: 10,
-      stage: isWon ? 'closed_won' : (isLost ? 'closed_lost' : 'in_progress'),
-      isDefault: false,
-    );
+LeadStatus testRechurnStatus({String id = 's1', String name = 'New', bool isWon = false, bool isLost = false}) => LeadStatus(
+  id: id,
+  name: name,
+  code: name.toLowerCase(),
+  sortOrder: 10,
+  stage: isWon ? 'closed_won' : (isLost ? 'closed_lost' : 'in_progress'),
+  isDefault: false,
+);
 
 RechurnLeadCard testRechurnLeadCard({
   String id = 'lead-1',
@@ -24,19 +23,18 @@ RechurnLeadCard testRechurnLeadCard({
   bool isCustomer = false,
   DateTime? lastActivityAt,
   RechurnNextFollowUp? nextFollowUp,
-}) =>
-    RechurnLeadCard(
-      id: id,
-      name: name,
-      phone: '+15551234567',
-      email: 'acme@example.com',
-      priority: priority,
-      status: status ?? testRechurnStatus(),
-      assignedMember: assignedMember,
-      isCustomer: isCustomer,
-      lastActivityAt: lastActivityAt ?? DateTime.utc(2026, 1, 1),
-      nextFollowUp: nextFollowUp,
-    );
+}) => RechurnLeadCard(
+  id: id,
+  name: name,
+  phone: '+15551234567',
+  email: 'acme@example.com',
+  priority: priority,
+  status: status ?? testRechurnStatus(),
+  assignedMember: assignedMember,
+  isCustomer: isCustomer,
+  lastActivityAt: lastActivityAt ?? DateTime.utc(2026, 1, 1),
+  nextFollowUp: nextFollowUp,
+);
 
 class FakeRechurnRepository implements RechurnRepository {
   List<RechurnLeadCard> itemsToReturn = [];

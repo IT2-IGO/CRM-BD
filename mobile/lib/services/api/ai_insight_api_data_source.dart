@@ -46,7 +46,11 @@ class DioAiInsightApiDataSource implements AiInsightApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> requestCallAnalysis({required String accessToken, required String workspaceId, required String callId}) async {
+  Future<Map<String, dynamic>> requestCallAnalysis({
+    required String accessToken,
+    required String workspaceId,
+    required String callId,
+  }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '${_base(workspaceId)}/calls/$callId/ai-insight',

@@ -27,16 +27,16 @@ class AppNotification {
   });
 
   factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
-        id: json['id'] as String,
-        type: json['type'] as String,
-        title: json['title'] as String,
-        body: json['body'] as String?,
-        relatedEntityType: json['related_entity_type'] as String?,
-        relatedEntityId: json['related_entity_id'] as String?,
-        isRead: json['is_read'] as bool? ?? false,
-        readAt: json['read_at'] != null ? DateTime.parse(json['read_at'] as String) : null,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+    id: json['id'] as String,
+    type: json['type'] as String,
+    title: json['title'] as String,
+    body: json['body'] as String?,
+    relatedEntityType: json['related_entity_type'] as String?,
+    relatedEntityId: json['related_entity_id'] as String?,
+    isRead: json['is_read'] as bool? ?? false,
+    readAt: json['read_at'] != null ? DateTime.parse(json['read_at'] as String) : null,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
 
   final String id;
   final String type;
@@ -49,14 +49,14 @@ class AppNotification {
   final DateTime createdAt;
 
   AppNotification copyWith({bool? isRead, DateTime? readAt}) => AppNotification(
-        id: id,
-        type: type,
-        title: title,
-        body: body,
-        relatedEntityType: relatedEntityType,
-        relatedEntityId: relatedEntityId,
-        isRead: isRead ?? this.isRead,
-        readAt: readAt ?? this.readAt,
-        createdAt: createdAt,
-      );
+    id: id,
+    type: type,
+    title: title,
+    body: body,
+    relatedEntityType: relatedEntityType,
+    relatedEntityId: relatedEntityId,
+    isRead: isRead ?? this.isRead,
+    readAt: readAt ?? this.readAt,
+    createdAt: createdAt,
+  );
 }

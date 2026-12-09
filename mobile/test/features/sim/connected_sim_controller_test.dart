@@ -9,14 +9,15 @@ void main() {
   late FakeSimPlatformSource source;
   late FakeSimSelectionStorage storage;
 
-  ConnectedSimController build({String? profileId = 'user-1'}) =>
-      ConnectedSimController(SimRepository(source, storage), profileId);
+  ConnectedSimController build({String? profileId = 'user-1'}) => ConnectedSimController(SimRepository(source, storage), profileId);
 
   setUp(() {
-    source = FakeSimPlatformSource(sims: [
-      simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001'),
-      simMap(2, slot: 1, carrier: 'Airtel', number: '+919800000002'),
-    ]);
+    source = FakeSimPlatformSource(
+      sims: [
+        simMap(1, slot: 0, carrier: 'Jio', number: '+919800000001'),
+        simMap(2, slot: 1, carrier: 'Airtel', number: '+919800000002'),
+      ],
+    );
     storage = FakeSimSelectionStorage();
   });
 

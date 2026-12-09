@@ -6,10 +6,10 @@ class PipelineStatusItem {
   const PipelineStatusItem({required this.status, required this.count, required this.percentage});
 
   factory PipelineStatusItem.fromJson(Map<String, dynamic> json) => PipelineStatusItem(
-        status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>),
-        count: json['count'] as int? ?? 0,
-        percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
-      );
+    status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>),
+    count: json['count'] as int? ?? 0,
+    percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
+  );
 
   final LeadStatus status;
   final int count;
@@ -21,11 +21,11 @@ class PipelineSourceItem {
   const PipelineSourceItem({required this.source, required this.leadsCount, required this.convertedCount, required this.conversionRate});
 
   factory PipelineSourceItem.fromJson(Map<String, dynamic> json) => PipelineSourceItem(
-        source: LeadSource.fromJson(json['source'] as Map<String, dynamic>),
-        leadsCount: json['leads_count'] as int? ?? 0,
-        convertedCount: json['converted_count'] as int? ?? 0,
-        conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
-      );
+    source: LeadSource.fromJson(json['source'] as Map<String, dynamic>),
+    leadsCount: json['leads_count'] as int? ?? 0,
+    convertedCount: json['converted_count'] as int? ?? 0,
+    conversionRate: (json['conversion_rate'] as num?)?.toDouble() ?? 0.0,
+  );
 
   final LeadSource source;
   final int leadsCount;
@@ -42,10 +42,10 @@ class PipelinePriorityItem {
   const PipelinePriorityItem({required this.priority, required this.count, required this.percentage});
 
   factory PipelinePriorityItem.fromJson(Map<String, dynamic> json) => PipelinePriorityItem(
-        priority: json['priority'] as String? ?? '',
-        count: json['count'] as int? ?? 0,
-        percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
-      );
+    priority: json['priority'] as String? ?? '',
+    count: json['count'] as int? ?? 0,
+    percentage: (json['percentage'] as num?)?.toDouble() ?? 0.0,
+  );
 
   final String priority;
   final int count;
@@ -78,21 +78,22 @@ class PipelineReport {
   );
 
   factory PipelineReport.fromJson(Map<String, dynamic> json) => PipelineReport(
-        range: json['range'] as String? ?? 'all_time',
-        since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
-        until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
-        leadsByStatus:
-            (json['leads_by_status'] as List? ?? const []).cast<Map<String, dynamic>>().map(PipelineStatusItem.fromJson).toList(),
-        convertedCustomers: json['converted_customers'] as int? ?? 0,
-        lostLeads: json['lost_leads'] as int? ?? 0,
-        activeLeads: json['active_leads'] as int? ?? 0,
-        sourcePerformance:
-            (json['source_performance'] as List? ?? const []).cast<Map<String, dynamic>>().map(PipelineSourceItem.fromJson).toList(),
-        priorityDistribution: (json['priority_distribution'] as List? ?? const [])
-            .cast<Map<String, dynamic>>()
-            .map(PipelinePriorityItem.fromJson)
-            .toList(),
-      );
+    range: json['range'] as String? ?? 'all_time',
+    since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
+    until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
+    leadsByStatus: (json['leads_by_status'] as List? ?? const []).cast<Map<String, dynamic>>().map(PipelineStatusItem.fromJson).toList(),
+    convertedCustomers: json['converted_customers'] as int? ?? 0,
+    lostLeads: json['lost_leads'] as int? ?? 0,
+    activeLeads: json['active_leads'] as int? ?? 0,
+    sourcePerformance: (json['source_performance'] as List? ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(PipelineSourceItem.fromJson)
+        .toList(),
+    priorityDistribution: (json['priority_distribution'] as List? ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(PipelinePriorityItem.fromJson)
+        .toList(),
+  );
 
   final String range;
   final DateTime? since;

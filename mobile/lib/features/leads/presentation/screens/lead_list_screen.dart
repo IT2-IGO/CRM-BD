@@ -97,9 +97,9 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
       initialDateRange: from != null && to != null ? DateTimeRange(start: from, end: to) : null,
     );
     if (picked == null || !mounted) return;
-    await ref.read(_provider.notifier).applyFilters(
-          filters.withDates(from: DateTime(picked.start.year, picked.start.month, picked.start.day), to: endOfDay(picked.end)),
-        );
+    await ref
+        .read(_provider.notifier)
+        .applyFilters(filters.withDates(from: DateTime(picked.start.year, picked.start.month, picked.start.day), to: endOfDay(picked.end)));
   }
 
   @override
@@ -135,21 +135,21 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
       floatingActionButton: state.selectionMode
           ? null
           : (_isCustomers
-              // Opens the same create-lead form Allocations uses, not a separate "create customer" flow:
-              // there is no direct-to-customer create in this data model (a lead becomes a customer
-              // through conversion, a business event with its own gate; see leads.is_customer's CHECK
-              // constraint in 000008_leads.sql). Its own hero tag because both tabs are alive at once.
-              ? FloatingActionButton(
-                  heroTag: 'customers-create-lead',
-                  tooltip: 'New lead',
-                  onPressed: () => context.push(RoutePaths.leadCreate),
-                  child: const Icon(Icons.add),
-                )
-              : FloatingActionButton(
-                  onPressed: () => context.push(RoutePaths.leadCreate),
-                  tooltip: 'Add lead',
-                  child: const Icon(Icons.add),
-                )),
+                // Opens the same create-lead form Allocations uses, not a separate "create customer" flow:
+                // there is no direct-to-customer create in this data model (a lead becomes a customer
+                // through conversion, a business event with its own gate; see leads.is_customer's CHECK
+                // constraint in 000008_leads.sql). Its own hero tag because both tabs are alive at once.
+                ? FloatingActionButton(
+                    heroTag: 'customers-create-lead',
+                    tooltip: 'New lead',
+                    onPressed: () => context.push(RoutePaths.leadCreate),
+                    child: const Icon(Icons.add),
+                  )
+                : FloatingActionButton(
+                    onPressed: () => context.push(RoutePaths.leadCreate),
+                    tooltip: 'Add lead',
+                    child: const Icon(Icons.add),
+                  )),
     );
   }
 
@@ -209,7 +209,7 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
     await ref.read(_provider.notifier).applyFilters(_isCustomers ? result.withIsCustomer(true) : result);
   }
 
-  AppBar _buildSelectionAppBar(BuildContext context, LeadListState state) {
+  PreferredSizeWidget _buildSelectionAppBar(BuildContext context, LeadListState state) {
     final notifier = ref.read(_provider.notifier);
     return brandAppBar(
       leading: IconButton(icon: const Icon(Icons.close), tooltip: 'Cancel', onPressed: notifier.exitSelectionMode),
@@ -226,9 +226,7 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
           tooltip: 'Bulk actions',
           enabled: state.selectedIds.isNotEmpty,
           onSelected: (action) => _handleBulkAction(context, action),
-          itemBuilder: (context) => [
-            for (final action in LeadBulkAction.values) PopupMenuItem(value: action, child: Text(action.label)),
-          ],
+          itemBuilder: (context) => [for (final action in LeadBulkAction.values) PopupMenuItem(value: action, child: Text(action.label))],
         ),
       ],
     );
@@ -240,19 +238,25 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
 
     switch (action) {
       case LeadBulkAction.assign:
-        memberId = await showModalBottomSheet<String>(context: context, isScrollControlled: true, builder: (_) => const _BulkMemberPickerSheet());
+        memberId = await showModalBottomSheet<String>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => const _BulkMemberPickerSheet(),
+        );
         if (memberId == null) return;
       case LeadBulkAction.unassign:
         break;
       case LeadBulkAction.changeStatus:
-        statusId = await showModalBottomSheet<String>(context: context, isScrollControlled: true, builder: (_) => const _BulkStatusPickerSheet());
+        statusId = await showModalBottomSheet<String>(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => const _BulkStatusPickerSheet(),
+        );
         if (statusId == null) return;
     }
 
     if (!context.mounted) return;
-    final result = await ref
-        .read(_provider.notifier)
-        .runBulkAction(action: action, memberId: memberId, statusId: statusId);
+    final result = await ref.read(_provider.notifier).runBulkAction(action: action, memberId: memberId, statusId: statusId);
     if (!context.mounted) return;
 
     if (result == null) {
@@ -294,10 +298,7 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
         return const Center(child: CircularProgressIndicator());
 
       case LeadListStatus.error:
-        return AppRetryView(
-          message: state.errorMessage ?? 'Could not load leads.',
-          onRetry: () => ref.read(_provider.notifier).refresh(),
-        );
+        return AppRetryView(message: state.errorMessage ?? 'Could not load leads.', onRetry: () => ref.read(_provider.notifier).refresh());
 
       case LeadListStatus.empty:
         return RefreshIndicator(
@@ -358,7 +359,8 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
     }
     return const AllocationsEmptyView(
       title: 'No allocations found',
-      hint: 'Admins can allocate new customers via bulk upload or data source integration from the admin web. '
+      hint:
+          'Admins can allocate new customers via bulk upload or data source integration from the admin web. '
           'You can also add a lead yourself with the + button.',
     );
   }
@@ -366,7 +368,7 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
   Widget _buildLeadRow(LeadListState state, Lead lead) {
     final selectionMode = state.selectionMode;
     final notifier = ref.read(_provider.notifier);
-    final tile = _LeadTile(
+    final tile = LeadListTile(
       lead: lead,
       onTap: selectionMode
           ? () => notifier.toggleSelection(lead.id)
@@ -382,11 +384,17 @@ class _LeadListScreenState extends ConsumerState<LeadListScreen> {
   }
 }
 
-class _LeadTile extends StatelessWidget {
-  const _LeadTile({required this.lead, required this.onTap});
+/// One lead row: used by the Allocations/Customers lists and the Lead bucket page. [trailingMeta]
+/// replaces the created date shown at the right (the bucket shows when the lead was first called).
+class LeadListTile extends StatelessWidget {
+  const LeadListTile({super.key, required this.lead, required this.onTap, this.trailingMeta, this.statusNote});
 
   final Lead lead;
   final VoidCallback onTap;
+  final String? trailingMeta;
+
+  /// Shown under the status chip (the Status picked after the last call).
+  final String? statusNote;
 
   @override
   Widget build(BuildContext context) {
@@ -395,7 +403,14 @@ class _LeadTile extends StatelessWidget {
       avatarName: lead.name,
       title: lead.name,
       onTap: onTap,
-      trailing: LeadRowTrailing(phone: lead.phone, leadId: lead.id, leadName: lead.name, isCustomer: lead.isCustomer, chip: status == null ? null : AppStatusChip.forLeadStatus(name: status.name, stage: status.stage)),
+      trailing: LeadRowTrailing(
+        phone: lead.phone,
+        leadId: lead.id,
+        leadName: lead.name,
+        isCustomer: lead.isCustomer,
+        statusNote: statusNote,
+        chip: status == null ? null : AppStatusChip.forLeadStatus(name: status.name, stage: status.stage),
+      ),
       subtitle: [lead.phone, lead.email].where((v) => v != null && v.isNotEmpty).join(' • ').isEmpty
           ? null
           : [lead.phone, lead.email].where((v) => v != null && v.isNotEmpty).join(' • '),
@@ -403,12 +418,11 @@ class _LeadTile extends StatelessWidget {
         if (lead.source != null) MetaItem(Icons.source_outlined, lead.source!.name),
         MetaItem(Icons.person_outline, lead.assignedMember?.fullName ?? 'Unassigned'),
       ],
-      trailingMeta: _formatDate(lead.createdAt),
+      trailingMeta: trailingMeta ?? _formatDate(lead.createdAt),
     );
   }
 
-  String _formatDate(DateTime date) =>
-      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  String _formatDate(DateTime date) => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 }
 
 /// Bulk-assign's member picker (Phase 13). Deliberately simpler than
@@ -579,7 +593,10 @@ class _ImportSheet extends ConsumerWidget {
     switch (state.status) {
       case LeadImportStatus.uploading:
         return const [
-          Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator())),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: Center(child: CircularProgressIndicator()),
+          ),
           Center(child: Text('Importing…')),
         ];
 
@@ -614,10 +631,7 @@ class _ImportSheet extends ConsumerWidget {
             Text(state.errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (state.fileName != null) ...[
-            Text('Selected file: ${state.fileName}'),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+          if (state.fileName != null) ...[Text('Selected file: ${state.fileName}'), const SizedBox(height: AppSpacing.sm)],
           OutlinedButton.icon(
             icon: const Icon(Icons.attach_file),
             label: Text(state.fileName == null ? 'Choose CSV file' : 'Choose a different file'),
@@ -668,15 +682,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   }
 
   LeadFilters get _current => LeadFilters(
-        statusId: _statusId,
-        sourceId: _sourceId,
-        assignedMemberId: _assignedMemberId,
-        priority: _priority,
-        isCustomer: _isCustomer,
-        createdFrom: _createdFrom,
-        createdTo: _createdTo,
-        tagId: _tagId,
-      );
+    statusId: _statusId,
+    sourceId: _sourceId,
+    assignedMemberId: _assignedMemberId,
+    priority: _priority,
+    isCustomer: _isCustomer,
+    createdFrom: _createdFrom,
+    createdTo: _createdTo,
+    tagId: _tagId,
+  );
 
   void _loadView(LeadFilters filters) {
     setState(() {
@@ -703,8 +717,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     setState(() => isFrom ? _createdFrom = picked : _createdTo = picked);
   }
 
-  String _formatDate(DateTime date) =>
-      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  String _formatDate(DateTime date) => '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -754,7 +767,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   data: (reference) => Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any status'), selected: _statusId == null, onSelected: (_) => setState(() => _statusId = null)),
+                      ChoiceChip(
+                        label: const Text('Any status'),
+                        selected: _statusId == null,
+                        onSelected: (_) => setState(() => _statusId = null),
+                      ),
                       for (final status in reference.statuses)
                         ChoiceChip(
                           label: Text(status.name),
@@ -773,7 +790,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   data: (reference) => Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any source'), selected: _sourceId == null, onSelected: (_) => setState(() => _sourceId = null)),
+                      ChoiceChip(
+                        label: const Text('Any source'),
+                        selected: _sourceId == null,
+                        onSelected: (_) => setState(() => _sourceId = null),
+                      ),
                       for (final source in reference.sources)
                         ChoiceChip(
                           label: Text(source.name),
@@ -812,7 +833,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                 Wrap(
                   spacing: AppSpacing.xs,
                   children: [
-                    ChoiceChip(label: const Text('Any priority'), selected: _priority == null, onSelected: (_) => setState(() => _priority = null)),
+                    ChoiceChip(
+                      label: const Text('Any priority'),
+                      selected: _priority == null,
+                      onSelected: (_) => setState(() => _priority = null),
+                    ),
                     for (final priority in const ['low', 'medium', 'high', 'urgent'])
                       ChoiceChip(
                         label: Text(priority),
@@ -828,7 +853,11 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                   Wrap(
                     spacing: AppSpacing.xs,
                     children: [
-                      ChoiceChip(label: const Text('Any'), selected: _isCustomer == null, onSelected: (_) => setState(() => _isCustomer = null)),
+                      ChoiceChip(
+                        label: const Text('Any'),
+                        selected: _isCustomer == null,
+                        onSelected: (_) => setState(() => _isCustomer = null),
+                      ),
                       ChoiceChip(
                         label: const Text('Customers only'),
                         selected: _isCustomer == true,
@@ -873,11 +902,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     children: [
                       ChoiceChip(label: const Text('Any tag'), selected: _tagId == null, onSelected: (_) => setState(() => _tagId = null)),
                       for (final tag in tags)
-                        ChoiceChip(
-                          label: Text(tag.name),
-                          selected: _tagId == tag.id,
-                          onSelected: (_) => setState(() => _tagId = tag.id),
-                        ),
+                        ChoiceChip(label: Text(tag.name), selected: _tagId == tag.id, onSelected: (_) => setState(() => _tagId = tag.id)),
                     ],
                   ),
                 ),
@@ -924,10 +949,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
-                      child: FilledButton(
-                        onPressed: () => Navigator.pop(context, _current),
-                        child: const Text('Apply filters'),
-                      ),
+                      child: FilledButton(onPressed: () => Navigator.pop(context, _current), child: const Text('Apply filters')),
                     ),
                   ],
                 ),

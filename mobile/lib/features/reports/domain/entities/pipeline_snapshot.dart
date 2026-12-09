@@ -16,12 +16,11 @@ class PipelineSnapshot {
   static const empty = PipelineSnapshot(leadsByStatus: [], customerCount: 0, lostLeads: 0, activePipelineCount: 0);
 
   factory PipelineSnapshot.fromJson(Map<String, dynamic> json) => PipelineSnapshot(
-        leadsByStatus:
-            (json['leads_by_status'] as List? ?? const []).cast<Map<String, dynamic>>().map(ReportStatusItem.fromJson).toList(),
-        customerCount: json['customer_count'] as int? ?? 0,
-        lostLeads: json['lost_leads'] as int? ?? 0,
-        activePipelineCount: json['active_pipeline_count'] as int? ?? 0,
-      );
+    leadsByStatus: (json['leads_by_status'] as List? ?? const []).cast<Map<String, dynamic>>().map(ReportStatusItem.fromJson).toList(),
+    customerCount: json['customer_count'] as int? ?? 0,
+    lostLeads: json['lost_leads'] as int? ?? 0,
+    activePipelineCount: json['active_pipeline_count'] as int? ?? 0,
+  );
 
   final List<ReportStatusItem> leadsByStatus;
   final int customerCount;

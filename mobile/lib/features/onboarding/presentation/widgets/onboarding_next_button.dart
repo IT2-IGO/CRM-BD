@@ -52,9 +52,7 @@ class OnboardingNextButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(_circle / 2),
               gradient: const LinearGradient(colors: AppColors.gradientBrand, begin: Alignment.topLeft, end: Alignment.bottomRight),
-              boxShadow: [
-                BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
-              ],
+              boxShadow: [BoxShadow(color: AppColors.accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
             ),
             child: Semantics(
               button: true,

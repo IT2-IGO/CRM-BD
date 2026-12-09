@@ -46,11 +46,7 @@ class DioNotificationApiDataSource implements NotificationApiDataSource {
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '${_base(workspaceId)}/notifications',
-        queryParameters: {
-          'is_read': ?isRead,
-          'limit': limit,
-          'offset': offset,
-        },
+        queryParameters: {'is_read': ?isRead, 'limit': limit, 'offset': offset},
         options: ApiClient.authOptions(accessToken),
       );
       return response.data ?? const {};

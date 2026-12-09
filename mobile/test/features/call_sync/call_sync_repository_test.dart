@@ -28,10 +28,10 @@ void main() {
   late CallSyncRepository repo;
   late Directory tmp;
 
-  Future<void> chooseSim(int subscriptionId) => SimRepository(simSource, simStorage).select(
-        'user-1',
-        SimCard(subscriptionId: subscriptionId, slotIndex: subscriptionId - 1, carrierName: 'airtel'),
-      );
+  Future<void> chooseSim(int subscriptionId) => SimRepository(
+    simSource,
+    simStorage,
+  ).select('user-1', SimCard(subscriptionId: subscriptionId, slotIndex: subscriptionId - 1, carrierName: 'airtel'));
 
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('call_sync_test');
@@ -136,11 +136,9 @@ void main() {
     test('after a long gap, a sync starts from a week ago — not from the last synced call', () async {
       source.calls = [callRow(1, at: now.subtract(const Duration(days: 20)))];
       // Pretend the last sync was 20 days ago.
-      await CallSyncStore(storage).save(
-        'user-1',
-        'ws-1',
-        CallSyncProgress(lastCallMillis: now.subtract(const Duration(days: 20)).millisecondsSinceEpoch),
-      );
+      await CallSyncStore(
+        storage,
+      ).save('user-1', 'ws-1', CallSyncProgress(lastCallMillis: now.subtract(const Duration(days: 20)).millisecondsSinceEpoch));
       await repo.sync(profileId: 'user-1', workspaceId: 'ws-1');
       expect(source.sinceAsked.single, weekAgo);
     });
@@ -293,13 +291,7 @@ void main() {
   });
 
   group('lead recordings on this phone', () {
-    final recording = CallRecording(
-      id: 'r1',
-      callId: 'call-9',
-      callStartedAt: t0,
-      direction: 'outbound',
-      originalFileName: 'Call.m4a',
-    );
+    final recording = CallRecording(id: 'r1', callId: 'call-9', callStartedAt: t0, direction: 'outbound', originalFileName: 'Call.m4a');
 
     test('downloads once into the app folder, then plays from there', () async {
       final first = await repo.localRecording('ws-1', recording);

@@ -46,7 +46,8 @@ final setupChecklistProvider = Provider<SetupChecklist>((ref) {
     loaded: sync.loaded,
     phoneAvailable: phoneAvailable,
     // Two Android permissions: the call log (sync) and phone state (to see which SIM is which).
-    phone: sync.permission == SimPermissionStatus.granted &&
+    phone:
+        sync.permission == SimPermissionStatus.granted &&
         sim.status != ConnectedSimStatus.permissionRequired &&
         sim.status != ConnectedSimStatus.permissionPermanentlyDenied,
     notifications: sync.notificationsAllowed,
@@ -78,7 +79,11 @@ class PermissionGate extends ConsumerWidget {
           Positioned.fill(
             child: checklist.loaded
                 ? const SetupScreen(key: Key('setup-screen'))
-                : const ColoredBox(key: Key('setup-loading'), color: AppColors.background, child: Center(child: CircularProgressIndicator())),
+                : const ColoredBox(
+                    key: Key('setup-loading'),
+                    color: AppColors.background,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
           ),
       ],
     );
@@ -158,14 +163,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> with WidgetsBindingOb
     return switch (sim.status) {
       ConnectedSimStatus.loading => 'Looking for your SIM...',
       ConnectedSimStatus.error => "Couldn't read your SIM details. Tap 'Check again'.",
-      ConnectedSimStatus.permissionRequired || ConnectedSimStatus.permissionPermanentlyDenied =>
-        'Phone access is needed to see your SIM. Allow it above, then tap "Check again".',
+      ConnectedSimStatus.permissionRequired ||
+      ConnectedSimStatus.permissionPermanentlyDenied => 'Phone access is needed to see your SIM. Allow it above, then tap "Check again".',
       ConnectedSimStatus.unavailable => 'This phone has no SIM support.',
-      ConnectedSimStatus.ready => sim.sims.isEmpty
-          ? 'No active SIM found. Insert your SIM, then tap "Check again".'
-          : sim.sims.length == 1
-              ? 'Confirm the SIM you use for work calls. Only its calls are added to your leads.'
-              : 'Choose the SIM you use for work calls. Only its calls are added to your leads.',
+      ConnectedSimStatus.ready =>
+        sim.sims.isEmpty
+            ? 'No active SIM found. Insert your SIM, then tap "Check again".'
+            : sim.sims.length == 1
+            ? 'Confirm the SIM you use for work calls. Only its calls are added to your leads.'
+            : 'Choose the SIM you use for work calls. Only its calls are added to your leads.',
     };
   }
 
@@ -265,7 +271,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> with WidgetsBindingOb
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             const SizedBox(height: AppSpacing.md),
-            Text('Set up your phone', key: const Key('setup-title'), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              'Set up your phone',
+              key: const Key('setup-title'),
+              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               '${AppConstants.appName} needs these to bring your calls and call recordings to your leads. '
@@ -283,7 +293,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> with WidgetsBindingOb
               title: 'Phone and call log',
               detail: 'Lets the app see which calls you made to your leads, how long they lasted, and which SIM is which.',
               done: checklist.phone,
-              actionLabel: sync.permission == SimPermissionStatus.permanentlyDenied || sim.status == ConnectedSimStatus.permissionPermanentlyDenied
+              actionLabel:
+                  sync.permission == SimPermissionStatus.permanentlyDenied || sim.status == ConnectedSimStatus.permissionPermanentlyDenied
                   ? 'Open settings'
                   : 'Allow',
               onAction: _allowPhone,
@@ -295,9 +306,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> with WidgetsBindingOb
               detail: checklist.folder
                   ? 'Using "$folderName". Recordings saved there are added to the right lead.'
                   : sync.folder != null
-                      ? 'Access to "$folderName" was lost. Choose the folder again.'
-                      : 'Choose the folder where your phone saves call recordings (for example Music > Recordings > Call Recordings). '
-                          'Turn on call recording in your phone\'s dialer settings too.',
+                  ? 'Access to "$folderName" was lost. Choose the folder again.'
+                  : 'Choose the folder where your phone saves call recordings (for example Music > Recordings > Call Recordings). '
+                        'Turn on call recording in your phone\'s dialer settings too.',
               done: checklist.folder,
               actionLabel: sync.folder != null ? 'Choose again' : 'Choose folder',
               onAction: () => ref.read(callSyncControllerProvider.notifier).pickRecordingFolder(),

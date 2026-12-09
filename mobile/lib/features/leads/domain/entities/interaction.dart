@@ -7,12 +7,12 @@ class Interaction {
   const Interaction({required this.id, required this.type, required this.payload, this.actorMember, required this.createdAt});
 
   factory Interaction.fromJson(Map<String, dynamic> json) => Interaction(
-        id: json['id'] as String,
-        type: json['type'] as String,
-        payload: (json['payload'] as Map?)?.cast<String, dynamic>() ?? const {},
-        actorMember: json['actor_member'] != null ? MemberSummary.fromJson(json['actor_member'] as Map<String, dynamic>) : null,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+    id: json['id'] as String,
+    type: json['type'] as String,
+    payload: (json['payload'] as Map?)?.cast<String, dynamic>() ?? const {},
+    actorMember: json['actor_member'] != null ? MemberSummary.fromJson(json['actor_member'] as Map<String, dynamic>) : null,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
 
   final String id;
   final String type;

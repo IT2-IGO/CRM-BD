@@ -53,6 +53,9 @@ class AllocationsHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(_barHeight);
 
+  /// Menu entries read bold and near-black, like the Call summary pop-up's Status list.
+  static const _menuTextStyle = TextStyle(color: Color(0xFF111827), fontSize: 16, fontWeight: FontWeight.w600);
+
   String get _selectedLabel {
     if (selectedStatusId == null) return 'All';
     for (final s in statuses) {
@@ -87,9 +90,17 @@ class AllocationsHeader extends StatelessWidget implements PreferredSizeWidget {
                         position: PopupMenuPosition.under,
                         onSelected: (value) => onStatusSelected(value.isEmpty ? null : value),
                         itemBuilder: (context) => [
-                          CheckedPopupMenuItem<String>(value: '', checked: selectedStatusId == null, child: const Text('All')),
+                          CheckedPopupMenuItem<String>(
+                            value: '',
+                            checked: selectedStatusId == null,
+                            child: Text('All', style: _menuTextStyle),
+                          ),
                           for (final status in statuses)
-                            CheckedPopupMenuItem<String>(value: status.id, checked: selectedStatusId == status.id, child: Text(status.name)),
+                            CheckedPopupMenuItem<String>(
+                              value: status.id,
+                              checked: selectedStatusId == status.id,
+                              child: Text(status.name, style: _menuTextStyle),
+                            ),
                         ],
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -126,15 +137,6 @@ class AllocationsHeader extends StatelessWidget implements PreferredSizeWidget {
                     tooltip: searchOpen ? 'Close search' : searchTooltip,
                     onPressed: onToggleSearch,
                   ),
-                  IconButton(
-                    icon: Badge(
-                      label: Text('$activeFilterCount'),
-                      isLabelVisible: activeFilterCount > 0,
-                      child: const Icon(Icons.filter_list, color: foreground),
-                    ),
-                    tooltip: 'Filter leads',
-                    onPressed: onOpenFilters,
-                  ),
                   // Phase 12's pipeline board, as the reference's fourth icon.
                   IconButton(
                     icon: const Icon(Icons.view_column_outlined, color: foreground),
@@ -145,16 +147,12 @@ class AllocationsHeader extends StatelessWidget implements PreferredSizeWidget {
                     icon: const Icon(Icons.more_vert, color: foreground),
                     tooltip: 'More',
                     onSelected: onMenuAction,
-                    itemBuilder: (context) => const [
+                    itemBuilder: (context) => [
                       PopupMenuItem(
                         value: AllocationsMenuAction.select,
-                        child: ListTile(leading: Icon(Icons.checklist_outlined), title: Text('Select leads'), contentPadding: EdgeInsets.zero),
-                      ),
-                      PopupMenuItem(
-                        value: AllocationsMenuAction.importCsv,
                         child: ListTile(
-                          leading: Icon(Icons.upload_file_outlined),
-                          title: Text('Import leads from CSV'),
+                          leading: Icon(Icons.checklist_outlined),
+                          title: Text('Select leads', style: _menuTextStyle),
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),

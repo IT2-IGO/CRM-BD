@@ -22,13 +22,17 @@ import '../workspace/fake_workspace_repository.dart';
 import 'fake_lead_repository.dart';
 
 Future<void> _pumpLeadDetailScreen(WidgetTester tester, {required FakeLeadRepository leadRepository}) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const LeadDetailScreen(leadId: 'l1'))],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LeadDetailScreen(leadId: 'l1'),
+      ),
+    ],
   );
 
   await tester.pumpWidget(
@@ -74,7 +78,9 @@ void main() {
     await _pumpLeadDetailScreen(tester, leadRepository: leadRepo);
 
     expect(find.text('Rep One'), findsOneWidget);
-    expect(find.text('Change'), findsOneWidget); // already assigned -> button reads "Change"
+    // Already assigned: no way to reassign from this screen (an admin does that).
+    expect(find.text('Change'), findsNothing);
+    expect(find.text('Assign'), findsNothing);
   });
 
   testWidgets('assignment picker opens and the member list loads', (tester) async {
@@ -150,10 +156,11 @@ void main() {
 
     expect(leadRepo.lastAssignedMemberId, 'm2');
     expect(find.text('Rep Two'), findsOneWidget); // now shown as the assignee on the detail screen
-    expect(find.text('Change'), findsOneWidget); // button label flips once assigned
+    expect(find.text('Assign'), findsNothing); // the button goes away once assigned
+    expect(find.text('Change'), findsNothing); // and is not replaced by a "Change" button
   });
 
-  testWidgets('reassignment replaces the previous assignee', (tester) async {
+  testWidgets('an assigned lead offers no way to reassign or unassign it from the lead screen', (tester) async {
     final leadRepo = FakeLeadRepository()
       ..leadToReturn = Lead(
         id: 'l1',
@@ -169,41 +176,11 @@ void main() {
 
     await _pumpLeadDetailScreen(tester, leadRepository: leadRepo);
 
-    expect(find.text('Change'), findsOneWidget); // already assigned -> "Change", not "Assign"
-
-    await tester.tap(find.text('Change'));
-    await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.check), findsOneWidget); // current assignee marked in the picker
-
-    await tester.tap(find.text('Rep Two'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastAssignedMemberId, 'm2');
-  });
-
-  testWidgets('unassigning clears the assignee', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadToReturn = Lead(
-        id: 'l1',
-        workspaceId: 'w1',
-        name: 'Acme Corp',
-        priority: 'medium',
-        isCustomer: false,
-        assignedMember: testMember('m1', 'Rep One'),
-        createdAt: DateTime.utc(2026, 1, 1),
-        updatedAt: DateTime.utc(2026, 1, 1),
-      );
-
-    await _pumpLeadDetailScreen(tester, leadRepository: leadRepo);
-
-    await tester.tap(find.text('Change'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Unassign'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastAssignedMemberId, isNull);
-    expect(leadRepo.lastAssignCalled, isTrue);
-    expect(find.text('Unassigned'), findsOneWidget);
+    expect(find.text('Rep One'), findsOneWidget);
+    expect(find.text('Change'), findsNothing);
+    expect(find.text('Assign'), findsNothing);
+    expect(find.text('Unassign'), findsNothing);
+    expect(leadRepo.lastAssignCalled, isFalse);
   });
 
   testWidgets('a permission-denied assignment failure shows an error message, keeps the prior assignee', (tester) async {

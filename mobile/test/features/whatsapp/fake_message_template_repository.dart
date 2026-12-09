@@ -1,13 +1,8 @@
 import 'package:mobile/features/whatsapp/domain/entities/message_template.dart';
 import 'package:mobile/features/whatsapp/domain/repositories/message_template_repository.dart';
 
-MessageTemplate testTemplate({String id = 't1', String name = 'Follow-up', String body = 'Hi {{name}}'}) => MessageTemplate(
-      id: id,
-      name: name,
-      body: body,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+MessageTemplate testTemplate({String id = 't1', String name = 'Follow-up', String body = 'Hi {{name}}'}) =>
+    MessageTemplate(id: id, name: name, body: body, createdAt: DateTime.utc(2026, 1, 1), updatedAt: DateTime.utc(2026, 1, 1));
 
 class FakeMessageTemplateRepository implements MessageTemplateRepository {
   List<MessageTemplate> templatesToReturn = const [];
@@ -20,7 +15,6 @@ class FakeMessageTemplateRepository implements MessageTemplateRepository {
 
   MessageTemplate? updateResult;
   Object? updateError;
-
 
   @override
   Future<List<MessageTemplate>> listTemplates({required String accessToken, required String workspaceId}) async {
@@ -52,5 +46,4 @@ class FakeMessageTemplateRepository implements MessageTemplateRepository {
     if (updateError != null) throw updateError!;
     return updateResult ?? testTemplate(id: templateId, name: name ?? 'Follow-up', body: body ?? 'Hi {{name}}');
   }
-
 }

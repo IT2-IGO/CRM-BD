@@ -62,7 +62,11 @@ class _DefaultDialerScreenState extends ConsumerState<DefaultDialerScreen> with 
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-          FilledButton(key: const Key('default-dialer-open-settings'), onPressed: () => Navigator.of(context).pop(true), child: const Text('Open Default apps')),
+          FilledButton(
+            key: const Key('default-dialer-open-settings'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Open Default apps'),
+          ),
         ],
       ),
     );
@@ -94,7 +98,9 @@ class _DefaultDialerScreenState extends ConsumerState<DefaultDialerScreen> with 
                           children: [
                             const Icon(Icons.dialpad),
                             const SizedBox(width: AppSpacing.md),
-                            Expanded(child: Text('CRM Dialer', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                            Expanded(
+                              child: Text('CRM Dialer', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                            ),
                             Switch(
                               key: const Key('default-dialer-switch'),
                               value: on,
@@ -105,7 +111,11 @@ class _DefaultDialerScreenState extends ConsumerState<DefaultDialerScreen> with 
                         const SizedBox(height: AppSpacing.xs),
                         Row(
                           children: [
-                            Icon(on ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: on ? AppColors.success : AppColors.textDim),
+                            Icon(
+                              on ? Icons.check_circle : Icons.radio_button_unchecked,
+                              size: 18,
+                              color: on ? AppColors.success : AppColors.textDim,
+                            ),
                             const SizedBox(width: AppSpacing.xs),
                             Text(
                               on ? 'Default Phone App' : 'Not default',
@@ -116,11 +126,19 @@ class _DefaultDialerScreenState extends ConsumerState<DefaultDialerScreen> with 
                         ),
                         if (!state.status.available) ...[
                           const SizedBox(height: AppSpacing.sm),
-                          Text('This phone doesn\'t let apps become the Phone app.', key: const Key('default-dialer-unavailable'), style: dim),
+                          Text(
+                            'This phone doesn\'t let apps become the Phone app.',
+                            key: const Key('default-dialer-unavailable'),
+                            style: dim,
+                          ),
                         ],
                         if (state.message != null) ...[
                           const SizedBox(height: AppSpacing.sm),
-                          Text(state.message!, key: const Key('default-dialer-message'), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.warning)),
+                          Text(
+                            state.message!,
+                            key: const Key('default-dialer-message'),
+                            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.warning),
+                          ),
                         ],
                       ],
                     ),

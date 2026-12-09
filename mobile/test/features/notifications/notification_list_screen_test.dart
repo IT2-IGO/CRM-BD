@@ -21,13 +21,15 @@ Future<void> _pumpNotificationListScreen(
   required FakeNotificationRepository repository,
   List<GoRoute> extraRoutes = const [],
 }) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const NotificationListScreen()), ...extraRoutes],
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const NotificationListScreen()),
+      ...extraRoutes,
+    ],
   );
 
   await tester.pumpWidget(
@@ -75,14 +77,19 @@ void main() {
 
   testWidgets('tapping a notification with a resolvable target marks it read and navigates', (tester) async {
     final repo = FakeNotificationRepository()
-      ..itemsToReturn = [testNotification(id: 'notif-1', title: 'Lead assigned to you', relatedEntityType: 'lead', relatedEntityId: 'lead-1')]
+      ..itemsToReturn = [
+        testNotification(id: 'notif-1', title: 'Lead assigned to you', relatedEntityType: 'lead', relatedEntityId: 'lead-1'),
+      ]
       ..totalToReturn = 1;
 
     await _pumpNotificationListScreen(
       tester,
       repository: repo,
       extraRoutes: [
-        GoRoute(path: '/app/leads/lead-1', builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER'))),
+        GoRoute(
+          path: '/app/leads/lead-1',
+          builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')),
+        ),
       ],
     );
 
@@ -113,7 +120,9 @@ void main() {
 
   testWidgets('an already-read notification tap does not call markRead again', (tester) async {
     final repo = FakeNotificationRepository()
-      ..itemsToReturn = [testNotification(id: 'notif-1', title: 'Already read', isRead: true, relatedEntityType: null, relatedEntityId: null)]
+      ..itemsToReturn = [
+        testNotification(id: 'notif-1', title: 'Already read', isRead: true, relatedEntityType: null, relatedEntityId: null),
+      ]
       ..totalToReturn = 1;
 
     await _pumpNotificationListScreen(tester, repository: repo);

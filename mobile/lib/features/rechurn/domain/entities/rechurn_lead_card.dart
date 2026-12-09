@@ -21,20 +21,17 @@ class RechurnLeadCard {
   });
 
   factory RechurnLeadCard.fromJson(Map<String, dynamic> json) => RechurnLeadCard(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        phone: json['phone'] as String?,
-        email: json['email'] as String?,
-        priority: json['priority'] as String? ?? 'medium',
-        status: json['status'] != null ? LeadStatus.fromJson(json['status'] as Map<String, dynamic>) : null,
-        assignedMember:
-            json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
-        isCustomer: json['is_customer'] as bool? ?? false,
-        lastActivityAt: DateTime.parse(json['last_activity_at'] as String),
-        nextFollowUp: json['next_follow_up'] != null
-            ? RechurnNextFollowUp.fromJson(json['next_follow_up'] as Map<String, dynamic>)
-            : null,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    phone: json['phone'] as String?,
+    email: json['email'] as String?,
+    priority: json['priority'] as String? ?? 'medium',
+    status: json['status'] != null ? LeadStatus.fromJson(json['status'] as Map<String, dynamic>) : null,
+    assignedMember: json['assigned_member'] != null ? MemberSummary.fromJson(json['assigned_member'] as Map<String, dynamic>) : null,
+    isCustomer: json['is_customer'] as bool? ?? false,
+    lastActivityAt: DateTime.parse(json['last_activity_at'] as String),
+    nextFollowUp: json['next_follow_up'] != null ? RechurnNextFollowUp.fromJson(json['next_follow_up'] as Map<String, dynamic>) : null,
+  );
 
   final String id;
   final String name;
@@ -51,15 +48,15 @@ class RechurnLeadCard {
   /// inline "Update status" action) — mirrors `Lead.copyWithTags`'s
   /// shape, so the queue row updates without a full re-fetch.
   RechurnLeadCard copyWithStatus(LeadStatus newStatus) => RechurnLeadCard(
-        id: id,
-        name: name,
-        phone: phone,
-        email: email,
-        priority: priority,
-        status: newStatus,
-        assignedMember: assignedMember,
-        isCustomer: isCustomer,
-        lastActivityAt: lastActivityAt,
-        nextFollowUp: nextFollowUp,
-      );
+    id: id,
+    name: name,
+    phone: phone,
+    email: email,
+    priority: priority,
+    status: newStatus,
+    assignedMember: assignedMember,
+    isCustomer: isCustomer,
+    lastActivityAt: lastActivityAt,
+    nextFollowUp: nextFollowUp,
+  );
 }

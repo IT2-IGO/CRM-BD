@@ -18,14 +18,7 @@ import '../providers/leads_providers.dart';
 ///
 /// Both are disabled when the lead has no phone number.
 class LeadContactActions extends ConsumerWidget {
-  const LeadContactActions({
-    super.key,
-    required this.phone,
-    this.leadId,
-    this.leadName,
-    this.isCustomer = false,
-    this.compact = false,
-  });
+  const LeadContactActions({super.key, required this.phone, this.leadId, this.leadName, this.isCustomer = false, this.compact = false});
 
   final String? phone;
 
@@ -73,7 +66,9 @@ class LeadContactActions extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final normalized = normalizePhoneForWhatsApp(phone, defaultCountryCode: AppConstants.defaultPhoneCountryCode);
     if (!normalized.isValid) {
-      messenger.showSnackBar(const SnackBar(content: Text('This number cannot be opened in WhatsApp. Save it with its country code, e.g. +91…')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('This number cannot be opened in WhatsApp. Save it with its country code, e.g. +91…')),
+      );
       return;
     }
     _expectOutcome(ref);
@@ -114,10 +109,21 @@ class LeadContactActions extends ConsumerWidget {
 /// The right end of a lead/customer list row's name line: the compact call / WhatsApp-call buttons,
 /// then the status chip (if any). Shared by the Allocations and Customers lists.
 class LeadRowTrailing extends StatelessWidget {
-  const LeadRowTrailing({super.key, required this.phone, required this.chip, this.leadId, this.leadName, this.isCustomer = false});
+  const LeadRowTrailing({
+    super.key,
+    required this.phone,
+    required this.chip,
+    this.leadId,
+    this.leadName,
+    this.isCustomer = false,
+    this.statusNote,
+  });
 
   final String? phone;
   final Widget? chip;
+
+  /// A line of text under the status chip: the Status the member picked after the last call.
+  final String? statusNote;
   final String? leadId;
   final String? leadName;
   final bool isCustomer;
@@ -128,7 +134,40 @@ class LeadRowTrailing extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         LeadContactActions(phone: phone, leadId: leadId, leadName: leadName, isCustomer: isCustomer, compact: true),
-        if (chip != null) ...[const SizedBox(width: 8), chip!],
+        if (chip != null) ...[
+          const SizedBox(width: 8),
+          if (statusNote == null || statusNote!.isEmpty)
+            chip!
+          else
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                chip!,
+                const SizedBox(height: 4),
+                // Highlighted in green so the outcome of the call stands out from the lead's stage chip.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: Container(
+                    key: const Key('lead-row-status-note'),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppColors.success.withValues(alpha: 0.5)),
+                    ),
+                    child: Text(
+                      statusNote!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700, color: const Color(0xFF166534)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
       ],
     );
   }
@@ -161,7 +200,14 @@ class _WhatsAppCallGlyph extends StatelessWidget {
 }
 
 class _RoundAction extends StatelessWidget {
-  const _RoundAction({super.key, required this.tooltip, required this.size, required this.background, required this.onPressed, required this.child});
+  const _RoundAction({
+    super.key,
+    required this.tooltip,
+    required this.size,
+    required this.background,
+    required this.onPressed,
+    required this.child,
+  });
 
   final String tooltip;
   final double size;
@@ -181,7 +227,11 @@ class _RoundAction extends StatelessWidget {
           onTap: onPressed,
           child: Tooltip(
             message: tooltip,
-            child: SizedBox(width: size, height: size, child: Center(child: child)),
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Center(child: child),
+            ),
           ),
         ),
       ),

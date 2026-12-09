@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateTimeRange;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/errors/app_exception.dart';
 import 'package:mobile/features/pipeline/domain/entities/pipeline_state.dart';
@@ -12,7 +13,10 @@ void main() {
     test('loads and groups columns on workspace selection', () async {
       final repo = FakePipelineRepository()
         ..columnsToReturn = [
-          testPipelineColumn(status: testLeadStatus(id: 's1', name: 'New'), leads: [testPipelineLeadCard(id: 'lead-1')]),
+          testPipelineColumn(
+            status: testLeadStatus(id: 's1', name: 'New'),
+            leads: [testPipelineLeadCard(id: 'lead-1')],
+          ),
         ];
       final container = await buildPipelineTestContainer(pipelineRepository: repo);
       addTearDown(container.dispose);
@@ -24,6 +28,27 @@ void main() {
       expect(state.columns, hasLength(1));
       expect(state.columns.first.status.name, 'New');
       expect(state.columns.first.leads.first.id, 'lead-1');
+    });
+
+    test('a custom date range reloads the board with both dates, and clearing it drops them', () async {
+      final repo = FakePipelineRepository()
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard(id: 'lead-1')]),
+        ];
+      final container = await buildPipelineTestContainer(pipelineRepository: repo);
+      addTearDown(container.dispose);
+      addTearDown(keepAlive(container, pipelineControllerProvider).close);
+      await waitUntil(() => container.read(pipelineControllerProvider).status == PipelineStatus.success);
+
+      container
+          .read(pipelineControllerProvider.notifier)
+          .setDateRange(DateTimeRange(start: DateTime(2026, 12, 7), end: DateTime(2026, 12, 8)));
+      await waitUntil(() => repo.lastDateFrom == '2026-12-07');
+      expect(repo.lastDateTo, '2026-12-08');
+
+      container.read(pipelineControllerProvider.notifier).setDateRange(null);
+      await waitUntil(() => repo.lastDateFrom == null);
+      expect(container.read(pipelineControllerProvider).dateRange, isNull);
     });
 
     test('columns with no leads at all land in the empty state', () async {
@@ -55,7 +80,10 @@ void main() {
     });
 
     test('updateSearch debounces then refreshes with the new query', () async {
-      final repo = FakePipelineRepository()..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard()])];
+      final repo = FakePipelineRepository()
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard()]),
+        ];
       final container = await buildPipelineTestContainer(pipelineRepository: repo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, pipelineControllerProvider).close);
@@ -68,7 +96,10 @@ void main() {
     });
 
     test('changeStatus calls the repository and refreshes on success', () async {
-      final repo = FakePipelineRepository()..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard()])];
+      final repo = FakePipelineRepository()
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard()]),
+        ];
       final container = await buildPipelineTestContainer(pipelineRepository: repo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, pipelineControllerProvider).close);
@@ -84,7 +115,9 @@ void main() {
 
     test('changeStatus surfaces a failure message and returns false without a duplicate write', () async {
       final repo = FakePipelineRepository()
-        ..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard()])]
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard()]),
+        ]
         ..changeStatusError = const ValidationException('Selected status does not belong to this workspace.');
       final container = await buildPipelineTestContainer(pipelineRepository: repo);
       addTearDown(container.dispose);

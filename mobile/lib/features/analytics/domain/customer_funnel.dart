@@ -23,12 +23,7 @@ class FunnelStage {
 
 const _stageOrder = ['start', 'in_progress', 'closed_won', 'closed_lost'];
 
-const _stageLabels = {
-  'start': 'Start',
-  'in_progress': 'In progress',
-  'closed_won': 'Won',
-  'closed_lost': 'Lost',
-};
+const _stageLabels = {'start': 'Start', 'in_progress': 'In progress', 'closed_won': 'Won', 'closed_lost': 'Lost'};
 
 /// Groups per-status lead counts into the funnel the Customer Analytics
 /// screen draws: stages in pipeline order, statuses within a stage in the
@@ -43,10 +38,7 @@ List<FunnelStage> buildCustomerFunnel(Iterable<({LeadStatus status, int count})>
 
   // A stage value outside the known four (a future backend addition)
   // still renders, after the known ones, instead of silently vanishing.
-  final stages = [
-    ..._stageOrder,
-    ...byStage.keys.where((s) => !_stageOrder.contains(s)),
-  ];
+  final stages = [..._stageOrder, ...byStage.keys.where((s) => !_stageOrder.contains(s))];
 
   return [
     for (final stage in stages)

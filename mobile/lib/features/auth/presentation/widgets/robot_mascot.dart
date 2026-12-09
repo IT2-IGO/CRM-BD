@@ -12,13 +12,7 @@ import 'mascot_state.dart';
 /// - Celebration bounce on login success
 /// - Head shake with concerned expression on login failure
 class RobotMascot extends StatefulWidget {
-  const RobotMascot({
-    super.key,
-    required this.state,
-    this.width = 160,
-    this.height = 160,
-    this.onErrorCompleted,
-  });
+  const RobotMascot({super.key, required this.state, this.width = 160, this.height = 160, this.onErrorCompleted});
 
   final MascotState state;
   final double width;
@@ -43,29 +37,18 @@ class _RobotMascotState extends State<RobotMascot> with TickerProviderStateMixin
   void initState() {
     super.initState();
 
-    _idleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3200),
-    )..repeat();
+    _idleController = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
 
-    _coverEyesController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 350),
-    );
+    _coverEyesController = AnimationController(vsync: this, duration: const Duration(milliseconds: 350));
 
-    _errorShakeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..addStatusListener((status) {
+    _errorShakeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+      ..addStatusListener((status) {
         if (status == AnimationStatus.completed) {
           widget.onErrorCompleted?.call();
         }
       });
 
-    _successBounceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
+    _successBounceController = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
 
     _applyState(widget.state, isInit: true);
   }
@@ -116,12 +99,7 @@ class _RobotMascotState extends State<RobotMascot> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([
-        _idleController,
-        _coverEyesController,
-        _errorShakeController,
-        _successBounceController,
-      ]),
+      animation: Listenable.merge([_idleController, _coverEyesController, _errorShakeController, _successBounceController]),
       builder: (context, child) {
         final idleVal = _idleController.value;
         final coverProgress = CurvedAnimation(
@@ -153,8 +131,7 @@ class _RobotMascotState extends State<RobotMascot> with TickerProviderStateMixin
 
         // Blink calculation
         final now = DateTime.now();
-        if (widget.state != MascotState.passwordFocus &&
-            now.difference(_lastBlink).inMilliseconds > 3600) {
+        if (widget.state != MascotState.passwordFocus && now.difference(_lastBlink).inMilliseconds > 3600) {
           _lastBlink = now;
           _blinkValue = 1.0;
         } else if (_blinkValue > 0.0) {
@@ -223,14 +200,7 @@ class _RobotPainter extends CustomPainter {
     final shadowPaint = Paint()
       ..color = const Color(0x221D4ED8)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: const Offset(80, 148),
-        width: 86 - bounceY * 0.5,
-        height: 14 - bounceY * 0.2,
-      ),
-      shadowPaint,
-    );
+    canvas.drawOval(Rect.fromCenter(center: const Offset(80, 148), width: 86 - bounceY * 0.5, height: 14 - bounceY * 0.2), shadowPaint);
 
     // 2. Torso (Body)
     final bodyCenterY = 118.0 + totalYOffset;
@@ -284,8 +254,8 @@ class _RobotPainter extends CustomPainter {
       ..color = (state == MascotState.error)
           ? const Color(0x66EF4444)
           : (state == MascotState.success)
-              ? const Color(0x6610B981)
-              : const Color(0x6638BDF8)
+          ? const Color(0x6610B981)
+          : const Color(0x6638BDF8)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
     canvas.drawCircle(const Offset(0, -20), 8, glowPaint);
 
@@ -293,8 +263,8 @@ class _RobotPainter extends CustomPainter {
       ..color = (state == MascotState.error)
           ? const Color(0xFFEF4444)
           : (state == MascotState.success)
-              ? const Color(0xFF10B981)
-              : const Color(0xFF38BDF8);
+          ? const Color(0xFF10B981)
+          : const Color(0xFF38BDF8);
     canvas.drawCircle(const Offset(0, -20), 5.5, tipPaint);
     canvas.restore();
 
@@ -367,8 +337,8 @@ class _RobotPainter extends CustomPainter {
     final eyeColor = (state == MascotState.error)
         ? const Color(0xFFF87171)
         : (state == MascotState.success)
-            ? const Color(0xFF34D399)
-            : const Color(0xFF38BDF8);
+        ? const Color(0xFF34D399)
+        : const Color(0xFF38BDF8);
 
     final eyePaint = Paint()
       ..color = eyeColor
@@ -387,13 +357,7 @@ class _RobotPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = eyeColor;
 
-      canvas.drawArc(
-        Rect.fromCenter(center: Offset(leftEyeX, eyeY), width: 14, height: 12),
-        math.pi * 1.1,
-        math.pi * 0.8,
-        false,
-        happyEye,
-      );
+      canvas.drawArc(Rect.fromCenter(center: Offset(leftEyeX, eyeY), width: 14, height: 12), math.pi * 1.1, math.pi * 0.8, false, happyEye);
       canvas.drawArc(
         Rect.fromCenter(center: Offset(rightEyeX, eyeY), width: 14, height: 12),
         math.pi * 1.1,
@@ -410,37 +374,18 @@ class _RobotPainter extends CustomPainter {
         ..color = eyeColor;
 
       // > < shape or sloped bars
-      canvas.drawLine(
-        Offset(leftEyeX - 6, eyeY - 4),
-        Offset(leftEyeX + 6, eyeY + 4),
-        errorEye,
-      );
-      canvas.drawLine(
-        Offset(leftEyeX - 6, eyeY + 4),
-        Offset(leftEyeX + 6, eyeY - 4),
-        errorEye,
-      );
+      canvas.drawLine(Offset(leftEyeX - 6, eyeY - 4), Offset(leftEyeX + 6, eyeY + 4), errorEye);
+      canvas.drawLine(Offset(leftEyeX - 6, eyeY + 4), Offset(leftEyeX + 6, eyeY - 4), errorEye);
 
-      canvas.drawLine(
-        Offset(rightEyeX - 6, eyeY - 4),
-        Offset(rightEyeX + 6, eyeY + 4),
-        errorEye,
-      );
-      canvas.drawLine(
-        Offset(rightEyeX - 6, eyeY + 4),
-        Offset(rightEyeX + 6, eyeY - 4),
-        errorEye,
-      );
+      canvas.drawLine(Offset(rightEyeX - 6, eyeY - 4), Offset(rightEyeX + 6, eyeY + 4), errorEye);
+      canvas.drawLine(Offset(rightEyeX - 6, eyeY + 4), Offset(rightEyeX + 6, eyeY - 4), errorEye);
     } else {
       // Normal friendly oval / capsule eyes
       canvas.save();
       canvas.translate(leftEyeX, eyeY);
       canvas.scale(1.0, eyeScaleY);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: 12, height: 16),
-          const Radius.circular(6),
-        ),
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: 12, height: 16), const Radius.circular(6)),
         eyePaint,
       );
       // Small eye specular highlight
@@ -453,10 +398,7 @@ class _RobotPainter extends CustomPainter {
       canvas.translate(rightEyeX, eyeY);
       canvas.scale(1.0, eyeScaleY);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: 12, height: 16),
-          const Radius.circular(6),
-        ),
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: 12, height: 16), const Radius.circular(6)),
         eyePaint,
       );
       if (eyeScaleY > 0.6) {
@@ -484,13 +426,7 @@ class _RobotPainter extends CustomPainter {
       );
     } else if (state == MascotState.emailFocus) {
       // Cheerful smile
-      canvas.drawArc(
-        Rect.fromCenter(center: Offset(headCenterX, mouthY - 1), width: 14, height: 8),
-        0.2,
-        math.pi * 0.7,
-        false,
-        mouthPaint,
-      );
+      canvas.drawArc(Rect.fromCenter(center: Offset(headCenterX, mouthY - 1), width: 14, height: 8), 0.2, math.pi * 0.7, false, mouthPaint);
     } else if (state == MascotState.passwordFocus || coverProgress > 0.5) {
       // Cute small 'o' mouth (shy peek)
       canvas.drawCircle(Offset(headCenterX, mouthY), 3.0, mouthPaint);
@@ -505,11 +441,7 @@ class _RobotPainter extends CustomPainter {
       );
     } else {
       // Neutral gentle friendly curve
-      canvas.drawLine(
-        Offset(headCenterX - 5, mouthY),
-        Offset(headCenterX + 5, mouthY),
-        mouthPaint,
-      );
+      canvas.drawLine(Offset(headCenterX - 5, mouthY), Offset(headCenterX + 5, mouthY), mouthPaint);
     }
 
     // 4. Arms & Hands
@@ -561,9 +493,7 @@ class _RobotPainter extends CustomPainter {
     // Success: raised hand
     final leftSuccessHand = Offset(centerX - 46, headCenterY - 18);
 
-    final leftTargetHand = isSuccess
-        ? leftSuccessHand
-        : Offset.lerp(leftRestHand, leftCoverHand, coverProgress)!;
+    final leftTargetHand = isSuccess ? leftSuccessHand : Offset.lerp(leftRestHand, leftCoverHand, coverProgress)!;
 
     // Draw Left Arm
     _drawMechanicalArm(
@@ -655,16 +585,8 @@ class _RobotPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..color = const Color(0xFF94A3B8);
-    canvas.drawLine(
-      Offset(hand.dx - 4, hand.dy - 3),
-      Offset(hand.dx + 4, hand.dy - 3),
-      fingerPaint,
-    );
-    canvas.drawLine(
-      Offset(hand.dx - 4, hand.dy + 2),
-      Offset(hand.dx + 4, hand.dy + 2),
-      fingerPaint,
-    );
+    canvas.drawLine(Offset(hand.dx - 4, hand.dy - 3), Offset(hand.dx + 4, hand.dy - 3), fingerPaint);
+    canvas.drawLine(Offset(hand.dx - 4, hand.dy + 2), Offset(hand.dx + 4, hand.dy + 2), fingerPaint);
   }
 
   @override

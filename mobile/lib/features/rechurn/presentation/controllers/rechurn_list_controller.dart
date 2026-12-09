@@ -87,18 +87,18 @@ class RechurnListController extends StateNotifier<RechurnListState> with Realtim
   }
 
   Future<RechurnPage> _fetch(LeadRequestContext context, {required int offset}) => _repository.getQueue(
-        accessToken: context.accessToken,
-        workspaceId: context.workspaceId,
-        segment: state.filters.segment,
-        inactiveDays: state.filters.inactiveDays,
-        assignedMemberId: state.filters.assignedMemberId,
-        priority: state.filters.priority,
-        statusId: state.filters.statusId,
-        sourceId: state.filters.sourceId,
-        search: state.searchQuery.isEmpty ? null : state.searchQuery,
-        limit: state.limit,
-        offset: offset,
-      );
+    accessToken: context.accessToken,
+    workspaceId: context.workspaceId,
+    segment: state.filters.segment,
+    inactiveDays: state.filters.inactiveDays,
+    assignedMemberId: state.filters.assignedMemberId,
+    priority: state.filters.priority,
+    statusId: state.filters.statusId,
+    sourceId: state.filters.sourceId,
+    search: state.searchQuery.isEmpty ? null : state.searchQuery,
+    limit: state.limit,
+    offset: offset,
+  );
 
   void updateSearch(String query) {
     state = state.copyWith(searchQuery: query);

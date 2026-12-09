@@ -95,13 +95,13 @@ class AppSettings {
   }
 
   String toJsonString() => jsonEncode({
-        'default_screen': defaultScreen.name,
-        'note_dialog_mode': noteDialogMode.name,
-        'theme': theme.name,
-        'logging_enabled': loggingEnabled,
-        'app_lock_enabled': appLockEnabled,
-        'not_sync_hours': notSyncHours,
-      });
+    'default_screen': defaultScreen.name,
+    'note_dialog_mode': noteDialogMode.name,
+    'theme': theme.name,
+    'logging_enabled': loggingEnabled,
+    'app_lock_enabled': appLockEnabled,
+    'not_sync_hours': notSyncHours,
+  });
 
   /// Tolerant on purpose: a missing, corrupt or older-version value falls back to the default for
   /// that field instead of throwing, so a bad save can never stop the app opening.

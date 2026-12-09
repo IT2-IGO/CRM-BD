@@ -10,21 +10,21 @@ CallTrendBucket _bucket(DateTime local, {int calls = 0, int unique = 0, int talk
     CallTrendBucket(start: local.toUtc(), calls: calls, uniqueLeads: unique, talkTimeSeconds: talk);
 
 CallTrends _hourly() => CallTrends(
-      granularity: CallTrendGranularity.hour,
-      buckets: [for (var h = 0; h < 24; h++) _bucket(DateTime(2026, 9, 24, h))],
-      totalCalls: 0,
-      uniqueLeads: 0,
-      totalTalkTimeSeconds: 0,
-    );
+  granularity: CallTrendGranularity.hour,
+  buckets: [for (var h = 0; h < 24; h++) _bucket(DateTime(2026, 9, 24, h))],
+  totalCalls: 0,
+  uniqueLeads: 0,
+  totalTalkTimeSeconds: 0,
+);
 
 CallTrends _daily(int days) => CallTrends(
-      granularity: CallTrendGranularity.day,
-      // 21 Sep 2026 is a Monday.
-      buckets: [for (var d = 0; d < days; d++) _bucket(DateTime(2026, 9, 21 + d))],
-      totalCalls: 0,
-      uniqueLeads: 0,
-      totalTalkTimeSeconds: 0,
-    );
+  granularity: CallTrendGranularity.day,
+  // 21 Sep 2026 is a Monday.
+  buckets: [for (var d = 0; d < days; d++) _bucket(DateTime(2026, 9, 21 + d))],
+  totalCalls: 0,
+  uniqueLeads: 0,
+  totalTalkTimeSeconds: 0,
+);
 
 void main() {
   group('trendAxisLabels', () {
@@ -85,10 +85,7 @@ void main() {
     test('has a header and one line per bucket, in local time', () {
       final trends = CallTrends(
         granularity: CallTrendGranularity.hour,
-        buckets: [
-          _bucket(DateTime(2026, 9, 24, 8), calls: 3, unique: 2, talk: 190),
-          _bucket(DateTime(2026, 9, 24, 9)),
-        ],
+        buckets: [_bucket(DateTime(2026, 9, 24, 8), calls: 3, unique: 2, talk: 190), _bucket(DateTime(2026, 9, 24, 9))],
         totalCalls: 3,
         uniqueLeads: 2,
         totalTalkTimeSeconds: 190,

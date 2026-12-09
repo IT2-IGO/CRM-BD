@@ -22,9 +22,7 @@ void main() {
     });
 
     test('connection failure (no response) -> BackendMeNetworkError', () {
-      final result = mapDioExceptionToMeResult(
-        _withStatus(null, type: DioExceptionType.connectionError),
-      );
+      final result = mapDioExceptionToMeResult(_withStatus(null, type: DioExceptionType.connectionError));
       expect(result, isA<BackendMeNetworkError>());
     });
 

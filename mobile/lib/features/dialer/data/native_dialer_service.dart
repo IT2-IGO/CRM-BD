@@ -130,7 +130,9 @@ class MethodChannelNativeDialerService implements NativeDialerService {
     if (!_supported) return;
     try {
       await _channel.invokeMethod<bool>('updateLeadCache', {
-        'leads': [for (final l in leads) {'name': l.name, 'phone': l.phone, 'status': l.status}],
+        'leads': [
+          for (final l in leads) {'name': l.name, 'phone': l.phone, 'status': l.status},
+        ],
       });
     } on Exception {
       // The call screen then shows just the number.

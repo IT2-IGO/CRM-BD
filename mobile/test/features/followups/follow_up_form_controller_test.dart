@@ -15,10 +15,9 @@ void main() {
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, followUpFormControllerProvider).close);
 
-      await container.read(followUpFormControllerProvider.notifier).create(
-            'l1',
-            FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call', notes: 'Confirm budget'),
-          );
+      await container
+          .read(followUpFormControllerProvider.notifier)
+          .create('l1', FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call', notes: 'Confirm budget'));
 
       expect(repo.lastCreateLeadId, 'l1');
       expect(container.read(followUpFormControllerProvider).status, FollowUpFormStatus.success);
@@ -30,10 +29,9 @@ void main() {
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, followUpFormControllerProvider).close);
 
-      await container.read(followUpFormControllerProvider.notifier).create(
-            'l1',
-            FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call'),
-          );
+      await container
+          .read(followUpFormControllerProvider.notifier)
+          .create('l1', FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call'));
 
       expect(container.read(followUpFormControllerProvider).status, FollowUpFormStatus.error);
       expect(container.read(followUpFormControllerProvider).errorMessage, 'type must be one of the supported types.');
@@ -45,10 +43,9 @@ void main() {
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, followUpFormControllerProvider).close);
 
-      await container.read(followUpFormControllerProvider.notifier).update(
-            'fu-1',
-            FollowUpDraft(dueAt: DateTime.utc(2026, 3, 1, 10), type: 'meeting', status: 'completed'),
-          );
+      await container
+          .read(followUpFormControllerProvider.notifier)
+          .update('fu-1', FollowUpDraft(dueAt: DateTime.utc(2026, 3, 1, 10), type: 'meeting', status: 'completed'));
 
       expect(repo.lastUpdateFollowUpId, 'fu-1');
       expect(repo.lastUpdateDraft?.status, 'completed');
@@ -63,10 +60,9 @@ void main() {
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, followUpFormControllerProvider).close);
 
-      await container.read(followUpFormControllerProvider.notifier).update(
-            'fu-1',
-            FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call'),
-          );
+      await container
+          .read(followUpFormControllerProvider.notifier)
+          .update('fu-1', FollowUpDraft(dueAt: DateTime.utc(2026, 2, 1, 9), type: 'call'));
 
       expect(container.read(followUpFormControllerProvider).status, FollowUpFormStatus.error);
       expect(container.read(followUpFormControllerProvider).errorMessage, 'Missing permission: followups.update');

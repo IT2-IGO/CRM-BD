@@ -21,13 +21,17 @@ Future<void> _pumpConversationDetailScreen(
   required FakeMessagingRepository repository,
   String conversationId = 'conv-1',
 }) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => ConversationDetailScreen(conversationId: conversationId))],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => ConversationDetailScreen(conversationId: conversationId),
+      ),
+    ],
   );
 
   await tester.pumpWidget(
@@ -49,7 +53,11 @@ void main() {
   testWidgets('renders message history with sender and body', (tester) async {
     final repo = FakeMessagingRepository()
       ..messagesToReturn = [
-        testMessage(id: 'msg-1', senderMember: const MemberSummary(id: 'other', fullName: 'Jamie Rep'), body: 'Hi there!'),
+        testMessage(
+          id: 'msg-1',
+          senderMember: const MemberSummary(id: 'other', fullName: 'Jamie Rep'),
+          body: 'Hi there!',
+        ),
       ]
       ..messagesTotalToReturn = 1;
 
@@ -72,7 +80,11 @@ void main() {
     // current member id — a message sent by 'm1' is "mine".
     final repo = FakeMessagingRepository()
       ..messagesToReturn = [
-        testMessage(id: 'msg-1', senderMember: const MemberSummary(id: 'm1', fullName: 'Me'), body: 'My own message'),
+        testMessage(
+          id: 'msg-1',
+          senderMember: const MemberSummary(id: 'm1', fullName: 'Me'),
+          body: 'My own message',
+        ),
       ]
       ..messagesTotalToReturn = 1;
 

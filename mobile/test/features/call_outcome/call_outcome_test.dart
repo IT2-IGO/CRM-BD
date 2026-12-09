@@ -32,58 +32,74 @@ import '../workspace/fake_workspace_repository.dart';
 import '../dialer/fake_native_dialer_service.dart';
 
 const _statusNew = LeadStatus(id: 's-new', name: 'New', code: 'new', sortOrder: 10, stage: 'start', isDefault: true);
-const _statusFollowUp = LeadStatus(id: 's-follow', name: 'Follow Up', code: 'follow_up', sortOrder: 20, stage: 'in_progress', isDefault: false);
-const _statusConverted = LeadStatus(id: 's-conv', name: 'Converted', code: 'converted', sortOrder: 30, stage: 'closed_won', isDefault: false);
+const _statusFollowUp = LeadStatus(
+  id: 's-follow',
+  name: 'Follow Up',
+  code: 'follow_up',
+  sortOrder: 20,
+  stage: 'in_progress',
+  isDefault: false,
+);
+const _statusConverted = LeadStatus(
+  id: 's-conv',
+  name: 'Converted',
+  code: 'converted',
+  sortOrder: 30,
+  stage: 'closed_won',
+  isDefault: false,
+);
 
 CustomField _interestedIn({List<CustomFieldOption>? options}) => CustomField(
-      id: 'cf1',
-      name: 'Interested In',
-      code: 'interested_in',
-      fieldType: 'options',
-      options: options ??
-          const [
-            CustomFieldOption(code: 'nursery', label: 'Nursery', sortOrder: 1),
-            CustomFieldOption(code: 'polyhouse', label: 'Polyhouse', sortOrder: 2),
-            CustomFieldOption(code: 'joint_venture', label: 'Joint venture', sortOrder: 3),
-          ],
-      autoFill: true,
-      isFilterable: false,
-      isReadonly: false,
-      isMandatory: false,
-      sortOrder: 0,
-    );
+  id: 'cf1',
+  name: 'Interested In',
+  code: 'interested_in',
+  fieldType: 'options',
+  options:
+      options ??
+      const [
+        CustomFieldOption(code: 'nursery', label: 'Nursery', sortOrder: 1),
+        CustomFieldOption(code: 'polyhouse', label: 'Polyhouse', sortOrder: 2),
+        CustomFieldOption(code: 'joint_venture', label: 'Joint venture', sortOrder: 3),
+      ],
+  autoFill: true,
+  isFilterable: false,
+  isReadonly: false,
+  isMandatory: false,
+  sortOrder: 0,
+);
 
 CustomField _statusField() => const CustomField(
-      id: 'cf2',
-      name: 'Status',
-      code: 'status',
-      fieldType: 'options',
-      options: [
-        CustomFieldOption(code: 'interested', label: 'Interested', sortOrder: 1),
-        CustomFieldOption(code: 'not_interested', label: 'Not Interested', sortOrder: 2),
-      ],
-      autoFill: true,
-      isFilterable: false,
-      isReadonly: false,
-      isMandatory: false,
-      sortOrder: 1,
-    );
+  id: 'cf2',
+  name: 'Status',
+  code: 'status',
+  fieldType: 'options',
+  options: [
+    CustomFieldOption(code: 'interested', label: 'Interested', sortOrder: 1),
+    CustomFieldOption(code: 'not_interested', label: 'Not Interested', sortOrder: 2),
+    CustomFieldOption(code: 'language', label: 'Language', sortOrder: 3),
+  ],
+  autoFill: true,
+  isFilterable: false,
+  isReadonly: false,
+  isMandatory: false,
+  sortOrder: 1,
+);
 
 CustomField _field(String code, String name, String type, {bool mandatory = false, int order = 5}) => CustomField(
-      id: 'cf-$code',
-      name: name,
-      code: code,
-      fieldType: type,
-      options: const [
-        CustomFieldOption(code: 'a', label: 'Alpha', sortOrder: 1),
-        CustomFieldOption(code: 'b', label: 'Beta', sortOrder: 2),
-      ],
-      autoFill: true,
-      isFilterable: false,
-      isReadonly: false,
-      isMandatory: mandatory,
-      sortOrder: order,
-    );
+  id: 'cf-$code',
+  name: name,
+  code: code,
+  fieldType: type,
+  options: const [
+    CustomFieldOption(code: 'a', label: 'Alpha', sortOrder: 1),
+    CustomFieldOption(code: 'b', label: 'Beta', sortOrder: 2),
+  ],
+  autoFill: true,
+  isFilterable: false,
+  isReadonly: false,
+  isMandatory: mandatory,
+  sortOrder: order,
+);
 
 class _FakeCustomFieldRepository implements CustomFieldRepository {
   List<CustomField> fields = [];
@@ -108,17 +124,17 @@ class _RecordingLauncher implements ExternalUrlLauncher {
 }
 
 Lead _lead({LeadStatus? status, Map<String, dynamic> customFields = const {}}) => Lead(
-      id: 'l1',
-      workspaceId: 'w1',
-      name: 'Suguna',
-      phone: '8925958929',
-      priority: 'high',
-      isCustomer: false,
-      status: status,
-      customFields: customFields,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+  id: 'l1',
+  workspaceId: 'w1',
+  name: 'Suguna',
+  phone: '8925958929',
+  priority: 'high',
+  isCustomer: false,
+  status: status,
+  customFields: customFields,
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
 
 class _Harness {
   _Harness(this.container, this.leads, this.fields, this.launcher);
@@ -137,7 +153,8 @@ Future<_Harness> _pumpApp(WidgetTester tester, {FakeLeadRepository? leads, List<
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final leadRepo = leads ??
+  final leadRepo =
+      leads ??
       (FakeLeadRepository()
         ..leadToReturn = _lead(status: _statusNew)
         ..statusesToReturn = [_statusNew, _statusFollowUp, _statusConverted]);
@@ -173,7 +190,9 @@ Future<_Harness> _pumpApp(WidgetTester tester, {FakeLeadRepository? leads, List<
       GoRoute(
         path: '/',
         builder: (context, state) => const Scaffold(
-          body: Center(child: LeadContactActions(phone: '8925958929', leadId: 'l1', leadName: 'Suguna')),
+          body: Center(
+            child: LeadContactActions(phone: '8925958929', leadId: 'l1', leadName: 'Suguna'),
+          ),
         ),
       ),
     ],
@@ -181,7 +200,10 @@ Future<_Harness> _pumpApp(WidgetTester tester, {FakeLeadRepository? leads, List<
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(routerConfig: router, builder: (context, child) => CallOutcomeListener(child: child ?? const SizedBox.shrink())),
+      child: MaterialApp.router(
+        routerConfig: router,
+        builder: (context, child) => CallOutcomeListener(child: child ?? const SizedBox.shrink()),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -208,8 +230,16 @@ void main() {
 
     test('finds it by its name too, ignoring case and spaces', () {
       final field = CustomField(
-        id: 'x', name: '  interested IN ', code: 'project_type', fieldType: 'options', options: const [],
-        autoFill: true, isFilterable: false, isReadonly: false, isMandatory: false, sortOrder: 0,
+        id: 'x',
+        name: '  interested IN ',
+        code: 'project_type',
+        fieldType: 'options',
+        options: const [],
+        autoFill: true,
+        isFilterable: false,
+        isReadonly: false,
+        isMandatory: false,
+        sortOrder: 0,
       );
       expect(findInterestedInField([field])?.code, 'project_type');
     });
@@ -217,8 +247,15 @@ void main() {
     test('is null when the admin has not created it, or it is not a single-choice field', () {
       expect(findInterestedInField(const []), isNull);
       final text = CustomField(
-        id: 'x', name: 'Interested In', code: 'interested_in', fieldType: 'text',
-        autoFill: true, isFilterable: false, isReadonly: false, isMandatory: false, sortOrder: 0,
+        id: 'x',
+        name: 'Interested In',
+        code: 'interested_in',
+        fieldType: 'text',
+        autoFill: true,
+        isFilterable: false,
+        isReadonly: false,
+        isMandatory: false,
+        sortOrder: 0,
       );
       expect(findInterestedInField([text]), isNull);
     });
@@ -272,7 +309,11 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: h.container,
-          child: const MaterialApp(home: Scaffold(body: Center(child: LeadContactActions(phone: '8925958929')))),
+          child: const MaterialApp(
+            home: Scaffold(
+              body: Center(child: LeadContactActions(phone: '8925958929')),
+            ),
+          ),
         ),
       );
 
@@ -349,8 +390,11 @@ void main() {
     testWidgets('Enable Note Dialog = Only for leads: skipped when the person is already a customer', (tester) async {
       final h = await _pumpApp(tester);
       await h.container.read(appSettingsControllerProvider.notifier).setNoteDialogMode(NoteDialogMode.onlyForLeads);
-      h.container.read(pendingCallOutcomeProvider.notifier).state =
-          const PendingCallOutcome(leadId: 'l1', leadName: 'Suguna', isCustomer: true);
+      h.container.read(pendingCallOutcomeProvider.notifier).state = const PendingCallOutcome(
+        leadId: 'l1',
+        leadName: 'Suguna',
+        isCustomer: true,
+      );
 
       await _leaveAndReturn(tester);
 
@@ -360,8 +404,11 @@ void main() {
 
     testWidgets('Enable Note Dialog = All calls (the default): opens for a customer too', (tester) async {
       final h = await _pumpApp(tester);
-      h.container.read(pendingCallOutcomeProvider.notifier).state =
-          const PendingCallOutcome(leadId: 'l1', leadName: 'Suguna', isCustomer: true);
+      h.container.read(pendingCallOutcomeProvider.notifier).state = const PendingCallOutcome(
+        leadId: 'l1',
+        leadName: 'Suguna',
+        isCustomer: true,
+      );
 
       await _leaveAndReturn(tester);
 
@@ -376,7 +423,7 @@ void main() {
       expect(find.byKey(const Key('call-outcome-dialog')), findsNothing);
     });
 
-    testWidgets('the pop-up shows the admin\'s CRM fields, starting on the lead\'s current values', (tester) async {
+    testWidgets('Status and Interested In both start on Select, even when the lead already has values', (tester) async {
       await _pumpApp(
         tester,
         leads: FakeLeadRepository()..leadToReturn = _lead(customFields: {'interested_in': 'polyhouse', 'status': 'interested'}),
@@ -385,9 +432,17 @@ void main() {
       await tester.pump();
       await _leaveAndReturn(tester);
 
-      expect(find.descendant(of: find.byKey(const Key('call-outcome-field-interested_in')), matching: find.text('Polyhouse')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const Key('call-outcome-field-status')), matching: find.text('Interested')), findsOneWidget);
-
+      for (final key in ['status', 'interested_in']) {
+        expect(
+          find.descendant(of: find.byKey(Key('call-outcome-field-$key')), matching: find.text('Select')),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      await tester.tap(find.byKey(const Key('call-outcome-field-status')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Interested').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('call-outcome-field-interested_in')));
       await tester.pumpAndSettle();
       for (final label in ['Nursery', 'Polyhouse', 'Joint venture']) {
@@ -412,23 +467,74 @@ void main() {
       await tester.pump();
       await _leaveAndReturn(tester);
 
+      await tester.tap(find.byKey(const Key('call-outcome-field-status')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Interested').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('call-outcome-field-interested_in')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nursery').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('call-outcome-field-status')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Not Interested').last);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('call-outcome-submit')));
       await tester.pumpAndSettle();
 
       expect(h.leads.lastOutcomeLeadId, 'l1');
       expect(h.leads.lastOutcomeStatusId, isNull);
-      expect(h.leads.lastOutcomeCustomFields, {'interested_in': 'nursery', 'status': 'not_interested'});
+      expect(h.leads.lastOutcomeCustomFields, {'interested_in': 'nursery', 'status': 'interested'});
       expect(find.byKey(const Key('call-outcome-dialog')), findsNothing);
       expect(find.text('Suguna updated.'), findsOneWidget);
       expect(h.container.read(pendingCallOutcomeProvider), isNull);
+    });
+
+    testWidgets('Transfer is enabled only when Status is Language', (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(find.byKey(const Key('lead-call-button')));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+
+      bool enabled() => tester.widget<ButtonStyleButton>(find.byKey(const Key('call-outcome-transfer'))).onPressed != null;
+      expect(enabled(), isFalse);
+      await tester.tap(find.byKey(const Key('call-outcome-field-status')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Interested').last);
+      await tester.pumpAndSettle();
+      expect(enabled(), isFalse);
+      await tester.tap(find.byKey(const Key('call-outcome-field-status')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Language').last);
+      await tester.pumpAndSettle();
+      expect(enabled(), isTrue);
+    });
+
+    testWidgets('Interested In is disabled unless Status is Shared details, Interested or Group created', (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(find.byKey(const Key('lead-call-button')));
+      await tester.pump();
+      await _leaveAndReturn(tester);
+
+      Future<void> pickStatus(String label) async {
+        await tester.tap(find.byKey(const Key('call-outcome-field-status')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+
+      bool interestedInEnabled() =>
+          tester
+              .widget<DropdownButton<String>>(
+                find.descendant(
+                  of: find.byKey(const Key('call-outcome-field-interested_in')),
+                  matching: find.byType(DropdownButton<String>),
+                ),
+              )
+              .onChanged !=
+          null;
+
+      expect(interestedInEnabled(), isFalse);
+      await pickStatus('Interested');
+      expect(interestedInEnabled(), isTrue);
+      await pickStatus('Language');
+      expect(interestedInEnabled(), isFalse);
     });
 
     testWidgets('a field the admin adds later appears in the pop-up with no app change, in the right kind of input', (tester) async {
@@ -457,7 +563,11 @@ void main() {
       await tester.tap(find.byKey(const Key('call-outcome-submit')));
       await tester.pumpAndSettle();
 
-      expect(h.leads.lastOutcomeCustomFields, {'budget': 250000, 'remark': 'call back Monday', 'tags': ['b']});
+      expect(h.leads.lastOutcomeCustomFields, {
+        'budget': 250000,
+        'remark': 'call back Monday',
+        'tags': ['b'],
+      });
     });
 
     testWidgets('a mandatory field keeps Submit disabled until it is filled', (tester) async {

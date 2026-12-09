@@ -68,6 +68,7 @@ class FakeLeadApiDataSource implements LeadApiDataSource {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    bool? called,
     required int limit,
     required int offset,
   }) async {
@@ -92,7 +93,11 @@ class FakeLeadApiDataSource implements LeadApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> createLead({required String accessToken, required String workspaceId, required Map<String, dynamic> body}) async {
+  Future<Map<String, dynamic>> createLead({
+    required String accessToken,
+    required String workspaceId,
+    required Map<String, dynamic> body,
+  }) async {
     _maybeThrow();
     lastCreateBody = body;
     return createLeadResponse;
@@ -136,7 +141,11 @@ class FakeLeadApiDataSource implements LeadApiDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> createTag({required String accessToken, required String workspaceId, required Map<String, dynamic> body}) async {
+  Future<Map<String, dynamic>> createTag({
+    required String accessToken,
+    required String workspaceId,
+    required Map<String, dynamic> body,
+  }) async {
     _maybeThrow();
     return createTagResponse;
   }

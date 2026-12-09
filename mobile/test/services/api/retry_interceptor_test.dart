@@ -18,7 +18,13 @@ class _ScriptedAdapter implements HttpClientAdapter {
     final step = script[calls < script.length ? calls : script.length - 1];
     calls++;
     if (step is DioExceptionType) throw DioException(requestOptions: options, type: step);
-    return ResponseBody.fromString('{"ok":true}', step as int, headers: {Headers.contentTypeHeader: ['application/json']});
+    return ResponseBody.fromString(
+      '{"ok":true}',
+      step as int,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
   }
 
   @override
@@ -72,9 +78,15 @@ void main() {
   });
 
   test('no connection says so and suggests checking the internet', () {
-    final error = DioException(requestOptions: RequestOptions(path: '/x'), type: DioExceptionType.connectionError);
+    final error = DioException(
+      requestOptions: RequestOptions(path: '/x'),
+      type: DioExceptionType.connectionError,
+    );
     expect(mapDioExceptionToAppException(error).message, contains('internet connection'));
-    final slow = DioException(requestOptions: RequestOptions(path: '/x'), type: DioExceptionType.receiveTimeout);
+    final slow = DioException(
+      requestOptions: RequestOptions(path: '/x'),
+      type: DioExceptionType.receiveTimeout,
+    );
     expect(mapDioExceptionToAppException(slow).message, 'Could not reach the server. Please try again.');
   });
 }

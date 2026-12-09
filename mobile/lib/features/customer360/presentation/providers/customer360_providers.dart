@@ -17,13 +17,17 @@ final customerRepositoryProvider = Provider<CustomerRepository>((ref) {
   return CustomerRepositoryImpl(ref.watch(customerApiDataSourceProvider));
 });
 
-final customerDetailControllerProvider =
-    StateNotifierProvider.autoDispose.family<CustomerDetailController, CustomerDetailState, String>((ref, customerId) {
+final customerDetailControllerProvider = StateNotifierProvider.autoDispose.family<CustomerDetailController, CustomerDetailState, String>((
+  ref,
+  customerId,
+) {
   return CustomerDetailController(ref.watch(customerRepositoryProvider), ref, customerId);
 });
 
-final customerTimelineControllerProvider =
-    StateNotifierProvider.autoDispose.family<CustomerTimelineController, TimelineListState, String>((ref, customerId) {
+final customerTimelineControllerProvider = StateNotifierProvider.autoDispose.family<CustomerTimelineController, TimelineListState, String>((
+  ref,
+  customerId,
+) {
   return CustomerTimelineController(ref.watch(customerRepositoryProvider), ref, customerId);
 });
 

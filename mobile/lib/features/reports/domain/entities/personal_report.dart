@@ -26,14 +26,14 @@ class PersonalReport {
   );
 
   factory PersonalReport.fromJson(Map<String, dynamic> json) => PersonalReport(
-        range: json['range'] as String? ?? 'all_time',
-        since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
-        until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
-        calls: CallMetrics.fromJson(json['calls'] as Map<String, dynamic>? ?? const {}),
-        followUps: FollowUpMetrics.fromJson(json['follow_ups'] as Map<String, dynamic>? ?? const {}),
-        leads: LeadMetrics.fromJson(json['leads'] as Map<String, dynamic>? ?? const {}),
-        pipeline: PipelineSnapshot.fromJson(json['pipeline'] as Map<String, dynamic>? ?? const {}),
-      );
+    range: json['range'] as String? ?? 'all_time',
+    since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
+    until: json['until'] != null ? DateTime.parse(json['until'] as String) : null,
+    calls: CallMetrics.fromJson(json['calls'] as Map<String, dynamic>? ?? const {}),
+    followUps: FollowUpMetrics.fromJson(json['follow_ups'] as Map<String, dynamic>? ?? const {}),
+    leads: LeadMetrics.fromJson(json['leads'] as Map<String, dynamic>? ?? const {}),
+    pipeline: PipelineSnapshot.fromJson(json['pipeline'] as Map<String, dynamic>? ?? const {}),
+  );
 
   final String range;
   final DateTime? since;

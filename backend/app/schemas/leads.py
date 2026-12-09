@@ -162,6 +162,8 @@ class LeadOut(BaseModel):
     # (000008_leads.sql's leads_converted_at_requires_customer check);
     # None for a lead that has never been converted.
     converted_at: datetime | None = None
+    # When the lead was first called; None = never called (it still sits on Allocations).
+    first_called_at: datetime | None = None
     tags: list[TagOut] = []
     # {field_code: value} for this lead's custom-field values. Empty when
     # the workspace defines no custom fields or none are set on the lead.

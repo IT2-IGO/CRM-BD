@@ -11,7 +11,13 @@ void main() {
   group('TeamReportController', () {
     test('loads member rows and totals on success', () async {
       final repo = FakeReportsRepository()
-        ..teamReportToReturn = testTeamReportPage(items: [testTeamRow(memberId: 'm1'), testTeamRow(memberId: 'm2')], total: 2);
+        ..teamReportToReturn = testTeamReportPage(
+          items: [
+            testTeamRow(memberId: 'm1'),
+            testTeamRow(memberId: 'm2'),
+          ],
+          total: 2,
+        );
       final container = await buildReportsTestContainer(reportsRepository: repo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, teamReportControllerProvider).close);
@@ -30,7 +36,8 @@ void main() {
       addTearDown(keepAlive(container, teamReportControllerProvider).close);
 
       await waitUntil(
-        () => container.read(teamReportControllerProvider).status == TeamReportStatus.empty ||
+        () =>
+            container.read(teamReportControllerProvider).status == TeamReportStatus.empty ||
             container.read(teamReportControllerProvider).status == TeamReportStatus.error,
       );
 

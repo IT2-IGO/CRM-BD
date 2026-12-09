@@ -1,3 +1,4 @@
+import pytest
 from uuid import uuid4
 
 from app.services.dashboard.service import DashboardService
@@ -72,6 +73,7 @@ _PHASE_11_FIELDS = {
     "total_calls",
     "todays_calls",
     "unread_notifications",
+    "lead_bucket",
 }
 
 _PHASE_17_FIELDS = {
@@ -451,3 +453,277 @@ def test_get_recent_activity_on_an_empty_workspace_returns_no_items():
 
     assert items == []
     assert total == 0
+
+
+# ---- database statement timeouts on `calls` ----
+
+
+class _CallsErrorsClient(FakeSupabaseClient):
+    """A client whose `calls` queries raise the given postgrest error; every other table behaves as
+    configured, like the real situation where only the big `calls` table is slow."""
+
+    def __init__(self, error, **kwargs):
+        super().__init__(**kwargs)
+        self._error = error
+
+    def table(self, name):
+        builder = super().table(name)
+        if name == "calls":
+            error = self._error
+
+            def _raise():
+                raise error
+
+            builder.execute = _raise
+        return builder
+
+
+def _calls_error_client(error):
+    base = _client()
+    return _CallsErrorsClient(
+        error, table_responses=base._table_responses, rpc_responses=base._rpc_responses
+    )
+
+
+def _timeout_error():
+    from postgrest.exceptions import APIError
+
+    return APIError({"message": "canceling statement due to statement timeout", "code": "57014"})
+
+
+def test_get_summary_survives_a_calls_statement_timeout_and_flags_it_partial():
+    service = DashboardService(_calls_error_client(_timeout_error()))
+
+    summary = service.get_summary(WORKSPACE_ID)
+
+    # Every calls-derived number degrades to 0 ...
+    assert summary["total_calls"] == 0
+    assert summary["todays_calls"] == 0
+    assert summary["calls_connected_in_range"] == 0
+    assert summary["calls_completed_in_range"] == 0
+    # ... while everything not backed by `calls` is still real, and the response says it is partial.
+    assert summary["total_active_leads"] == 3
+    assert summary["pending_follow_ups"] == 2
+    assert summary["partial"] is True
+
+
+def test_get_summary_is_not_flagged_partial_when_nothing_timed_out():
+    summary = DashboardService(_client()).get_summary(WORKSPACE_ID)
+
+    assert "partial" not in summary
+
+
+def test_get_summary_still_raises_a_calls_error_that_is_not_a_timeout():
+    import pytest
+    from postgrest.exceptions import APIError
+
+    other = APIError({"message": "permission denied for table calls", "code": "42501"})
+    service = DashboardService(_calls_error_client(other))
+
+    with pytest.raises(APIError):
+        service.get_summary(WORKSPACE_ID)
+
+
+def test_get_recent_activity_survives_a_calls_statement_timeout():
+    service = DashboardService(_calls_error_client(_timeout_error()))
+
+    items, total = service.get_recent_activity(WORKSPACE_ID, limit=20, offset=0)
+
+    assert not any(i["type"] == "call" for i in items)
+    assert isinstance(total, int)
+
+
+# ---- the one-call SQL summary (supabase/migrations/000035_dashboard_summary.sql) ----
+
+
+def _database_summary(**overrides):
+    """What the `dashboard_summary` SQL function returns: every key of the summary."""
+    summary = {
+        "total_active_leads": 46,
+        "new_leads": 40,
+        "customers": 3,
+        "pending_follow_ups": 4,
+        "overdue_follow_ups": 1,
+        "completed_follow_ups": 9,
+        "total_calls": 7246,
+        "todays_calls": 5,
+        "unread_notifications": 2,
+        "range": "all",
+        "leads_created_in_range": 46,
+        "converted_leads_in_range": 3,
+        "conversion_rate": 3 / 46,
+        "calls_connected_in_range": 6000,
+        "calls_completed_in_range": 5900,
+        "completed_follow_ups_in_range": 9,
+        "leads_by_status": [],
+        "team_productivity": [],
+    }
+    summary.update(overrides)
+    return summary
+
+
+class _RpcClient(FakeSupabaseClient):
+    """A client whose `dashboard_summary` RPC answers with `result`: either a value to return or an
+    exception to raise."""
+
+    def __init__(self, result, **kwargs):
+        super().__init__(**kwargs)
+        self._result = result
+
+    def rpc(self, name, params=None):
+        builder = super().rpc(name, params)
+        if name == "dashboard_summary":
+            result = self._result
+
+            def _execute():
+                if isinstance(result, BaseException):
+                    raise result
+                return FakeResponse(data=result)
+
+            builder.execute = _execute
+        return builder
+
+
+@pytest.fixture(autouse=True)
+def _reset_rpc_backoff():
+    from app.services.dashboard import service as dashboard_service
+
+    dashboard_service._rpc_retry_at = 0.0
+    yield
+    dashboard_service._rpc_retry_at = 0.0
+
+
+def _rpc_client(result):
+    base = _client()
+    return _RpcClient(result, table_responses=base._table_responses, rpc_responses=base._rpc_responses)
+
+
+def test_get_summary_uses_the_database_function_and_runs_no_separate_queries():
+    client = _rpc_client(_database_summary())
+
+    summary = DashboardService(client).get_summary(WORKSPACE_ID)
+
+    assert summary["total_calls"] == 7246
+    assert summary["total_active_leads"] == 46
+    assert client.table_calls == ["leads"]  # only the one lead-bucket count; none of the ~50 summary queries ran
+    assert isinstance(summary["lead_bucket"], int)
+    assert [name for name, _ in client.rpc_calls] == ["dashboard_summary"]
+    assert client.rpc_calls[0][1] == {"p_workspace_id": str(WORKSPACE_ID), "p_range": "all"}
+
+
+def test_get_summary_passes_the_chosen_range_to_the_database_function():
+    client = _rpc_client(_database_summary(range="this_week"))
+
+    DashboardService(client).get_summary(WORKSPACE_ID, range_key="this_week")
+
+    assert client.rpc_calls[0][1]["p_range"] == "this_week"
+
+
+def test_get_summary_falls_back_to_the_separate_queries_when_the_function_is_not_installed():
+    from postgrest.exceptions import APIError
+
+    missing = APIError({"message": "Could not find the function public.dashboard_summary", "code": "PGRST202"})
+    client = _rpc_client(missing)
+
+    summary = DashboardService(client).get_summary(WORKSPACE_ID)
+
+    assert summary["total_calls"] == 5  # from the separate `calls` count query (see _client)
+    assert "leads" in client.table_calls
+
+
+def test_get_summary_falls_back_when_the_database_function_runs_past_the_time_limit():
+    from postgrest.exceptions import APIError
+
+    client = _rpc_client(APIError({"message": "canceling statement due to statement timeout", "code": "57014"}))
+
+    summary = DashboardService(client).get_summary(WORKSPACE_ID)
+
+    assert summary["total_active_leads"] == 3  # from the separate queries
+    assert "partial" not in summary
+
+
+def test_get_summary_does_not_retry_a_failing_database_function_on_every_request():
+    from postgrest.exceptions import APIError
+
+    missing = APIError({"message": "Could not find the function", "code": "PGRST202"})
+    client = _rpc_client(missing)
+    service = DashboardService(client)
+
+    service.get_summary(WORKSPACE_ID)
+    service.get_summary(WORKSPACE_ID)
+
+    attempts = [name for name, _ in client.rpc_calls if name == "dashboard_summary"]
+    assert len(attempts) == 1  # the second request went straight to the separate queries
+
+
+def test_get_summary_ignores_an_incomplete_database_result():
+    incomplete = _database_summary()
+    del incomplete["team_productivity"]
+    client = _rpc_client(incomplete)
+
+    summary = DashboardService(client).get_summary(WORKSPACE_ID)
+
+    assert summary["total_active_leads"] == 3  # the separate queries answered instead
+    assert "team_productivity" in summary
+
+
+def test_get_summary_still_raises_a_database_function_error_that_is_not_about_availability():
+    from postgrest.exceptions import APIError
+
+    denied = APIError({"message": "permission denied for function dashboard_summary", "code": "42501"})
+
+    with pytest.raises(APIError):
+        DashboardService(_rpc_client(denied)).get_summary(WORKSPACE_ID)
+
+
+def test_get_summary_with_a_custom_date_range_uses_the_queries_and_reports_custom():
+    from datetime import date
+
+    service = DashboardService(_client())
+    summary = service.get_summary(WORKSPACE_ID, date_from=date(2026, 12, 7), date_to=date(2026, 12, 8))
+    assert summary["range"] == "custom"
+    assert summary["leads_created_in_range"] == 3
+
+
+def test_get_summary_rejects_a_custom_range_that_ends_before_it_starts():
+    from datetime import date
+    from app.core.exceptions import ValidationError
+
+    service = DashboardService(_client())
+    with pytest.raises(ValidationError):
+        service.get_summary(WORKSPACE_ID, date_from=date(2026, 12, 9), date_to=date(2026, 12, 8))
+
+
+def test_get_funnel_reports_the_six_stages_as_distinct_lead_counts():
+    lead_a, lead_b = str(uuid4()), str(uuid4())
+    client = _client(
+        table_responses={
+            "lead_statuses": FakeResponse(
+                data=[
+                    {"id": STATUS_ID, "name": "Interested", "code": "follow_up", "sort_order": 40, "stage": "in_progress", "is_default": False},
+                    {"id": str(uuid4()), "name": "Converted", "code": "converted", "sort_order": 50, "stage": "closed_won", "is_default": False},
+                ]
+            ),
+            "leads": FakeResponse(data=[_lead_row(id=lead_a)], count=7),
+            # the same two leads called twice each: counted once per lead
+            "calls": FakeResponse(data=[{"lead_id": lead_a}, {"lead_id": lead_a}, {"lead_id": lead_b}], count=3),
+            "custom_fields": FakeResponse(data=[]),
+        }
+    )
+
+    funnel = DashboardService(client).get_funnel(WORKSPACE_ID)
+
+    assert funnel["allocated"] == 7
+    assert funnel["called"] == 2
+    assert funnel["connected"] == 2
+    assert funnel["interested"] == 1  # the one lead sitting in the Interested status
+    assert funnel["converted"] == 7  # the fake returns the same count for every leads query
+    assert funnel["not_interested"] == 0  # no such status configured
+
+
+def test_get_funnel_rejects_a_range_that_ends_before_it_starts():
+    from datetime import date
+    from app.core.exceptions import ValidationError
+
+    with pytest.raises(ValidationError):
+        DashboardService(_client()).get_funnel(WORKSPACE_ID, date_from=date(2026, 12, 9), date_to=date(2026, 12, 8))

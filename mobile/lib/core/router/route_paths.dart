@@ -15,6 +15,10 @@ class RoutePaths {
   static const String workspace = '/workspace';
   static const String app = '/app';
 
+  // Lead transfers.
+  static const String transferRequests = '/app/transfer-requests';
+  static const String transferredLeads = '/app/transferred-leads';
+
   // Phase 5 — Lead Management.
   static const String leads = '/app/leads';
   static const String leadCreate = '/app/leads/create';
@@ -23,6 +27,8 @@ class RoutePaths {
 
   // Phase 12 — Lead Pipeline & Sales Funnel.
   static const String pipeline = '/app/pipeline';
+  static const String recentActivity = '/app/recent-activity';
+  static const String leadBucket = '/app/lead-bucket';
 
   // Phase 7 — Follow-Up & Task Management.
   static const String followUps = '/app/follow-ups';

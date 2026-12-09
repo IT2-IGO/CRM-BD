@@ -56,11 +56,7 @@ class MenuScreen extends ConsumerWidget {
           ),
           const _MenuGroupLabel('ACCOUNT'),
           ListTile(
-            leading: Badge(
-              isLabelVisible: unreadCount > 0,
-              label: Text('$unreadCount'),
-              child: const Icon(Icons.notifications_outlined),
-            ),
+            leading: Badge(isLabelVisible: unreadCount > 0, label: Text('$unreadCount'), child: const Icon(Icons.notifications_outlined)),
             title: const Text('Notifications'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(RoutePaths.notifications),
@@ -92,10 +88,7 @@ class _MenuGroupLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textDim, letterSpacing: 0.8),
-      ),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: AppColors.textDim, letterSpacing: 0.8)),
     );
   }
 }

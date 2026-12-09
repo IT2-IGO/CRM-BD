@@ -35,8 +35,7 @@ Future<void> _pumpRechurnScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
@@ -68,7 +67,11 @@ void main() {
   testWidgets('renders queue cards with name, status, priority, and assignee', (tester) async {
     final repo = FakeRechurnRepository()
       ..itemsToReturn = [
-        testRechurnLeadCard(id: 'lead-1', name: 'Acme Corp', assignedMember: const MemberSummary(id: 'm1', fullName: 'Rep One')),
+        testRechurnLeadCard(
+          id: 'lead-1',
+          name: 'Acme Corp',
+          assignedMember: const MemberSummary(id: 'm1', fullName: 'Rep One'),
+        ),
       ]
       ..totalToReturn = 1;
 
@@ -132,7 +135,12 @@ void main() {
     await _pumpRechurnScreen(
       tester,
       rechurnRepository: repo,
-      extraRoutes: [GoRoute(path: '/app/calls/create', builder: (context, state) => const Scaffold(body: Text('CALL_FORM_MARKER')))],
+      extraRoutes: [
+        GoRoute(
+          path: '/app/calls/create',
+          builder: (context, state) => const Scaffold(body: Text('CALL_FORM_MARKER')),
+        ),
+      ],
     );
 
     await tester.tap(find.text('Call'));
@@ -149,7 +157,12 @@ void main() {
     await _pumpRechurnScreen(
       tester,
       rechurnRepository: repo,
-      extraRoutes: [GoRoute(path: '/app/follow-ups/create', builder: (context, state) => const Scaffold(body: Text('FOLLOW_UP_FORM_MARKER')))],
+      extraRoutes: [
+        GoRoute(
+          path: '/app/follow-ups/create',
+          builder: (context, state) => const Scaffold(body: Text('FOLLOW_UP_FORM_MARKER')),
+        ),
+      ],
     );
 
     await tester.tap(find.text('Follow-up'));
@@ -166,7 +179,12 @@ void main() {
     await _pumpRechurnScreen(
       tester,
       rechurnRepository: repo,
-      extraRoutes: [GoRoute(path: '/app/leads/lead-1', builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')))],
+      extraRoutes: [
+        GoRoute(
+          path: '/app/leads/lead-1',
+          builder: (context, state) => const Scaffold(body: Text('LEAD_DETAIL_MARKER')),
+        ),
+      ],
     );
 
     await tester.tap(find.text('Acme Corp'));
@@ -183,7 +201,12 @@ void main() {
     await _pumpRechurnScreen(
       tester,
       rechurnRepository: repo,
-      extraRoutes: [GoRoute(path: '/app/customers/lead-1', builder: (context, state) => const Scaffold(body: Text('CUSTOMER_360_MARKER')))],
+      extraRoutes: [
+        GoRoute(
+          path: '/app/customers/lead-1',
+          builder: (context, state) => const Scaffold(body: Text('CUSTOMER_360_MARKER')),
+        ),
+      ],
     );
 
     expect(find.text('Customer 360'), findsOneWidget);

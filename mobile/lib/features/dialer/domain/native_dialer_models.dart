@@ -103,26 +103,26 @@ class NativeCallEvent {
   }
 
   static NativeCallState _stateOf(Object? v) => switch (v) {
-        'new' => NativeCallState.newCall,
-        'ringing' => NativeCallState.ringing,
-        'dialing' => NativeCallState.dialing,
-        'connecting' || 'selecting_account' => NativeCallState.connecting,
-        'active' => NativeCallState.active,
-        'holding' => NativeCallState.holding,
-        'disconnecting' => NativeCallState.disconnecting,
-        'disconnected' => NativeCallState.disconnected,
-        _ => NativeCallState.unknown,
-      };
+    'new' => NativeCallState.newCall,
+    'ringing' => NativeCallState.ringing,
+    'dialing' => NativeCallState.dialing,
+    'connecting' || 'selecting_account' => NativeCallState.connecting,
+    'active' => NativeCallState.active,
+    'holding' => NativeCallState.holding,
+    'disconnecting' => NativeCallState.disconnecting,
+    'disconnected' => NativeCallState.disconnected,
+    _ => NativeCallState.unknown,
+  };
 
   static NativeCallStatus? _statusOf(Object? v) => switch (v) {
-        'completed' => NativeCallStatus.completed,
-        'missed' => NativeCallStatus.missed,
-        'rejected' => NativeCallStatus.rejected,
-        'busy' => NativeCallStatus.busy,
-        'failed' => NativeCallStatus.failed,
-        'cancelled' => NativeCallStatus.cancelled,
-        _ => null,
-      };
+    'completed' => NativeCallStatus.completed,
+    'missed' => NativeCallStatus.missed,
+    'rejected' => NativeCallStatus.rejected,
+    'busy' => NativeCallStatus.busy,
+    'failed' => NativeCallStatus.failed,
+    'cancelled' => NativeCallStatus.cancelled,
+    _ => null,
+  };
 }
 
 /// What happened when the CRM asked Android to place a call.

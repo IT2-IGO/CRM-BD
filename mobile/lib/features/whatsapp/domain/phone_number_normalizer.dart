@@ -5,9 +5,7 @@
 class PhoneNormalizationResult {
   const PhoneNormalizationResult.valid(this.internationalDigits) : isValid = true;
 
-  const PhoneNormalizationResult.invalid()
-      : isValid = false,
-        internationalDigits = null;
+  const PhoneNormalizationResult.invalid() : isValid = false, internationalDigits = null;
 
   final bool isValid;
   final String? internationalDigits;

@@ -83,9 +83,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> updatePassword({required String newPassword}) async {
     try {
-      await _client.auth.updateUser(
-        supa.UserAttributes(password: newPassword, data: {'must_change_password': false}),
-      );
+      await _client.auth.updateUser(supa.UserAttributes(password: newPassword, data: {'must_change_password': false}));
     } on supa.AuthException catch (e) {
       throw AuthException(e.message, cause: e);
     } catch (e) {

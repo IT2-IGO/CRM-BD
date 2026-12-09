@@ -7,14 +7,7 @@ import 'package:flutter/foundation.dart' show immutable;
 /// priority/status/source filters `LeadFilters` already has.
 @immutable
 class RechurnFilters {
-  const RechurnFilters({
-    this.segment,
-    this.inactiveDays = 30,
-    this.assignedMemberId,
-    this.priority,
-    this.statusId,
-    this.sourceId,
-  });
+  const RechurnFilters({this.segment, this.inactiveDays = 30, this.assignedMemberId, this.priority, this.statusId, this.sourceId});
 
   const RechurnFilters.empty() : this();
 
@@ -27,8 +20,7 @@ class RechurnFilters {
   final String? sourceId;
 
   int get activeCount =>
-      [segment, assignedMemberId, priority, statusId, sourceId].where((v) => v != null).length +
-      (inactiveDays == 30 ? 0 : 1);
+      [segment, assignedMemberId, priority, statusId, sourceId].where((v) => v != null).length + (inactiveDays == 30 ? 0 : 1);
 
   RechurnFilters copyWith({
     String? segment,

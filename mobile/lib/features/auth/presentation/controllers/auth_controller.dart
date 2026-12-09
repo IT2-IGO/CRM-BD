@@ -63,12 +63,7 @@ class AuthController extends StateNotifier<AuthState> {
 
     try {
       final profile = await _repository.loadProfile(session.userId);
-      final user = AppUser(
-        id: session.userId,
-        phone: session.phone,
-        accessToken: session.accessToken,
-        profile: profile,
-      );
+      final user = AppUser(id: session.userId, phone: session.phone, accessToken: session.accessToken, profile: profile);
 
       switch (await _meApiDataSource.fetchMe(session.accessToken)) {
         case BackendMeUnauthorized():

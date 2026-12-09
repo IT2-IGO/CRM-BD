@@ -41,26 +41,27 @@ class Call {
   });
 
   factory Call.fromJson(Map<String, dynamic> json) => Call(
-        id: json['id'] as String,
-        workspaceId: json['workspace_id'] as String,
-        lead: json['lead'] == null ? null : LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
-        contactName: json['contact_name'] as String?,
-        phoneNumber: json['phone_number'] as String?,
-        source: json['source'] as String?,
-        agentMember: json['agent_member'] != null ? MemberSummary.fromJson(json['agent_member'] as Map<String, dynamic>) : null,
-        direction: json['direction'] as String,
-        state: json['state'] as String,
-        outcome: json['outcome'] != null ? CallOutcome.fromJson(json['outcome'] as Map<String, dynamic>) : null,
-        startedAt: DateTime.parse(json['started_at'] as String),
-        connectedAt: json['connected_at'] != null ? DateTime.parse(json['connected_at'] as String) : null,
-        endedAt: json['ended_at'] != null ? DateTime.parse(json['ended_at'] as String) : null,
-        durationSeconds: json['duration_seconds'] as int?,
-        notes: json['notes'] as String?,
-        createdAt: DateTime.parse(json['created_at'] as String),
-      );
+    id: json['id'] as String,
+    workspaceId: json['workspace_id'] as String,
+    lead: json['lead'] == null ? null : LeadSummary.fromJson(json['lead'] as Map<String, dynamic>),
+    contactName: json['contact_name'] as String?,
+    phoneNumber: json['phone_number'] as String?,
+    source: json['source'] as String?,
+    agentMember: json['agent_member'] != null ? MemberSummary.fromJson(json['agent_member'] as Map<String, dynamic>) : null,
+    direction: json['direction'] as String,
+    state: json['state'] as String,
+    outcome: json['outcome'] != null ? CallOutcome.fromJson(json['outcome'] as Map<String, dynamic>) : null,
+    startedAt: DateTime.parse(json['started_at'] as String),
+    connectedAt: json['connected_at'] != null ? DateTime.parse(json['connected_at'] as String) : null,
+    endedAt: json['ended_at'] != null ? DateTime.parse(json['ended_at'] as String) : null,
+    durationSeconds: json['duration_seconds'] as int?,
+    notes: json['notes'] as String?,
+    createdAt: DateTime.parse(json['created_at'] as String),
+  );
 
   final String id;
   final String workspaceId;
+
   /// Null for a call to/from a number that is not a lead (an unknown caller).
   final LeadSummary? lead;
 

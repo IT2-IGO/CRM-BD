@@ -23,8 +23,10 @@ import 'lead_request_context.dart';
 class LeadListController extends StateNotifier<LeadListState> with RealtimeRefreshMixin<LeadListState> {
   /// [initialFilters] lets a screen pin a filter from the start (the Customers tab pins
   /// `isCustomer: true`); every other list starts unfiltered.
-  LeadListController(this._repository, this._ref, {LeadFilters initialFilters = const LeadFilters.empty()})
-      : super(const LeadListState.initial().copyWith(filters: initialFilters)) {
+  /// [called] pins the lead bucket: false = only leads nobody has called (Allocations), true = only leads
+  /// that have been called (the Lead bucket page), null = no call filter.
+  LeadListController(this._repository, this._ref, {LeadFilters initialFilters = const LeadFilters.empty(), this.called})
+    : super(const LeadListState.initial().copyWith(filters: initialFilters)) {
     // Reacts to workspace selection rather than refreshing once in the
     // constructor — mirrors WorkspaceController's `ref.listen(auth...)`
     // pattern (Phase 4). The router only allows /app/leads once a
@@ -42,6 +44,7 @@ class LeadListController extends StateNotifier<LeadListState> with RealtimeRefre
 
   final LeadRepository _repository;
   final Ref _ref;
+  final bool? called;
   Timer? _debounce;
 
   void _onRealtimeEvent(RealtimeRecordEvent event) {
@@ -78,6 +81,7 @@ class LeadListController extends StateNotifier<LeadListState> with RealtimeRefre
         createdFrom: state.filters.createdFrom,
         createdTo: state.filters.createdTo,
         tagId: state.filters.tagId,
+        called: called,
         limit: state.limit,
         offset: 0,
       );
@@ -114,6 +118,7 @@ class LeadListController extends StateNotifier<LeadListState> with RealtimeRefre
         createdFrom: state.filters.createdFrom,
         createdTo: state.filters.createdTo,
         tagId: state.filters.tagId,
+        called: called,
         limit: state.limit,
         offset: state.items.length,
       );

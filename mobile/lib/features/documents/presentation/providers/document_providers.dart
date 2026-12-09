@@ -25,8 +25,10 @@ final documentExternalUrlLauncherProvider = Provider<ExternalUrlLauncher>((ref) 
 
 /// One controller per lead id — used identically from Lead Detail and
 /// Customer 360 (customerId IS a leadId).
-final documentListControllerProvider =
-    StateNotifierProvider.autoDispose.family<DocumentListController, DocumentListState, String>((ref, leadId) {
+final documentListControllerProvider = StateNotifierProvider.autoDispose.family<DocumentListController, DocumentListState, String>((
+  ref,
+  leadId,
+) {
   return DocumentListController(
     ref.watch(documentRepositoryProvider),
     ref,

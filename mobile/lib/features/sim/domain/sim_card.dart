@@ -38,14 +38,14 @@ class SimCard {
 
   /// A short human description of a non-ready SIM state, or null when ready/unknown.
   String? get stateProblem => switch (simState) {
-        'pinRequired' => 'SIM PIN required',
-        'pukRequired' => 'SIM PUK required',
-        'networkLocked' => 'Network locked',
-        'notReady' => 'Not ready',
-        'disabled' => 'SIM disabled',
-        'cardError' => 'SIM card error',
-        'restricted' => 'SIM restricted',
-        'absent' => 'SIM not inserted',
-        _ => null,
-      };
+    'pinRequired' => 'SIM PIN required',
+    'pukRequired' => 'SIM PUK required',
+    'networkLocked' => 'Network locked',
+    'notReady' => 'Not ready',
+    'disabled' => 'SIM disabled',
+    'cardError' => 'SIM card error',
+    'restricted' => 'SIM restricted',
+    'absent' => 'SIM not inserted',
+    _ => null,
+  };
 }

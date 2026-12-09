@@ -33,8 +33,12 @@ class MessageTemplateRepositoryImpl implements MessageTemplateRepository {
     String? body,
   }) async {
     final changes = <String, dynamic>{'name': ?name, 'body': ?body};
-    final json = await _dataSource.updateTemplate(accessToken: accessToken, workspaceId: workspaceId, templateId: templateId, changes: changes);
+    final json = await _dataSource.updateTemplate(
+      accessToken: accessToken,
+      workspaceId: workspaceId,
+      templateId: templateId,
+      changes: changes,
+    );
     return MessageTemplate.fromJson(json);
   }
-
 }

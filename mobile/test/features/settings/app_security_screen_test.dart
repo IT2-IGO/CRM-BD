@@ -9,7 +9,12 @@ import 'settings_fakes.dart';
 Future<ProviderContainer> _pump(WidgetTester tester, FakeDeviceAuthenticator authenticator) async {
   final container = settingsContainer(authenticator: authenticator);
   addTearDown(container.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const MaterialApp(home: AppSecurityScreen())));
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(home: AppSecurityScreen()),
+    ),
+  );
   await tester.pumpAndSettle();
   return container;
 }

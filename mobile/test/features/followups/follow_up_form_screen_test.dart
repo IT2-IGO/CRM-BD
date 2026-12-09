@@ -22,8 +22,7 @@ Future<ProviderScope> _screen({
   required FakeFollowUpRepository followUpRepository,
   FakeLeadRepository? leadRepository,
 }) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   return ProviderScope(
@@ -44,7 +43,10 @@ void main() {
       final router = GoRouter(
         initialLocation: '/',
         routes: [
-          GoRoute(path: '/', builder: (context, state) => const FollowUpFormScreen(leadId: 'l1')),
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const FollowUpFormScreen(leadId: 'l1'),
+          ),
         ],
       );
       await tester.pumpWidget(
@@ -99,12 +101,21 @@ void main() {
           GoRoute(
             path: '/',
             builder: (context, state) => const FollowUpDetailScreen(followUpId: 'fu-1'),
-            routes: [GoRoute(path: 'edit', builder: (context, state) => const FollowUpFormScreen(followUpId: 'fu-1'))],
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (context, state) => const FollowUpFormScreen(followUpId: 'fu-1'),
+              ),
+            ],
           ),
         ],
       );
       await tester.pumpWidget(
-        await _screen(followUpRepository: repo, leadRepository: leadRepo, child: MaterialApp.router(routerConfig: router)),
+        await _screen(
+          followUpRepository: repo,
+          leadRepository: leadRepo,
+          child: MaterialApp.router(routerConfig: router),
+        ),
       );
       await tester.pumpAndSettle();
       router.push('/edit');
@@ -112,8 +123,7 @@ void main() {
     }
 
     testWidgets('prefills from the existing follow-up and saves changes', (tester) async {
-      final repo = FakeFollowUpRepository()
-        ..followUpToReturn = testFollowUp(id: 'fu-1', leadName: 'Acme Corp', notes: 'Call back later');
+      final repo = FakeFollowUpRepository()..followUpToReturn = testFollowUp(id: 'fu-1', leadName: 'Acme Corp', notes: 'Call back later');
       final leadRepo = FakeLeadRepository()..membersToReturn = [testMember('m2', 'Rep Two')];
 
       await pumpEdit(tester, repo: repo, leadRepo: leadRepo);

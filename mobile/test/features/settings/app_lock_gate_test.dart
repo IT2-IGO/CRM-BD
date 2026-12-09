@@ -29,12 +29,7 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Future<_Harness> _pump(
-  WidgetTester tester, {
-  bool lockEnabled = true,
-  bool signedIn = true,
-  bool authSucceeds = false,
-}) async {
+Future<_Harness> _pump(WidgetTester tester, {bool lockEnabled = true, bool signedIn = true, bool authSucceeds = false}) async {
   final auth = FakeAuthRepository();
   if (signedIn) auth.session = const SessionInfo(userId: 'u1', accessToken: 't1', phone: '+919876543210');
   final authenticator = FakeDeviceAuthenticator(succeeds: authSucceeds);
@@ -49,7 +44,12 @@ Future<_Harness> _pump(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(home: AppLockGate(clock: () => clock.now, child: const Scaffold(body: Text('APP CONTENT')))),
+      child: MaterialApp(
+        home: AppLockGate(
+          clock: () => clock.now,
+          child: const Scaffold(body: Text('APP CONTENT')),
+        ),
+      ),
     ),
   );
   await _settle(tester);

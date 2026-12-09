@@ -68,11 +68,7 @@ class LeadDetailController extends StateNotifier<LeadDetailState> with RealtimeR
 
       List<Allocation> allocations = const [];
       try {
-        allocations = await _repository.listAllocations(
-          accessToken: context.accessToken,
-          workspaceId: context.workspaceId,
-          leadId: leadId,
-        );
+        allocations = await _repository.listAllocations(accessToken: context.accessToken, workspaceId: context.workspaceId, leadId: leadId);
       } catch (e) {
         // Same reasoning: allocation history is supplementary.
         AppLogger.warning('Could not load allocation history for lead $leadId: $e');
@@ -135,11 +131,7 @@ class LeadDetailController extends StateNotifier<LeadDetailState> with RealtimeR
 
       var allocations = state.allocations;
       try {
-        allocations = await _repository.listAllocations(
-          accessToken: context.accessToken,
-          workspaceId: context.workspaceId,
-          leadId: leadId,
-        );
+        allocations = await _repository.listAllocations(accessToken: context.accessToken, workspaceId: context.workspaceId, leadId: leadId);
       } catch (e) {
         AppLogger.warning('Assigned lead $leadId, but could not refresh its allocation history: $e');
       }
@@ -162,11 +154,7 @@ class LeadDetailController extends StateNotifier<LeadDetailState> with RealtimeR
     final lead = state.lead;
     if (context == null || lead == null) return false;
     try {
-      final updatedLead = await _repository.convertLead(
-        accessToken: context.accessToken,
-        workspaceId: context.workspaceId,
-        leadId: leadId,
-      );
+      final updatedLead = await _repository.convertLead(accessToken: context.accessToken, workspaceId: context.workspaceId, leadId: leadId);
       state = state.copyWithLead(updatedLead);
       return true;
     } on AppException catch (e) {

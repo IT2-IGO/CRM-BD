@@ -13,17 +13,16 @@ Conversation testConversation({
   String? latestMessagePreview,
   DateTime? latestMessageAt,
   int unreadCount = 0,
-}) =>
-    Conversation(
-      id: id,
-      workspaceId: 'w1',
-      lead: LeadSummary(id: leadId, name: leadName),
-      latestMessagePreview: latestMessagePreview,
-      latestMessageAt: latestMessageAt,
-      unreadCount: unreadCount,
-      createdAt: DateTime.utc(2026, 1, 1, 9, 0),
-      updatedAt: DateTime.utc(2026, 1, 1, 9, 0),
-    );
+}) => Conversation(
+  id: id,
+  workspaceId: 'w1',
+  lead: LeadSummary(id: leadId, name: leadName),
+  latestMessagePreview: latestMessagePreview,
+  latestMessageAt: latestMessageAt,
+  unreadCount: unreadCount,
+  createdAt: DateTime.utc(2026, 1, 1, 9, 0),
+  updatedAt: DateTime.utc(2026, 1, 1, 9, 0),
+);
 
 Message testMessage({
   String id = 'msg-1',
@@ -32,16 +31,15 @@ Message testMessage({
   String body = 'Hello there',
   DateTime? createdAt,
   DateTime? readAt,
-}) =>
-    Message(
-      id: id,
-      workspaceId: 'w1',
-      conversationId: conversationId,
-      senderMember: senderMember ?? const MemberSummary(id: 'm1', fullName: 'Agent One'),
-      body: body,
-      createdAt: createdAt ?? DateTime.utc(2026, 1, 1, 9, 0),
-      readAt: readAt,
-    );
+}) => Message(
+  id: id,
+  workspaceId: 'w1',
+  conversationId: conversationId,
+  senderMember: senderMember ?? const MemberSummary(id: 'm1', fullName: 'Agent One'),
+  body: body,
+  createdAt: createdAt ?? DateTime.utc(2026, 1, 1, 9, 0),
+  readAt: readAt,
+);
 
 class FakeMessagingRepository implements MessagingRepository {
   List<Conversation> conversationsToReturn = const [];
@@ -81,11 +79,7 @@ class FakeMessagingRepository implements MessagingRepository {
   }
 
   @override
-  Future<Conversation> getOrCreateConversation({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-  }) async {
+  Future<Conversation> getOrCreateConversation({required String accessToken, required String workspaceId, required String leadId}) async {
     if (getOrCreateError != null) throw getOrCreateError!;
     lastGetOrCreateLeadId = leadId;
     return conversationToReturn ?? testConversation(leadId: leadId);
@@ -118,11 +112,7 @@ class FakeMessagingRepository implements MessagingRepository {
   }
 
   @override
-  Future<void> markConversationRead({
-    required String accessToken,
-    required String workspaceId,
-    required String conversationId,
-  }) async {
+  Future<void> markConversationRead({required String accessToken, required String workspaceId, required String conversationId}) async {
     markReadCallCount++;
     lastMarkReadConversationId = conversationId;
     if (markReadError != null) throw markReadError!;

@@ -42,7 +42,11 @@ class CallAiInsightController extends StateNotifier<CallAiInsightState> {
 
     state = state.copyWith(status: CallAiInsightStatus.requesting, clearError: true);
     try {
-      final insight = await _repository.requestCallAnalysis(accessToken: context.accessToken, workspaceId: context.workspaceId, callId: callId);
+      final insight = await _repository.requestCallAnalysis(
+        accessToken: context.accessToken,
+        workspaceId: context.workspaceId,
+        callId: callId,
+      );
       state = state.copyWith(status: CallAiInsightStatus.loaded, insight: insight, clearError: true);
       return true;
     } on AppException catch (e) {

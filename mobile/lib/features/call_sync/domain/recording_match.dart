@@ -1,11 +1,6 @@
 /// A synced CRM call that still needs its recording uploaded.
 class PendingRecording {
-  const PendingRecording({
-    required this.callId,
-    required this.startMillis,
-    required this.durationSeconds,
-    this.phoneKey,
-  });
+  const PendingRecording({required this.callId, required this.startMillis, required this.durationSeconds, this.phoneKey});
 
   final String callId;
   final int startMillis;
@@ -31,7 +26,13 @@ class PendingRecording {
 
 /// An audio file in the employee's call-recordings folder.
 class RecordingFile {
-  const RecordingFile({required this.uri, required this.name, required this.mimeType, required this.size, required this.lastModifiedMillis});
+  const RecordingFile({
+    required this.uri,
+    required this.name,
+    required this.mimeType,
+    required this.size,
+    required this.lastModifiedMillis,
+  });
 
   final String uri;
   final String name;

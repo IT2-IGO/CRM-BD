@@ -7,9 +7,24 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../call_sync/presentation/providers/call_sync_providers.dart';
+import '../../../leads/presentation/controllers/lead_request_context.dart';
+import '../../../leads/presentation/providers/leads_providers.dart' show leadRepositoryProvider;
 import '../../domain/entities/call_list_state.dart';
 import '../providers/call_providers.dart';
 import 'call_list_screen.dart' show CallTile;
+
+/// Whether this member can open the lead: it exists and is visible to them (their own dashboard). A lead
+/// that was transferred away, deleted, or never theirs reads as not reachable, and View lead is greyed out.
+final _leadReachableProvider = FutureProvider.autoDispose.family<bool, String>((ref, leadId) async {
+  final context = resolveLeadContext(ref.read);
+  if (context == null) return false;
+  try {
+    await ref.watch(leadRepositoryProvider).getLead(accessToken: context.accessToken, workspaceId: context.workspaceId, leadId: leadId);
+    return true;
+  } catch (_) {
+    return false;
+  }
+});
 
 /// The page behind a call's (i) icon, like the phone's own contact-info page: who the number is (the
 /// lead, the name the phone has for it, or "Unknown"), its latest call log, and "View all" for every
@@ -32,47 +47,67 @@ class CallNumberScreen extends ConsumerWidget {
       body: switch (state.status) {
         CallListStatus.initial || CallListStatus.loading => const Center(child: CircularProgressIndicator()),
         CallListStatus.error => AppRetryView(
-            message: state.errorMessage ?? 'Could not load this number\'s calls.',
-            onRetry: () => ref.read(phoneCallListControllerProvider(phone).notifier).refresh(),
-          ),
+          message: state.errorMessage ?? 'Could not load this number\'s calls.',
+          onRetry: () => ref.read(phoneCallListControllerProvider(phone).notifier).refresh(),
+        ),
         _ when latest == null => const EmptyStateView(icon: Icons.call_outlined, message: 'No calls logged for this number.'),
         _ => ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              const SizedBox(height: AppSpacing.md),
-              Center(child: InitialsAvatar(name: latest.displayName, size: 88)),
-              const SizedBox(height: AppSpacing.md),
-              Center(child: Text(latest.displayName, key: const Key('call-number-name'), style: theme.textTheme.headlineSmall)),
-              if (latest.formattedNumber != null)
-                Center(child: Text(latest.formattedNumber!, key: const Key('call-number-number'), style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textDim))),
-              const SizedBox(height: AppSpacing.md),
-              if (latest.lead case final lead?)
-                Center(
-                  child: TextButton.icon(
-                    key: const Key('call-number-view-lead'),
-                    icon: const Icon(Icons.person_search_outlined, size: 18),
-                    label: const Text('View lead'),
-                    onPressed: () => context.push(RoutePaths.leadDetail(lead.id)),
-                  ),
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            const SizedBox(height: AppSpacing.md),
+            Center(child: InitialsAvatar(name: latest.displayName, size: 88)),
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: Text(latest.displayName, key: const Key('call-number-name'), style: theme.textTheme.headlineSmall),
+            ),
+            if (latest.formattedNumber != null)
+              Center(
+                child: Text(
+                  latest.formattedNumber!,
+                  key: const Key('call-number-number'),
+                  style: theme.textTheme.titleMedium?.copyWith(color: AppColors.textDim),
                 ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Expanded(child: Text('Call logs', style: theme.textTheme.titleMedium)),
-                  TextButton(
-                    key: const Key('call-number-view-all'),
-                    onPressed: () => context.push(RoutePaths.callsForNumber(phone)),
-                    child: Text(state.total > 1 ? 'View all (${state.total})' : 'View all'),
-                  ),
-                ],
               ),
-              Card(
-                margin: EdgeInsets.zero,
-                child: CallTile(call: latest, showLeadName: false, recording: recordings[latest.id], showInfo: false),
-              ),
-            ],
-          ),
+            const SizedBox(height: AppSpacing.md),
+            Center(child: _ViewLeadButton(leadId: latest.lead?.id)),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(child: Text('Call logs', style: theme.textTheme.titleMedium)),
+                TextButton(
+                  key: const Key('call-number-view-all'),
+                  onPressed: () => context.push(RoutePaths.callsForNumber(phone)),
+                  child: Text(state.total > 1 ? 'View all (${state.total})' : 'View all'),
+                ),
+              ],
+            ),
+            Card(
+              margin: EdgeInsets.zero,
+              child: CallTile(call: latest, showLeadName: false, recording: recordings[latest.id], showInfo: false),
+            ),
+          ],
+        ),
       },
+    );
+  }
+}
+
+/// "View lead": opens the lead when it is in this member's dashboard, otherwise greyed out and disabled.
+class _ViewLeadButton extends ConsumerWidget {
+  const _ViewLeadButton({required this.leadId});
+
+  final String? leadId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = leadId;
+    final reachable = id != null && (ref.watch(_leadReachableProvider(id)).valueOrNull ?? false);
+    return TextButton.icon(
+      key: const Key('call-number-view-lead'),
+      icon: const Icon(Icons.person_search_outlined, size: 18),
+      label: const Text('View lead'),
+      style: TextButton.styleFrom(disabledForegroundColor: AppColors.textDim),
+      onPressed: reachable ? () => context.push(RoutePaths.leadDetail(id)) : null,
     );
   }
 }

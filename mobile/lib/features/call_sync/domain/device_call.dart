@@ -41,16 +41,16 @@ class DeviceCall {
 
   /// The call went unanswered — missed, rejected, or an outgoing call nobody picked up.
   bool get isUnattended => switch (crmKind?.state) {
-        'MISSED' || 'CANCELLED' => true,
-        _ => false,
-      };
+    'MISSED' || 'CANCELLED' => true,
+    _ => false,
+  };
 
   /// "Missed call" / "Declined call" / "Call not answered" — for the reminder's text.
   String get unattendedLabel => switch (crmKind) {
-        (direction: 'outbound', state: _) => 'Call not answered',
-        (direction: _, state: 'CANCELLED') => 'Declined call',
-        _ => 'Missed call',
-      };
+    (direction: 'outbound', state: _) => 'Call not answered',
+    (direction: _, state: 'CANCELLED') => 'Declined call',
+    _ => 'Missed call',
+  };
 
   /// Two people actually talked.
   bool get isConnected => crmKind?.state == 'ENDED';
@@ -60,12 +60,12 @@ class DeviceCall {
   /// (direction, state) for the CRM, or null for calls that aren't synced (blocked, answered on
   /// another device, unknown types).
   ({String direction, String state})? get crmKind => switch (type) {
-        typeIncoming => (direction: 'inbound', state: durationSeconds > 0 ? 'ENDED' : 'MISSED'),
-        typeOutgoing => (direction: 'outbound', state: durationSeconds > 0 ? 'ENDED' : 'CANCELLED'),
-        typeMissed || typeVoicemail => (direction: 'inbound', state: 'MISSED'),
-        typeRejected => (direction: 'inbound', state: 'CANCELLED'),
-        _ => null,
-      };
+    typeIncoming => (direction: 'inbound', state: durationSeconds > 0 ? 'ENDED' : 'MISSED'),
+    typeOutgoing => (direction: 'outbound', state: durationSeconds > 0 ? 'ENDED' : 'CANCELLED'),
+    typeMissed || typeVoicemail => (direction: 'inbound', state: 'MISSED'),
+    typeRejected => (direction: 'inbound', state: 'CANCELLED'),
+    _ => null,
+  };
 
   /// The number in E.164 (+91...), or null when it is hidden/unusable.
   String? get normalizedNumber {

@@ -42,7 +42,13 @@ final leadContactLauncherProvider = Provider<ExternalUrlLauncher>((ref) => Defau
 final leadLocationServiceProvider = Provider<LocationService>((ref) => GeolocatorLocationService());
 
 final leadListControllerProvider = StateNotifierProvider.autoDispose<LeadListController, LeadListState>((ref) {
-  return LeadListController(ref.watch(leadRepositoryProvider), ref);
+  // Allocations: only the leads nobody has called yet. A called lead moves to the Lead bucket.
+  return LeadListController(ref.watch(leadRepositoryProvider), ref, called: false);
+});
+
+/// The Lead bucket page: leads that have been called, newest into the bucket first.
+final leadBucketControllerProvider = StateNotifierProvider.autoDispose<LeadListController, LeadListState>((ref) {
+  return LeadListController(ref.watch(leadRepositoryProvider), ref, called: true);
 });
 
 /// The Customers tab's list: the same paged lead list with `isCustomer: true` pinned, so it shares the
@@ -51,8 +57,7 @@ final customerListControllerProvider = StateNotifierProvider.autoDispose<LeadLis
   return LeadListController(ref.watch(leadRepositoryProvider), ref, initialFilters: const LeadFilters(isCustomer: true));
 });
 
-final leadDetailControllerProvider =
-    StateNotifierProvider.autoDispose.family<LeadDetailController, LeadDetailState, String>((ref, leadId) {
+final leadDetailControllerProvider = StateNotifierProvider.autoDispose.family<LeadDetailController, LeadDetailState, String>((ref, leadId) {
   return LeadDetailController(ref.watch(leadRepositoryProvider), ref, leadId);
 });
 
@@ -62,8 +67,10 @@ final leadFormControllerProvider = StateNotifierProvider.autoDispose<LeadFormCon
 
 /// Lead Detail's unified activity feed (Phase 15) — one instance per
 /// lead, mirrors `customerTimelineControllerProvider`'s `.family` shape.
-final leadActivityControllerProvider =
-    StateNotifierProvider.autoDispose.family<LeadActivityController, TimelineListState, String>((ref, leadId) {
+final leadActivityControllerProvider = StateNotifierProvider.autoDispose.family<LeadActivityController, TimelineListState, String>((
+  ref,
+  leadId,
+) {
   return LeadActivityController(ref.watch(leadRepositoryProvider), ref, leadId);
 });
 

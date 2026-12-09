@@ -19,6 +19,5 @@ class FollowUpDetailState {
   FollowUpDetailState copyWithFollowUp(FollowUp followUp) =>
       FollowUpDetailState._(status: FollowUpDetailStatus.success, followUp: followUp);
 
-  FollowUpDetailState copyWithError(String message) =>
-      FollowUpDetailState._(status: status, followUp: followUp, errorMessage: message);
+  FollowUpDetailState copyWithError(String message) => FollowUpDetailState._(status: status, followUp: followUp, errorMessage: message);
 }

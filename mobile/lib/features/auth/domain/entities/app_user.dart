@@ -8,12 +8,7 @@ import 'profile.dart';
 /// `phone` (E.164, e.g. `+91XXXXXXXXXX`) is the user's identity — the
 /// admin-issued-password auth model has no email at all.
 class AppUser {
-  const AppUser({
-    required this.id,
-    required this.phone,
-    required this.accessToken,
-    required this.profile,
-  });
+  const AppUser({required this.id, required this.phone, required this.accessToken, required this.profile});
 
   final String id;
   final String? phone;

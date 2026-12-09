@@ -23,20 +23,19 @@ Lead testLead({
   List<Tag> tags = const [],
   bool isCustomer = false,
   MemberSummary? createdBy,
-}) =>
-    Lead(
-      id: id,
-      workspaceId: 'w1',
-      name: name,
-      phone: '+15551234567',
-      email: 'acme@example.com',
-      priority: 'medium',
-      isCustomer: isCustomer,
-      createdByMember: createdBy,
-      tags: tags,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+}) => Lead(
+  id: id,
+  workspaceId: 'w1',
+  name: name,
+  phone: '+15551234567',
+  email: 'acme@example.com',
+  priority: 'medium',
+  isCustomer: isCustomer,
+  createdByMember: createdBy,
+  tags: tags,
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
 
 class FakeLeadRepository implements LeadRepository {
   List<Lead> leadsToReturn = [];
@@ -91,6 +90,9 @@ class FakeLeadRepository implements LeadRepository {
   String? lastBulkStatusId;
   String? lastImportCsvContent;
 
+  bool? lastCalled;
+  final calledHistory = <bool?>[];
+
   /// What countVisibleLeads answers; defaults to [totalToReturn].
   int? visibleTotalToReturn;
   int countVisibleCallCount = 0;
@@ -116,6 +118,7 @@ class FakeLeadRepository implements LeadRepository {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    bool? called,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -130,6 +133,8 @@ class FakeLeadRepository implements LeadRepository {
     lastCreatedFrom = createdFrom;
     lastCreatedTo = createdTo;
     lastTagId = tagId;
+    lastCalled = called;
+    calledHistory.add(called);
     return LeadPage(items: leadsToReturn, total: totalToReturn, limit: limit, offset: offset);
   }
 
@@ -243,12 +248,7 @@ class FakeLeadRepository implements LeadRepository {
   }
 
   @override
-  Future<Lead> assignLead({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    String? memberId,
-  }) async {
+  Future<Lead> assignLead({required String accessToken, required String workspaceId, required String leadId, String? memberId}) async {
     if (assignError != null) throw assignError!;
     lastAssignedMemberId = memberId;
     lastAssignCalled = true;
@@ -344,13 +344,12 @@ Allocation testAllocation({
   MemberSummary? previousMember,
   MemberSummary? assignedMember,
   MemberSummary? assignedBy,
-}) =>
-    Allocation(
-      id: id,
-      previousMember: previousMember,
-      assignedMember: assignedMember ?? testMember('m2', 'Rep Two'),
-      assignedBy: assignedBy ?? testMember('m0', 'Manager'),
-      status: 'new',
-      assignedAt: DateTime.utc(2026, 1, 1),
-      createdAt: DateTime.utc(2026, 1, 1),
-    );
+}) => Allocation(
+  id: id,
+  previousMember: previousMember,
+  assignedMember: assignedMember ?? testMember('m2', 'Rep Two'),
+  assignedBy: assignedBy ?? testMember('m0', 'Manager'),
+  status: 'new',
+  assignedAt: DateTime.utc(2026, 1, 1),
+  createdAt: DateTime.utc(2026, 1, 1),
+);

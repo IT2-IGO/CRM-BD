@@ -39,18 +39,18 @@ class LeadDraft {
   final Map<String, Object?>? customFields;
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        if (phone != null && phone!.isNotEmpty) 'phone': phone,
-        if (email != null && email!.isNotEmpty) 'email': email,
-        if (addressLine != null && addressLine!.isNotEmpty) 'address_line': addressLine,
-        if (city != null && city!.isNotEmpty) 'city': city,
-        if (stateRegion != null && stateRegion!.isNotEmpty) 'state_region': stateRegion,
-        if (country != null && country!.isNotEmpty) 'country': country,
-        if (latitude != null) 'latitude': latitude,
-        if (longitude != null) 'longitude': longitude,
-        if (sourceId != null) 'source_id': sourceId,
-        if (statusId != null) 'status_id': statusId,
-        'priority': priority,
-        if (customFields != null) 'custom_fields': customFields,
-      };
+    'name': name,
+    if (phone != null && phone!.isNotEmpty) 'phone': phone,
+    if (email != null && email!.isNotEmpty) 'email': email,
+    if (addressLine != null && addressLine!.isNotEmpty) 'address_line': addressLine,
+    if (city != null && city!.isNotEmpty) 'city': city,
+    if (stateRegion != null && stateRegion!.isNotEmpty) 'state_region': stateRegion,
+    if (country != null && country!.isNotEmpty) 'country': country,
+    if (latitude != null) 'latitude': latitude,
+    if (longitude != null) 'longitude': longitude,
+    if (sourceId != null) 'source_id': sourceId,
+    if (statusId != null) 'status_id': statusId,
+    'priority': priority,
+    if (customFields != null) 'custom_fields': customFields,
+  };
 }

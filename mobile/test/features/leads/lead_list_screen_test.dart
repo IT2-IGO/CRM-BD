@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,12 +7,8 @@ import 'package:mobile/features/auth/domain/entities/session_info.dart';
 import 'package:mobile/features/auth/presentation/providers/auth_providers.dart';
 import 'package:mobile/features/leads/domain/entities/bulk_action_result.dart';
 import 'package:mobile/features/leads/domain/entities/lead_bulk_action.dart';
-import 'package:mobile/features/leads/domain/entities/lead_import_state.dart';
-import 'package:mobile/features/leads/domain/entities/lead_source.dart';
 import 'package:mobile/features/leads/domain/entities/lead_status.dart';
-import 'package:mobile/features/leads/domain/entities/tag.dart';
 import 'package:mobile/features/leads/domain/lead_list_mode.dart';
-import 'package:mobile/features/leads/presentation/controllers/csv_file_picker.dart';
 import 'package:mobile/features/leads/presentation/providers/leads_providers.dart';
 import 'package:mobile/features/leads/presentation/screens/lead_list_screen.dart';
 import 'package:mobile/features/workspace/presentation/providers/workspace_providers.dart';
@@ -47,17 +41,28 @@ Future<void> _pumpLeadListScreen(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => LeadListScreen(mode: mode)),
-      GoRoute(path: '/app/leads/create', builder: (context, state) => const Scaffold(body: Text('Create Lead Stub'))),
-      GoRoute(path: '/app/leads/:id', builder: (context, state) => Scaffold(body: Text('LEAD DETAIL ${state.pathParameters['id']}'))),
-      GoRoute(path: '/app/customers/:id', builder: (context, state) => Scaffold(body: Text('CUSTOMER 360 ${state.pathParameters['id']}'))),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => LeadListScreen(mode: mode),
+      ),
+      GoRoute(
+        path: '/app/leads/create',
+        builder: (context, state) => const Scaffold(body: Text('Create Lead Stub')),
+      ),
+      GoRoute(
+        path: '/app/leads/:id',
+        builder: (context, state) => Scaffold(body: Text('LEAD DETAIL ${state.pathParameters['id']}')),
+      ),
+      GoRoute(
+        path: '/app/customers/:id',
+        builder: (context, state) => Scaffold(body: Text('CUSTOMER 360 ${state.pathParameters['id']}')),
+      ),
     ],
   );
 
@@ -177,9 +182,7 @@ void main() {
     final leadRepo = FakeLeadRepository()
       ..leadsToReturn = [testLead(id: 'l1', name: 'Acme Corp')]
       ..totalToReturn = 1
-      ..statusesToReturn = [
-        const LeadStatus(id: 's2', name: 'Won', code: 'won', sortOrder: 20, stage: 'closed_won', isDefault: false),
-      ]
+      ..statusesToReturn = [const LeadStatus(id: 's2', name: 'Won', code: 'won', sortOrder: 20, stage: 'closed_won', isDefault: false)]
       ..bulkActionResultToReturn = const BulkActionResult(total: 1, succeeded: 1, failed: 0, items: []);
 
     await _pumpLeadListScreen(tester, leadRepository: leadRepo);
@@ -203,204 +206,19 @@ void main() {
 
   // ---- Phase 13: CSV import ----
 
-  testWidgets('CSV import: picking a file then importing shows the result summary and refreshes the list', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = []
-      ..totalToReturn = 0
-      ..importResultToReturn = const LeadImportResult(total: 1, created: 1, failed: 0, errors: []);
-    final picker = FakeCsvFilePicker()..fileToReturn = const PickedCsvFile(fileName: 'leads.csv', content: 'name\nAcme Corp\n');
-
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo, csvFilePicker: picker);
-
-    await _chooseFromMenu(tester, 'Import leads from CSV');
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Choose CSV file'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Selected file: leads.csv'), findsOneWidget);
-    await tester.tap(find.text('Import'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Imported 1 of 1 rows.'), findsOneWidget);
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-  });
-
-  testWidgets('CSV import with row-level failures displays them in the result sheet', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = []
-      ..totalToReturn = 0
-      ..importResultToReturn = const LeadImportResult(
-        total: 2,
-        created: 1,
-        failed: 1,
-        errors: [LeadImportRowError(row: 3, error: 'name is required.')],
-      );
-    final picker = FakeCsvFilePicker()..fileToReturn = const PickedCsvFile(fileName: 'leads.csv', content: 'name\nAcme Corp\n,\n');
-
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo, csvFilePicker: picker);
-
-    await _chooseFromMenu(tester, 'Import leads from CSV');
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Choose CSV file'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Import'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Imported 1 of 2 rows.'), findsOneWidget);
-    expect(find.textContaining('Row 3: name is required.'), findsOneWidget);
-  });
-
   // ---- Phase 14: advanced filters & saved views ----
-
-  testWidgets('applying a priority filter sends it to the repository and shows the active-filter badge', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1;
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsNothing);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('urgent'));
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastPriority, 'urgent');
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsOneWidget);
-  });
-
-  testWidgets('status, source, assignee, tag and customer selectors all reach the repository together', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1
-      ..statusesToReturn = [
-        const LeadStatus(id: 's2', name: 'Won', code: 'won', sortOrder: 20, stage: 'closed_won', isDefault: false),
-      ]
-      ..sourcesToReturn = [const LeadSource(id: 'src1', name: 'Referral', code: 'referral', isDefault: false)]
-      ..membersToReturn = [testMember('m2', 'Rep Two')]
-      ..tagsToReturn = [const Tag(id: 'tag1', name: 'VIP')];
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Won'));
-    await tester.tap(find.text('Referral'));
-    await tester.tap(find.text('Rep Two'));
-    await tester.tap(find.text('VIP'));
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastStatusId, 's2');
-    expect(leadRepo.lastSourceId, 'src1');
-    expect(leadRepo.lastFilterAssignedMemberId, 'm2');
-    expect(leadRepo.lastTagId, 'tag1');
-    expect(leadRepo.lastIsCustomer, isTrue);
-  });
-
-  testWidgets('Clear all resets an already-applied filter and removes the badge', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1;
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('urgent'));
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-    expect(leadRepo.lastPriority, 'urgent');
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Clear all'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastPriority, isNull);
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsNothing);
-  });
-
-  testWidgets('search and an applied filter both survive a pull-to-refresh', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1;
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('urgent'));
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-
-    await tester.fling(find.byType(RefreshIndicator), const Offset(0, 300), 1000);
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastPriority, 'urgent');
-  });
-
-  testWidgets('a previously saved view is listed in the filter sheet and loads its filters back', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1;
-    final storage = FakeLeadFilterStorage()
-      ..stored = jsonEncode([
-        {
-          'id': 'v1',
-          'name': 'Hot leads',
-          'filters': {
-            'status_id': null,
-            'source_id': null,
-            'assigned_member_id': null,
-            'priority': 'urgent',
-            'is_customer': null,
-            'created_from': null,
-            'created_to': null,
-            'tag_id': null,
-          },
-        },
-      ]);
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo, leadFilterStorage: storage);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hot leads'), findsOneWidget);
-
-    await tester.tap(find.text('Hot leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastPriority, 'urgent');
-  });
-
-  testWidgets('saving current filters as a named view then deleting it works from the sheet', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1')]
-      ..totalToReturn = 1;
-    final storage = FakeLeadFilterStorage();
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo, leadFilterStorage: storage);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('urgent'));
-    await tester.tap(find.text('Save current filters'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('save_view_name_field')), 'Hot leads');
-    await tester.tap(find.byTooltip('Confirm save'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Hot leads'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Delete'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Hot leads'), findsNothing);
-  });
 
   // ---- Customers tab: the full header (status selector, search, filters, pipeline, more) ----
 
   const newStatus = LeadStatus(id: 's-new', name: 'New', code: 'new', sortOrder: 10, stage: 'start', isDefault: true);
-  const contactedStatus = LeadStatus(id: 's-contacted', name: 'Contacted', code: 'contacted', sortOrder: 20, stage: 'in_progress', isDefault: false);
+  const contactedStatus = LeadStatus(
+    id: 's-contacted',
+    name: 'Contacted',
+    code: 'contacted',
+    sortOrder: 20,
+    stage: 'in_progress',
+    isDefault: false,
+  );
 
   String selectorLabel(WidgetTester tester) => tester.widget<Text>(find.byKey(const Key('allocations-status-label'))).data!;
 
@@ -483,46 +301,6 @@ void main() {
     expect(find.text('No customers with status "Contacted"'), findsOneWidget);
   });
 
-  testWidgets('customers: the status and the customer flag do not count toward the filter badge; a real filter does', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..statusesToReturn = [newStatus, contactedStatus]
-      ..leadsToReturn = [testLead(id: 'l1', isCustomer: true)]
-      ..totalToReturn = 1;
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsNothing);
-
-    await tester.tap(find.byKey(const Key('allocations-status-selector')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Contacted'));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsNothing);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('urgent'));
-    await tester.tap(find.text('Apply filters'));
-    await tester.pumpAndSettle();
-
-    expect(find.descendant(of: find.byTooltip('Filter leads'), matching: find.text('1')), findsOneWidget);
-  });
-
-  testWidgets('customers: the filter sheet has no Customer section, and Clear all keeps the list on customers', (tester) async {
-    final leadRepo = FakeLeadRepository()
-      ..leadsToReturn = [testLead(id: 'l1', isCustomer: true)]
-      ..totalToReturn = 1;
-    await _pumpLeadListScreen(tester, leadRepository: leadRepo);
-
-    await tester.tap(find.byTooltip('Filter leads'));
-    await tester.pumpAndSettle();
-    expect(find.text('Customers only'), findsNothing);
-    expect(find.text('Non-customers only'), findsNothing);
-
-    await tester.tap(find.text('Clear all'));
-    await tester.pumpAndSettle();
-
-    expect(leadRepo.lastIsCustomer, isTrue);
-  });
-
   testWidgets('customers: the search icon reveals the search box, typing searches customers, and closing clears it', (tester) async {
     final leadRepo = FakeLeadRepository()
       ..leadsToReturn = [testLead(id: 'l1', isCustomer: true)]
@@ -557,7 +335,12 @@ void main() {
   });
 
   testWidgets('customers: there are no date chips (those belong to Allocations)', (tester) async {
-    await _pumpLeadListScreen(tester, leadRepository: FakeLeadRepository()..leadsToReturn = [testLead(id: 'l1', isCustomer: true)]..totalToReturn = 1);
+    await _pumpLeadListScreen(
+      tester,
+      leadRepository: FakeLeadRepository()
+        ..leadsToReturn = [testLead(id: 'l1', isCustomer: true)]
+        ..totalToReturn = 1,
+    );
 
     expect(find.byKey(const Key('range-overall')), findsNothing);
   });

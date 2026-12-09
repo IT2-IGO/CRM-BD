@@ -21,7 +21,6 @@ abstract class MessageTemplateApiDataSource {
     required String templateId,
     Map<String, dynamic>? changes,
   });
-
 }
 
 class DioMessageTemplateApiDataSource implements MessageTemplateApiDataSource {
@@ -78,5 +77,4 @@ class DioMessageTemplateApiDataSource implements MessageTemplateApiDataSource {
       throw mapDioExceptionToAppException(e);
     }
   }
-
 }

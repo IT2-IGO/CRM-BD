@@ -11,6 +11,8 @@ abstract class PipelineRepository {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     int limit = 20,
     int offset = 0,
   });

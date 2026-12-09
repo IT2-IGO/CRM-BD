@@ -26,10 +26,7 @@ class FollowUpDetailScreen extends ConsumerWidget {
         title: const Text('Follow-up'),
         actions: [
           if (state.status == FollowUpDetailStatus.success)
-            IconButton(
-              icon: const Icon(Icons.edit),
-              onPressed: () => context.push(RoutePaths.followUpEdit(followUpId)),
-            ),
+            IconButton(icon: const Icon(Icons.edit), onPressed: () => context.push(RoutePaths.followUpEdit(followUpId))),
         ],
       ),
       body: _buildBody(context, ref, state),

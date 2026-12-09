@@ -5,10 +5,10 @@ class AiAssistantAnswer {
   const AiAssistantAnswer({required this.available, this.answer, this.message});
 
   factory AiAssistantAnswer.fromJson(Map<String, dynamic> json) => AiAssistantAnswer(
-        available: json['available'] as bool? ?? false,
-        answer: json['answer'] as String?,
-        message: json['message'] as String?,
-      );
+    available: json['available'] as bool? ?? false,
+    answer: json['answer'] as String?,
+    message: json['message'] as String?,
+  );
 
   final bool available;
   final String? answer;

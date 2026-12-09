@@ -8,10 +8,8 @@ import '../../../leads/domain/entities/lead_status.dart';
 class LeadsByStatusItem {
   const LeadsByStatusItem({required this.status, required this.count});
 
-  factory LeadsByStatusItem.fromJson(Map<String, dynamic> json) => LeadsByStatusItem(
-        status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>),
-        count: json['count'] as int? ?? 0,
-      );
+  factory LeadsByStatusItem.fromJson(Map<String, dynamic> json) =>
+      LeadsByStatusItem(status: LeadStatus.fromJson(json['status'] as Map<String, dynamic>), count: json['count'] as int? ?? 0);
 
   final LeadStatus status;
   final int count;

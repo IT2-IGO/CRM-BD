@@ -9,13 +9,22 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The logo's own background colour, so no box shows around the picture.
     return Scaffold(
+      backgroundColor: const Color(0xFFFCFCFF),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(AppConstants.appName, style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 24),
+            Image.asset(
+              'assets/App Logo/Sales CRM Growth Logo.png',
+              key: const Key('splash-logo'),
+              width: 240,
+              height: 240,
+              semanticLabel: AppConstants.appName,
+              errorBuilder: (_, _, _) => Text(AppConstants.appName, style: Theme.of(context).textTheme.headlineMedium),
+            ),
+            const SizedBox(height: 16),
             const CircularProgressIndicator(),
           ],
         ),

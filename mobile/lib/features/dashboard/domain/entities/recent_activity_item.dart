@@ -20,13 +20,13 @@ class RecentActivityItem {
   });
 
   factory RecentActivityItem.fromJson(Map<String, dynamic> json) => RecentActivityItem(
-        id: json['id'] as String,
-        type: json['type'] as String,
-        occurredAt: DateTime.parse(json['occurred_at'] as String),
-        actorMember: json['actor_member'] != null ? MemberSummary.fromJson(json['actor_member'] as Map<String, dynamic>) : null,
-        summary: json['summary'] as String,
-        details: (json['details'] as Map<String, dynamic>?) ?? const {},
-      );
+    id: json['id'] as String,
+    type: json['type'] as String,
+    occurredAt: DateTime.parse(json['occurred_at'] as String),
+    actorMember: json['actor_member'] != null ? MemberSummary.fromJson(json['actor_member'] as Map<String, dynamic>) : null,
+    summary: json['summary'] as String,
+    details: (json['details'] as Map<String, dynamic>?) ?? const {},
+  );
 
   final String id;
   final String type;

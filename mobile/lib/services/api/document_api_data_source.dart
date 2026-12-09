@@ -31,7 +31,6 @@ abstract class DocumentApiDataSource {
     required String leadId,
     required String documentId,
   });
-
 }
 
 class DioDocumentApiDataSource implements DocumentApiDataSource {
@@ -100,5 +99,4 @@ class DioDocumentApiDataSource implements DocumentApiDataSource {
       throw mapDioExceptionToAppException(e);
     }
   }
-
 }

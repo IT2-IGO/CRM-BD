@@ -16,11 +16,7 @@ abstract class MessagingApiDataSource {
     required int offset,
   });
 
-  Future<Map<String, dynamic>> getOrCreateConversation({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-  });
+  Future<Map<String, dynamic>> getOrCreateConversation({required String accessToken, required String workspaceId, required String leadId});
 
   Future<Map<String, dynamic>> listMessages({
     required String accessToken,
@@ -37,11 +33,7 @@ abstract class MessagingApiDataSource {
     required String body,
   });
 
-  Future<void> markConversationRead({
-    required String accessToken,
-    required String workspaceId,
-    required String conversationId,
-  });
+  Future<void> markConversationRead({required String accessToken, required String workspaceId, required String conversationId});
 }
 
 class DioMessagingApiDataSource implements MessagingApiDataSource {
@@ -127,11 +119,7 @@ class DioMessagingApiDataSource implements MessagingApiDataSource {
   }
 
   @override
-  Future<void> markConversationRead({
-    required String accessToken,
-    required String workspaceId,
-    required String conversationId,
-  }) async {
+  Future<void> markConversationRead({required String accessToken, required String workspaceId, required String conversationId}) async {
     try {
       await _dio.post<Map<String, dynamic>>(
         '${_base(workspaceId)}/conversations/$conversationId/read',

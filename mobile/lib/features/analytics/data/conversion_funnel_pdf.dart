@@ -28,11 +28,7 @@ Future<pw.Font?> loadPdfBaseFont() async {
 /// three headline figures, then the stage/status table. [font] null uses
 /// the built-in Helvetica; [compress] false leaves the page streams
 /// readable (only tests turn it off, to assert on the text).
-Future<Uint8List> buildConversionFunnelPdf(
-  ConversionFunnelReport report, {
-  pw.Font? font,
-  bool compress = true,
-}) async {
+Future<Uint8List> buildConversionFunnelPdf(ConversionFunnelReport report, {pw.Font? font, bool compress = true}) async {
   final document = pw.Document(
     compress: compress,
     title: 'Conversion Funnel',
@@ -47,29 +43,35 @@ Future<Uint8List> buildConversionFunnelPdf(
   final border = _pdf(AppColors.border);
 
   pw.Widget cell(String text, {bool bold = false, pw.TextAlign align = pw.TextAlign.left, PdfColor? color}) => pw.Padding(
-        padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: pw.Text(
-          text,
-          textAlign: align,
-          style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color ?? ink),
-        ),
-      );
+    padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    child: pw.Text(
+      text,
+      textAlign: align,
+      style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal, color: color ?? ink),
+    ),
+  );
 
   pw.Widget figure(String label, int value) => pw.Expanded(
-        child: pw.Container(
-          margin: const pw.EdgeInsets.only(right: 8),
-          padding: const pw.EdgeInsets.all(10),
-          decoration: pw.BoxDecoration(border: pw.Border.all(color: border), borderRadius: pw.BorderRadius.circular(6)),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              pw.Text('$value', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: ink)),
-              pw.SizedBox(height: 2),
-              pw.Text(label, style: pw.TextStyle(fontSize: 9, color: dim)),
-            ],
+    child: pw.Container(
+      margin: const pw.EdgeInsets.only(right: 8),
+      padding: const pw.EdgeInsets.all(10),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: border),
+        borderRadius: pw.BorderRadius.circular(6),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            '$value',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold, color: ink),
           ),
-        ),
-      );
+          pw.SizedBox(height: 2),
+          pw.Text(label, style: pw.TextStyle(fontSize: 9, color: dim)),
+        ],
+      ),
+    ),
+  );
 
   String pad(int n) => n.toString().padLeft(2, '0');
   final at = report.generatedAt;
@@ -84,20 +86,20 @@ Future<Uint8List> buildConversionFunnelPdf(
         child: pw.Text('Page ${context.pageNumber} of ${context.pagesCount}', style: pw.TextStyle(fontSize: 8, color: dim)),
       ),
       build: (context) => [
-        pw.Text('Conversion Funnel', style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: accent)),
+        pw.Text(
+          'Conversion Funnel',
+          style: pw.TextStyle(fontSize: 22, fontWeight: pw.FontWeight.bold, color: accent),
+        ),
         pw.SizedBox(height: 6),
         pw.Text('${report.scopeLabel}  |  Period: ${report.periodLabel}', style: pw.TextStyle(fontSize: 10, color: ink)),
         pw.Text('Generated: $generated', style: pw.TextStyle(fontSize: 9, color: dim)),
         pw.SizedBox(height: 16),
-        pw.Row(
-          children: [
-            figure('Customers', report.customers),
-            figure('In pipeline', report.inPipeline),
-            figure('Lost', report.lost),
-          ],
-        ),
+        pw.Row(children: [figure('Customers', report.customers), figure('In pipeline', report.inPipeline), figure('Lost', report.lost)]),
         pw.SizedBox(height: 18),
-        pw.Text('Funnel by stage', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: ink)),
+        pw.Text(
+          'Funnel by stage',
+          style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: ink),
+        ),
         pw.SizedBox(height: 2),
         pw.Text('Leads created in the selected period, by their current status.', style: pw.TextStyle(fontSize: 9, color: dim)),
         pw.SizedBox(height: 8),

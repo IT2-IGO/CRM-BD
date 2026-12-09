@@ -13,9 +13,7 @@ import '../push_registrar.dart';
 /// the push feature changes.
 final fcmTokenSourceProvider = Provider<FcmTokenSource>((ref) => const NoopFcmTokenSource());
 
-final pushRepositoryProvider = Provider<PushRepository>(
-  (ref) => PushRepositoryImpl(DioDeviceTokenApiDataSource()),
-);
+final pushRepositoryProvider = Provider<PushRepository>((ref) => PushRepositoryImpl(DioDeviceTokenApiDataSource()));
 
 /// App-lifetime. Booted from the router's auth listener (app_router.dart),
 /// same as `realtimeServiceProvider`.

@@ -13,23 +13,15 @@ import '../../services/api/fake_me_api_data_source.dart';
 import '../auth/fake_auth_repository.dart';
 
 /// What the Android bridge would send for one subscription.
-Map<String, Object?> simMap(
-  int subscriptionId, {
-  int? slot,
-  String? carrier,
-  String? display,
-  String? number,
-  String? state = 'ready',
-}) =>
-    {
-      'subscriptionId': subscriptionId,
-      'slotIndex': slot,
-      'carrierName': carrier,
-      'displayName': display,
-      'phoneNumber': number,
-      'simState': state,
-      'isActive': true,
-    };
+Map<String, Object?> simMap(int subscriptionId, {int? slot, String? carrier, String? display, String? number, String? state = 'ready'}) => {
+  'subscriptionId': subscriptionId,
+  'slotIndex': slot,
+  'carrierName': carrier,
+  'displayName': display,
+  'phoneNumber': number,
+  'simState': state,
+  'isActive': true,
+};
 
 class FakeSimPlatformSource implements SimPlatformSource {
   FakeSimPlatformSource({
@@ -113,13 +105,12 @@ List<Override> simOverrides({
   required FakeSimPlatformSource source,
   required FakeSimSelectionStorage storage,
   FakeAuthRepository? authRepo,
-}) =>
-    [
-      authRepositoryProvider.overrideWithValue(authRepo ?? signedInAuthRepository()),
-      meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
-      simPlatformSourceProvider.overrideWithValue(source),
-      simSelectionStorageProvider.overrideWithValue(storage),
-    ];
+}) => [
+  authRepositoryProvider.overrideWithValue(authRepo ?? signedInAuthRepository()),
+  meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
+  simPlatformSourceProvider.overrideWithValue(source),
+  simSelectionStorageProvider.overrideWithValue(storage),
+];
 
 /// The "Select" / "Selected" label on a SIM card — the spot an employee taps to choose it.
 Finder selectLabel(int subscriptionId) =>

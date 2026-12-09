@@ -10,7 +10,10 @@ import 'pipeline_test_container.dart';
 void main() {
   group('PipelineController realtime (Phase 21B)', () {
     test('a lead or allocation event debounces a full board reload', () async {
-      final repo = FakePipelineRepository()..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1')])];
+      final repo = FakePipelineRepository()
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1')]),
+        ];
       final realtime = FakeRealtimeService();
       final container = await buildPipelineTestContainer(pipelineRepository: repo, realtimeService: realtime);
       addTearDown(container.dispose);
@@ -18,7 +21,12 @@ void main() {
       await waitUntil(() => container.read(pipelineControllerProvider).status == PipelineStatus.success);
 
       repo.columnsToReturn = [
-        testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1'), testPipelineLeadCard(id: 'l2')]),
+        testPipelineColumn(
+          leads: [
+            testPipelineLeadCard(id: 'l1'),
+            testPipelineLeadCard(id: 'l2'),
+          ],
+        ),
       ];
       realtime.emitUpdate('leads', {'id': 'l1', 'workspace_id': 'w1'});
 
@@ -26,7 +34,10 @@ void main() {
     });
 
     test('an event on an unrelated table is ignored', () async {
-      final repo = FakePipelineRepository()..columnsToReturn = [testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1')])];
+      final repo = FakePipelineRepository()
+        ..columnsToReturn = [
+          testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1')]),
+        ];
       final realtime = FakeRealtimeService();
       final container = await buildPipelineTestContainer(pipelineRepository: repo, realtimeService: realtime);
       addTearDown(container.dispose);
@@ -34,7 +45,12 @@ void main() {
       await waitUntil(() => container.read(pipelineControllerProvider).status == PipelineStatus.success);
 
       repo.columnsToReturn = [
-        testPipelineColumn(leads: [testPipelineLeadCard(id: 'l1'), testPipelineLeadCard(id: 'l2')]),
+        testPipelineColumn(
+          leads: [
+            testPipelineLeadCard(id: 'l1'),
+            testPipelineLeadCard(id: 'l2'),
+          ],
+        ),
       ];
       realtime.emitInsert('notifications', {'id': 'n1', 'workspace_id': 'w1'});
 

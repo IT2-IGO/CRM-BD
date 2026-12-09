@@ -20,7 +20,6 @@ class FakeDocumentRepository implements DocumentRepository {
   String signedUrlToReturn = 'https://signed.example/file.pdf';
   AppException? signedUrlError;
 
-
   int? lastListOffset;
   PickedDocumentFile? lastUploadedFile;
 
@@ -59,5 +58,4 @@ class FakeDocumentRepository implements DocumentRepository {
     if (signedUrlError != null) throw signedUrlError!;
     return signedUrlToReturn;
   }
-
 }

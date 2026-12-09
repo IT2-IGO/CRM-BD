@@ -37,11 +37,7 @@ class AppShellScreen extends ConsumerWidget {
           // Phase 21C — same "lightweight entry point into the existing
           // shell/app bar" pattern Phase 19's rechurn button just below
           // established: one icon button, no shell redesign.
-          IconButton(
-            icon: const Icon(Icons.bar_chart_outlined),
-            tooltip: 'Reports',
-            onPressed: () => context.push(RoutePaths.reports),
-          ),
+          IconButton(icon: const Icon(Icons.bar_chart_outlined), tooltip: 'Reports', onPressed: () => context.push(RoutePaths.reports)),
           // Phase 19 — same "lightweight entry point into the existing
           // shell/app bar" pattern Phase 10 established just below for
           // notifications: one icon button, no shell redesign.
@@ -53,11 +49,7 @@ class AppShellScreen extends ConsumerWidget {
           // Phase 10 §3's "lightweight notification entry point into the
           // existing shell/app bar" — one icon button, no shell redesign.
           IconButton(
-            icon: Badge(
-              isLabelVisible: unreadCount > 0,
-              label: Text('$unreadCount'),
-              child: const Icon(Icons.notifications_outlined),
-            ),
+            icon: Badge(isLabelVisible: unreadCount > 0, label: Text('$unreadCount'), child: const Icon(Icons.notifications_outlined)),
             tooltip: 'Notifications',
             onPressed: () => context.push(RoutePaths.notifications),
           ),
@@ -76,10 +68,7 @@ class AppShellScreen extends ConsumerWidget {
           const DashboardScreen(),
           Align(
             alignment: const Alignment(1, -0.45),
-            child: AnalyticsFloatingTab(
-              key: const Key('analytics-floating-tab'),
-              onTap: () => context.push(RoutePaths.analytics),
-            ),
+            child: AnalyticsFloatingTab(key: const Key('analytics-floating-tab'), onTap: () => context.push(RoutePaths.analytics)),
           ),
         ],
       ),

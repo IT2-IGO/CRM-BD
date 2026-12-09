@@ -22,7 +22,13 @@ class LeadRepositoryImpl implements LeadRepository {
 
   @override
   Future<int> countVisibleLeads({required String accessToken, required String workspaceId, bool? isCustomer}) async {
-    final json = await _dataSource.listLeads(accessToken: accessToken, workspaceId: workspaceId, isCustomer: isCustomer, limit: 1, offset: 0);
+    final json = await _dataSource.listLeads(
+      accessToken: accessToken,
+      workspaceId: workspaceId,
+      isCustomer: isCustomer,
+      limit: 1,
+      offset: 0,
+    );
     return json['total'] as int? ?? 0;
   }
 
@@ -39,6 +45,7 @@ class LeadRepositoryImpl implements LeadRepository {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    bool? called,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -54,6 +61,7 @@ class LeadRepositoryImpl implements LeadRepository {
       createdFrom: createdFrom,
       createdTo: createdTo,
       tagId: tagId,
+      called: called,
       limit: limit,
       offset: offset,
     );
@@ -85,12 +93,7 @@ class LeadRepositoryImpl implements LeadRepository {
     required String leadId,
     required LeadDraft draft,
   }) async {
-    final json = await _dataSource.updateLead(
-      accessToken: accessToken,
-      workspaceId: workspaceId,
-      leadId: leadId,
-      body: draft.toJson(),
-    );
+    final json = await _dataSource.updateLead(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, body: draft.toJson());
     return Lead.fromJson(json);
   }
 
@@ -106,10 +109,7 @@ class LeadRepositoryImpl implements LeadRepository {
       accessToken: accessToken,
       workspaceId: workspaceId,
       leadId: leadId,
-      body: {
-        'status_id': ?statusId,
-        'custom_fields': ?customFields,
-      },
+      body: {'status_id': ?statusId, 'custom_fields': ?customFields},
     );
     return Lead.fromJson(json);
   }
@@ -140,11 +140,7 @@ class LeadRepositoryImpl implements LeadRepository {
 
   @override
   Future<Tag> createTag({required String accessToken, required String workspaceId, required String name, String? color}) async {
-    final json = await _dataSource.createTag(
-      accessToken: accessToken,
-      workspaceId: workspaceId,
-      body: {'name': name, 'color': ?color},
-    );
+    final json = await _dataSource.createTag(accessToken: accessToken, workspaceId: workspaceId, body: {'name': name, 'color': ?color});
     return Tag.fromJson(json);
   }
 
@@ -155,23 +151,13 @@ class LeadRepositoryImpl implements LeadRepository {
   }
 
   @override
-  Future<Tag> attachTag({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    required String tagId,
-  }) async {
+  Future<Tag> attachTag({required String accessToken, required String workspaceId, required String leadId, required String tagId}) async {
     final json = await _dataSource.attachTag(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, tagId: tagId);
     return Tag.fromJson(json);
   }
 
   @override
-  Future<void> detachTag({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    required String tagId,
-  }) {
+  Future<void> detachTag({required String accessToken, required String workspaceId, required String leadId, required String tagId}) {
     return _dataSource.detachTag(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, tagId: tagId);
   }
 
@@ -188,12 +174,7 @@ class LeadRepositoryImpl implements LeadRepository {
   }
 
   @override
-  Future<Lead> assignLead({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    String? memberId,
-  }) async {
+  Future<Lead> assignLead({required String accessToken, required String workspaceId, required String leadId, String? memberId}) async {
     final json = await _dataSource.assignLead(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, memberId: memberId);
     return Lead.fromJson(json);
   }
@@ -238,7 +219,13 @@ class LeadRepositoryImpl implements LeadRepository {
     required int limit,
     required int offset,
   }) async {
-    final json = await _dataSource.getActivity(accessToken: accessToken, workspaceId: workspaceId, leadId: leadId, limit: limit, offset: offset);
+    final json = await _dataSource.getActivity(
+      accessToken: accessToken,
+      workspaceId: workspaceId,
+      leadId: leadId,
+      limit: limit,
+      offset: offset,
+    );
     final items = (json['items'] as List? ?? const []).cast<Map<String, dynamic>>().map(TimelineItem.fromJson).toList();
     return TimelinePage(
       items: items,

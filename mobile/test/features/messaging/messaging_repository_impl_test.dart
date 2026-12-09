@@ -5,25 +5,25 @@ import 'package:mobile/features/messaging/data/messaging_repository_impl.dart';
 import 'fake_messaging_api_data_source.dart';
 
 Map<String, dynamic> _conversationJson({String id = 'conv-1', int unreadCount = 0}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'lead': {'id': 'l1', 'name': 'Acme Corp'},
-      'latest_message_preview': 'See you then',
-      'latest_message_at': '2026-01-01T09:00:00Z',
-      'unread_count': unreadCount,
-      'created_at': '2026-01-01T08:00:00Z',
-      'updated_at': '2026-01-01T09:00:00Z',
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'lead': {'id': 'l1', 'name': 'Acme Corp'},
+  'latest_message_preview': 'See you then',
+  'latest_message_at': '2026-01-01T09:00:00Z',
+  'unread_count': unreadCount,
+  'created_at': '2026-01-01T08:00:00Z',
+  'updated_at': '2026-01-01T09:00:00Z',
+};
 
 Map<String, dynamic> _messageJson({String id = 'msg-1', String body = 'Hello there'}) => {
-      'id': id,
-      'workspace_id': 'w1',
-      'conversation_id': 'conv-1',
-      'sender_member': {'id': 'm1', 'full_name': 'Agent One'},
-      'body': body,
-      'created_at': '2026-01-01T09:00:00Z',
-      'read_at': null,
-    };
+  'id': id,
+  'workspace_id': 'w1',
+  'conversation_id': 'conv-1',
+  'sender_member': {'id': 'm1', 'full_name': 'Agent One'},
+  'body': body,
+  'created_at': '2026-01-01T09:00:00Z',
+  'read_at': null,
+};
 
 void main() {
   group('MessagingRepositoryImpl', () {

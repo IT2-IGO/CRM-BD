@@ -5,16 +5,16 @@ import 'package:mobile/features/followups/domain/entities/follow_up.dart';
 import 'package:mobile/features/leads/domain/entities/lead.dart';
 
 Lead testCustomer({String id = 'c1', String name = 'Acme Corp', bool isCustomer = true}) => Lead(
-      id: id,
-      workspaceId: 'w1',
-      name: name,
-      phone: '+15551234567',
-      email: 'acme@example.com',
-      priority: 'high',
-      isCustomer: isCustomer,
-      createdAt: DateTime.utc(2026, 1, 1),
-      updatedAt: DateTime.utc(2026, 1, 1),
-    );
+  id: id,
+  workspaceId: 'w1',
+  name: name,
+  phone: '+15551234567',
+  email: 'acme@example.com',
+  priority: 'high',
+  isCustomer: isCustomer,
+  createdAt: DateTime.utc(2026, 1, 1),
+  updatedAt: DateTime.utc(2026, 1, 1),
+);
 
 TimelineItem testTimelineItem({String id = 'interaction:i1', String type = 'note', DateTime? occurredAt, String summary = 'A note'}) =>
     TimelineItem(id: id, type: type, occurredAt: occurredAt ?? DateTime.utc(2026, 1, 1), summary: summary, details: const {});

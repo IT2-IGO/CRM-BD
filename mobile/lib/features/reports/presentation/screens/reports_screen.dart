@@ -50,23 +50,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> with SingleTicker
           unselectedLabelColor: Colors.white70,
           indicatorColor: Colors.white,
           dividerColor: Colors.transparent,
-          tabs: const [Tab(text: 'Personal'), Tab(text: 'Team'), Tab(text: 'Pipeline')],
+          tabs: const [
+            Tab(text: 'Personal'),
+            Tab(text: 'Team'),
+            Tab(text: 'Pipeline'),
+          ],
         ),
       ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
-            child: ReportDateRangeChips(
-              filter: filter,
-              onChanged: (next) => ref.read(reportDateFilterProvider.notifier).state = next,
-            ),
+            child: ReportDateRangeChips(filter: filter, onChanged: (next) => ref.read(reportDateFilterProvider.notifier).state = next),
           ),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: const [_PersonalReportTab(), _TeamReportTab(), _PipelineReportTab()],
-            ),
+            child: TabBarView(controller: _tabController, children: const [_PersonalReportTab(), _TeamReportTab(), _PipelineReportTab()]),
           ),
         ],
       ),
@@ -133,7 +131,10 @@ class _KpiCard extends StatelessWidget {
             width: 28,
             height: 28,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: data.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AppRadius.standard * 0.6)),
+            decoration: BoxDecoration(
+              color: data.color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.standard * 0.6),
+            ),
             child: Icon(data.icon, size: 16, color: data.color),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -190,10 +191,8 @@ class _PersonalReportTab extends ConsumerWidget {
       onRefresh: () async => ref.invalidate(personalReportProvider),
       child: reportAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => AppRetryView(
-          message: 'Could not load your personal report.',
-          onRetry: () => ref.invalidate(personalReportProvider),
-        ),
+        error: (error, stackTrace) =>
+            AppRetryView(message: 'Could not load your personal report.', onRetry: () => ref.invalidate(personalReportProvider)),
         data: (report) => _PersonalReportBody(report: report),
       ),
     );
@@ -231,10 +230,7 @@ class _PersonalReportBody extends StatelessWidget {
           for (final item in calls.callsByOutcome)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(item.outcome.name), Text('${item.count}')],
-              ),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(item.outcome.name), Text('${item.count}')]),
             ),
         ],
         const SizedBox(height: AppSpacing.lg),
@@ -303,7 +299,12 @@ class _TeamReportBody extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () => ref.read(teamReportControllerProvider.notifier).refresh(),
           child: ListView(
-            children: const [Padding(padding: EdgeInsets.all(AppSpacing.lg), child: EmptyStateView(icon: Icons.groups_outlined, message: 'No team activity in this period yet.'))],
+            children: const [
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: EmptyStateView(icon: Icons.groups_outlined, message: 'No team activity in this period yet.'),
+              ),
+            ],
           ),
         );
 
@@ -340,9 +341,7 @@ class _TeamReportBody extends ConsumerWidget {
                     DataColumn(label: Text('Calls'), numeric: true),
                     DataColumn(label: Text('Follow-ups'), numeric: true),
                   ],
-                  rows: [
-                    for (final row in state.items) _memberRow(row),
-                  ],
+                  rows: [for (final row in state.items) _memberRow(row)],
                 ),
               ),
               if (state.hasMore)
@@ -393,10 +392,8 @@ class _PipelineReportTab extends ConsumerWidget {
             onRefresh: () async => ref.invalidate(pipelineReportProvider),
             child: reportAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => AppRetryView(
-                message: 'Could not load the pipeline report.',
-                onRetry: () => ref.invalidate(pipelineReportProvider),
-              ),
+              error: (error, stackTrace) =>
+                  AppRetryView(message: 'Could not load the pipeline report.', onRetry: () => ref.invalidate(pipelineReportProvider)),
               data: (report) => _PipelineReportBody(report: report),
             ),
           );
@@ -427,7 +424,8 @@ class _PipelineReportBody extends StatelessWidget {
         if (report.leadsByStatus.isEmpty)
           const EmptyStateView(icon: Icons.pie_chart_outline, message: 'No pipeline stages configured yet.')
         else
-          for (final item in report.leadsByStatus) _DistributionBar(label: item.status.name, count: item.count, percentage: item.percentage),
+          for (final item in report.leadsByStatus)
+            _DistributionBar(label: item.status.name, count: item.count, percentage: item.percentage),
         const SizedBox(height: AppSpacing.lg),
         const SectionHeader(icon: Icons.source_outlined, title: 'Source performance'),
         const SizedBox(height: AppSpacing.sm),
@@ -482,7 +480,10 @@ class _DistributionBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
       child: Row(
         children: [
-          SizedBox(width: 96, child: Text(label, style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          SizedBox(
+            width: 96,
+            child: Text(label, style: theme.textTheme.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -497,7 +498,10 @@ class _DistributionBar extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: 56, child: Text('$count (${percentage.toStringAsFixed(1)}%)', style: theme.textTheme.bodySmall, textAlign: TextAlign.end)),
+          SizedBox(
+            width: 56,
+            child: Text('$count (${percentage.toStringAsFixed(1)}%)', style: theme.textTheme.bodySmall, textAlign: TextAlign.end),
+          ),
         ],
       ),
     );

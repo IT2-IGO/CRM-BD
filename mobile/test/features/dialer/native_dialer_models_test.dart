@@ -54,7 +54,14 @@ void main() {
     });
 
     test('an unanswered call has no talk time, whatever the clock says', () {
-      final e = NativeCallEvent.fromPlatform({'callId': 'c', 'direction': 'incoming', 'state': 'disconnected', 'status': 'missed', 'startedAt': started, 'endedAt': started + 30000})!;
+      final e = NativeCallEvent.fromPlatform({
+        'callId': 'c',
+        'direction': 'incoming',
+        'state': 'disconnected',
+        'status': 'missed',
+        'startedAt': started,
+        'endedAt': started + 30000,
+      })!;
       expect(e.durationSeconds, 0);
       expect(e.status, NativeCallStatus.missed);
     });
@@ -67,14 +74,24 @@ void main() {
         ('failed', NativeCallStatus.failed),
         ('cancelled', NativeCallStatus.cancelled),
       ]) {
-        expect(NativeCallEvent.fromPlatform({'callId': 'c', 'direction': 'outgoing', 'state': 'disconnected', 'status': raw, 'startedAt': started})!.status, expected);
+        expect(
+          NativeCallEvent.fromPlatform({
+            'callId': 'c',
+            'direction': 'outgoing',
+            'state': 'disconnected',
+            'status': raw,
+            'startedAt': started,
+          })!.status,
+          expected,
+        );
       }
       expect(NativeCallEvent.fromPlatform({'callId': 'c'}), isNull);
       expect(NativeCallEvent.fromPlatform('x'), isNull);
     });
 
     test('Android\'s state names map to ours', () {
-      NativeCallState of(String s) => NativeCallEvent.fromPlatform({'callId': 'c', 'direction': 'outgoing', 'state': s, 'startedAt': started})!.state;
+      NativeCallState of(String s) =>
+          NativeCallEvent.fromPlatform({'callId': 'c', 'direction': 'outgoing', 'state': s, 'startedAt': started})!.state;
       expect(of('ringing'), NativeCallState.ringing);
       expect(of('dialing'), NativeCallState.dialing);
       expect(of('selecting_account'), NativeCallState.connecting);

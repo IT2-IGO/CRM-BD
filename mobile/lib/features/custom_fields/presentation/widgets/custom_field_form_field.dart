@@ -8,12 +8,7 @@ import '../../domain/entities/custom_field.dart';
 /// `text` → `String`, `number` → `num`, `date` → `"YYYY-MM-DD"` string,
 /// `options` → option-code string, `multi_options` → list of option codes.
 class CustomFieldFormField extends StatefulWidget {
-  const CustomFieldFormField({
-    super.key,
-    required this.field,
-    required this.initialValue,
-    required this.onChanged,
-  });
+  const CustomFieldFormField({super.key, required this.field, required this.initialValue, required this.onChanged});
 
   final CustomField field;
   final Object? initialValue;
@@ -77,9 +72,11 @@ class _CustomFieldFormFieldState extends State<CustomFieldFormField> {
                     lastDate: DateTime(now.year + 10),
                   );
                   if (picked != null) {
-                    widget.onChanged('${picked.year.toString().padLeft(4, '0')}-'
-                        '${picked.month.toString().padLeft(2, '0')}-'
-                        '${picked.day.toString().padLeft(2, '0')}');
+                    widget.onChanged(
+                      '${picked.year.toString().padLeft(4, '0')}-'
+                      '${picked.month.toString().padLeft(2, '0')}-'
+                      '${picked.day.toString().padLeft(2, '0')}',
+                    );
                   }
                 },
           child: InputDecorator(

@@ -46,68 +46,67 @@ class LeadFilters {
   /// Same filters with only the status swapped (null = any status) — the
   /// Allocations header's status dropdown changes just this one dimension.
   LeadFilters withStatus(String? id) => LeadFilters(
-        statusId: id,
-        sourceId: sourceId,
-        assignedMemberId: assignedMemberId,
-        priority: priority,
-        isCustomer: isCustomer,
-        createdFrom: createdFrom,
-        createdTo: createdTo,
-        tagId: tagId,
-      );
+    statusId: id,
+    sourceId: sourceId,
+    assignedMemberId: assignedMemberId,
+    priority: priority,
+    isCustomer: isCustomer,
+    createdFrom: createdFrom,
+    createdTo: createdTo,
+    tagId: tagId,
+  );
 
   /// Same filters with only the customer flag swapped (the Customers tab pins this to true).
   LeadFilters withIsCustomer(bool? value) => LeadFilters(
-        statusId: statusId,
-        sourceId: sourceId,
-        assignedMemberId: assignedMemberId,
-        priority: priority,
-        isCustomer: value,
-        createdFrom: createdFrom,
-        createdTo: createdTo,
-        tagId: tagId,
-      );
+    statusId: statusId,
+    sourceId: sourceId,
+    assignedMemberId: assignedMemberId,
+    priority: priority,
+    isCustomer: value,
+    createdFrom: createdFrom,
+    createdTo: createdTo,
+    tagId: tagId,
+  );
 
   /// Same filters with only the created-date window swapped (both null =
   /// no date limit) — the Allocations date chips change just this pair.
   LeadFilters withDates({DateTime? from, DateTime? to}) => LeadFilters(
-        statusId: statusId,
-        sourceId: sourceId,
-        assignedMemberId: assignedMemberId,
-        priority: priority,
-        isCustomer: isCustomer,
-        createdFrom: from,
-        createdTo: to,
-        tagId: tagId,
-      );
+    statusId: statusId,
+    sourceId: sourceId,
+    assignedMemberId: assignedMemberId,
+    priority: priority,
+    isCustomer: isCustomer,
+    createdFrom: from,
+    createdTo: to,
+    tagId: tagId,
+  );
 
   /// Number of active filter dimensions — drives the Lead List app bar's
   /// filter-count badge (§"active-filter indicator/count").
-  int get activeCount => [statusId, sourceId, assignedMemberId, priority, isCustomer, createdFrom, createdTo, tagId]
-      .where((v) => v != null)
-      .length;
+  int get activeCount =>
+      [statusId, sourceId, assignedMemberId, priority, isCustomer, createdFrom, createdTo, tagId].where((v) => v != null).length;
 
   Map<String, dynamic> toJson() => {
-        'status_id': statusId,
-        'source_id': sourceId,
-        'assigned_member_id': assignedMemberId,
-        'priority': priority,
-        'is_customer': isCustomer,
-        'created_from': createdFrom?.toIso8601String(),
-        'created_to': createdTo?.toIso8601String(),
-        'tag_id': tagId,
-      };
+    'status_id': statusId,
+    'source_id': sourceId,
+    'assigned_member_id': assignedMemberId,
+    'priority': priority,
+    'is_customer': isCustomer,
+    'created_from': createdFrom?.toIso8601String(),
+    'created_to': createdTo?.toIso8601String(),
+    'tag_id': tagId,
+  };
 
   factory LeadFilters.fromJson(Map<String, dynamic> json) => LeadFilters(
-        statusId: json['status_id'] as String?,
-        sourceId: json['source_id'] as String?,
-        assignedMemberId: json['assigned_member_id'] as String?,
-        priority: json['priority'] as String?,
-        isCustomer: json['is_customer'] as bool?,
-        createdFrom: json['created_from'] != null ? DateTime.parse(json['created_from'] as String) : null,
-        createdTo: json['created_to'] != null ? DateTime.parse(json['created_to'] as String) : null,
-        tagId: json['tag_id'] as String?,
-      );
+    statusId: json['status_id'] as String?,
+    sourceId: json['source_id'] as String?,
+    assignedMemberId: json['assigned_member_id'] as String?,
+    priority: json['priority'] as String?,
+    isCustomer: json['is_customer'] as bool?,
+    createdFrom: json['created_from'] != null ? DateTime.parse(json['created_from'] as String) : null,
+    createdTo: json['created_to'] != null ? DateTime.parse(json['created_to'] as String) : null,
+    tagId: json['tag_id'] as String?,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -123,6 +122,5 @@ class LeadFilters {
           other.tagId == tagId);
 
   @override
-  int get hashCode =>
-      Object.hash(statusId, sourceId, assignedMemberId, priority, isCustomer, createdFrom, createdTo, tagId);
+  int get hashCode => Object.hash(statusId, sourceId, assignedMemberId, priority, isCustomer, createdFrom, createdTo, tagId);
 }

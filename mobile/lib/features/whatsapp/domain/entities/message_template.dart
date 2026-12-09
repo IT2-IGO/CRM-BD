@@ -5,12 +5,12 @@ class MessageTemplate {
   const MessageTemplate({required this.id, required this.name, required this.body, required this.createdAt, required this.updatedAt});
 
   factory MessageTemplate.fromJson(Map<String, dynamic> json) => MessageTemplate(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        body: json['body'] as String,
-        createdAt: DateTime.parse(json['created_at'] as String),
-        updatedAt: DateTime.parse(json['updated_at'] as String),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    body: json['body'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    updatedAt: DateTime.parse(json['updated_at'] as String),
+  );
 
   final String id;
   final String name;

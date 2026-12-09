@@ -17,5 +17,4 @@ abstract class MessageTemplateRepository {
     String? name,
     String? body,
   });
-
 }

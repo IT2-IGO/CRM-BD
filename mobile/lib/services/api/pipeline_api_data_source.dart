@@ -17,6 +17,8 @@ abstract class PipelineApiDataSource {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     required int limit,
     required int offset,
   });
@@ -43,6 +45,8 @@ class DioPipelineApiDataSource implements PipelineApiDataSource {
     String? search,
     String? assignedMemberId,
     String? sourceId,
+    String? dateFrom,
+    String? dateTo,
     required int limit,
     required int offset,
   }) async {
@@ -53,6 +57,8 @@ class DioPipelineApiDataSource implements PipelineApiDataSource {
           if (search != null && search.isNotEmpty) 'search': search,
           'assigned_member_id': ?assignedMemberId,
           'source_id': ?sourceId,
+          'date_from': ?dateFrom,
+          'date_to': ?dateTo,
           'limit': limit,
           'offset': offset,
         },

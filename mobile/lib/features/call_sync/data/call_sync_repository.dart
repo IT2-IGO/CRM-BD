@@ -59,9 +59,9 @@ class CallSyncRepository {
     RecordingDownloader? downloader,
     CallBackFollowUps? callBackFollowUps,
     DateTime Function()? clock,
-  })  : _downloader = downloader ?? DioRecordingDownloader(),
-        _followUps = callBackFollowUps,
-        _clock = clock ?? DateTime.now;
+  }) : _downloader = downloader ?? DioRecordingDownloader(),
+       _followUps = callBackFollowUps,
+       _clock = clock ?? DateTime.now;
 
   final CallLogPlatformSource _source;
   final CallSyncApi _api;
@@ -142,10 +142,7 @@ class CallSyncRepository {
 
     final List<DeviceCall> calls;
     try {
-      calls = [
-        for (final row in (await _source.readCallLog(since) as List? ?? const []))
-          ?DeviceCall.fromPlatform(row),
-      ];
+      calls = [for (final row in (await _source.readCallLog(since) as List? ?? const [])) ?DeviceCall.fromPlatform(row)];
     } on PlatformException catch (e) {
       if (e.code == 'permission_denied') throw const CallSyncBlockedException(CallSyncBlocker.permissionNeeded);
       if (e.code == 'unavailable') throw const CallSyncBlockedException(CallSyncBlocker.unavailable);
@@ -244,7 +241,10 @@ class CallSyncRepository {
     await _store.save(
       profileId,
       workspaceId,
-      progress.copyWith(neverAttendedOn: enabled, neverAttendedSince: enabled ? _clock().millisecondsSinceEpoch : progress.neverAttendedSince),
+      progress.copyWith(
+        neverAttendedOn: enabled,
+        neverAttendedSince: enabled ? _clock().millisecondsSinceEpoch : progress.neverAttendedSince,
+      ),
     );
     if (!enabled) {
       try {
@@ -345,7 +345,8 @@ class CallSyncRepository {
     final List<RecordingFile> files;
     try {
       files = [
-        for (final row in (await _source.listRecordings(folder.uri, earliest - const Duration(days: 1).inMilliseconds) as List? ?? const []))
+        for (final row
+            in (await _source.listRecordings(folder.uri, earliest - const Duration(days: 1).inMilliseconds) as List? ?? const []))
           ?RecordingFile.fromPlatform(row),
       ];
     } catch (e) {
@@ -381,12 +382,14 @@ class CallSyncRepository {
       }
     }
 
-    final stillPending = [for (final p in progress.pending) if (!uploaded.contains(p.callId)) p];
+    final stillPending = [
+      for (final p in progress.pending)
+        if (!uploaded.contains(p.callId)) p,
+    ];
     await _store.save(profileId, workspaceId, progress.copyWith(pending: stillPending, uploaded: uploaded));
     if (count > 0) AppLogger.info('Call sync: uploaded $count recording(s)');
     return count;
   }
-
 
   /// Uploads one recording for [callId] (slot, file, database row). False when the server already
   /// had one. Throws what the API throws.
@@ -472,7 +475,10 @@ class CallSyncRepository {
       profileId,
       workspaceId,
       progress.copyWith(
-        pending: [for (final p in progress.pending) if (p.callId != callId) p],
+        pending: [
+          for (final p in progress.pending)
+            if (p.callId != callId) p,
+        ],
         uploaded: {...progress.uploaded, callId},
       ),
     );
@@ -637,7 +643,9 @@ class CallSyncRepository {
   Future<bool> hasLocalRecording(CallRecording recording) async {
     try {
       final dir = await _source.recordingsDirectory();
-      return File('$dir/${localRecordingName(recording.callId, recording.originalFileName ?? 'recording.${recording.extension}')}').exists();
+      return File(
+        '$dir/${localRecordingName(recording.callId, recording.originalFileName ?? 'recording.${recording.extension}')}',
+      ).exists();
     } catch (_) {
       return false;
     }

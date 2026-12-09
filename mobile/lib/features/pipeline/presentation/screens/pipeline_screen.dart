@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/funnel_colors.dart';
+import '../../../../core/widgets/pick_date_range.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../dashboard/presentation/providers/dashboard_providers.dart' show dashboardFunnelProvider, dashboardSummaryProvider;
 import '../../../leads/domain/entities/lead_status.dart';
 import '../../domain/entities/pipeline_column.dart';
 import '../../domain/entities/pipeline_lead_card.dart';
@@ -38,21 +41,43 @@ class _PipelineScreenState extends ConsumerState<PipelineScreen> {
     final state = ref.watch(pipelineControllerProvider);
 
     return Scaffold(
-      appBar: brandAppBar(title: const Text('Pipeline')),
+      appBar: brandAppBar(
+        title: const Text('Pipeline'),
+        actions: [
+          IconButton(
+            key: const Key('pipeline-date-range'),
+            tooltip: 'Select date range',
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: () async {
+              final picked = await pickDateRange(context, initial: state.dateRange);
+              if (picked != null) ref.read(pipelineControllerProvider.notifier).setDateRange(picked);
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: TextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Search by name, phone, or email',
-                isDense: true,
-              ),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search by name, phone, or email', isDense: true),
               onChanged: (value) => ref.read(pipelineControllerProvider.notifier).updateSearch(value),
             ),
           ),
+          if (state.dateRange != null)
+            Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.md, bottom: AppSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: InputChip(
+                  key: const Key('pipeline-range-chip'),
+                  avatar: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: Text(formatDateRange(state.dateRange!)),
+                  onDeleted: () => ref.read(pipelineControllerProvider.notifier).setDateRange(null),
+                ),
+              ),
+            ),
           Expanded(child: _buildBody(context, state)),
         ],
       ),
@@ -79,9 +104,9 @@ class _PipelineScreenState extends ConsumerState<PipelineScreen> {
               const SizedBox(height: 80),
               EmptyStateView(
                 icon: Icons.view_column_outlined,
-                message: state.searchQuery.isEmpty
-                    ? 'No leads in the pipeline yet.'
-                    : 'No leads match "${state.searchQuery}".',
+                message: state.searchQuery.isNotEmpty
+                    ? 'No leads match "${state.searchQuery}".'
+                    : (state.dateRange != null ? 'No leads in this date range.' : 'No leads in the pipeline yet.'),
               ),
             ],
           ),
@@ -123,7 +148,7 @@ class _PipelineBoard extends ConsumerWidget {
                 itemCount: columns.length,
                 itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.md),
-                  child: _PipelineColumnView(column: columns[index], allStatuses: allStatuses),
+                  child: _PipelineColumnView(column: columns[index], position: index, allStatuses: allStatuses),
                 ),
               ),
             ),
@@ -135,21 +160,26 @@ class _PipelineBoard extends ConsumerWidget {
 }
 
 class _PipelineColumnView extends StatelessWidget {
-  const _PipelineColumnView({required this.column, required this.allStatuses});
+  const _PipelineColumnView({required this.column, required this.position, required this.allStatuses});
 
   final PipelineColumn column;
+  final int position;
   final List<LeadStatus> allStatuses;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Each column wears the lighter tint of its funnel stage's colour (Allocated purple, Called yellow, ...).
+    final base = FunnelColors.colorAt(FunnelColors.indexOfName(column.status.name) ?? position);
+    final light = FunnelColors.lightOf(base);
+    final headerFill = FunnelColors.lightOf(base, 0.7);
     return SizedBox(
       width: 280,
       child: Container(
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerLow,
+          color: light,
           borderRadius: BorderRadius.circular(AppRadius.standard),
-          border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.4)),
+          border: Border.all(color: base.withValues(alpha: 0.35)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,13 +189,27 @@ class _PipelineColumnView extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: AppStatusChip.forLeadStatus(name: column.status.name, stage: column.status.stage),
+                    child: Container(
+                      key: Key('pipeline-header-${column.status.name}'),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                      decoration: BoxDecoration(color: headerFill, borderRadius: BorderRadius.circular(AppRadius.standard)),
+                      child: Text(
+                        column.status.name,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: Color.lerp(base, Colors.black, 0.35),
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ),
-                  Text('${column.total}', style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.outline)),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('${column.total}', style: theme.textTheme.labelLarge?.copyWith(color: Color.lerp(base, Colors.black, 0.35))),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            Divider(height: 1, color: base.withValues(alpha: 0.3)),
             Expanded(
               child: column.leads.isEmpty
                   ? Padding(
@@ -177,7 +221,10 @@ class _PipelineColumnView extends StatelessWidget {
                       itemCount: column.leads.length,
                       itemBuilder: (context, index) => Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _PipelineLeadCardTile(lead: column.leads[index], otherStatuses: allStatuses.where((s) => s.id != column.status.id).toList()),
+                        child: _PipelineLeadCardTile(
+                          lead: column.leads[index],
+                          otherStatuses: allStatuses.where((s) => s.id != column.status.id).toList(),
+                        ),
                       ),
                     ),
             ),
@@ -196,6 +243,8 @@ class _PipelineLeadCardTile extends ConsumerWidget {
 
   Future<void> _changeStatus(BuildContext context, WidgetRef ref, LeadStatus newStatus) async {
     final ok = await ref.read(pipelineControllerProvider.notifier).changeStatus(leadId: lead.id, statusId: newStatus.id);
+    ref.invalidate(dashboardFunnelProvider);
+    ref.invalidate(dashboardSummaryProvider);
     if (!context.mounted) return;
     if (!ok) {
       final message = ref.read(pipelineControllerProvider).errorMessage ?? 'Could not change the lead status.';
@@ -224,7 +273,9 @@ class _PipelineLeadCardTile extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(lead.name, style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                    child: Text(lead.name, style: theme.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
                   if (otherStatuses.isNotEmpty)
                     PopupMenuButton<LeadStatus>(
                       icon: Icon(Icons.more_vert, size: 18, color: theme.colorScheme.outline),

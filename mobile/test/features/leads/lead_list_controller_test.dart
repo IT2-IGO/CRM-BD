@@ -12,6 +12,20 @@ import 'lead_test_container.dart';
 
 void main() {
   group('LeadListController', () {
+    test('Allocations asks only for leads nobody has called; the Lead bucket asks only for called leads', () async {
+      final leadRepo = FakeLeadRepository()
+        ..leadsToReturn = [testLead(id: 'l1')]
+        ..totalToReturn = 1;
+      final container = await buildLeadTestContainer(leadRepository: leadRepo);
+      addTearDown(container.dispose);
+      addTearDown(keepAlive(container, leadListControllerProvider).close);
+      addTearDown(keepAlive(container, leadBucketControllerProvider).close);
+
+      await waitUntil(() => container.read(leadListControllerProvider).status == LeadListStatus.success);
+      await waitUntil(() => container.read(leadBucketControllerProvider).status == LeadListStatus.success);
+      expect(leadRepo.calledHistory, containsAll([false, true]));
+    });
+
     test('loads successfully and lands in success', () async {
       final leadRepo = FakeLeadRepository()
         ..leadsToReturn = [testLead(id: 'l1'), testLead(id: 'l2')]

@@ -7,10 +7,10 @@ class SavedLeadView {
   const SavedLeadView({required this.id, required this.name, required this.filters});
 
   factory SavedLeadView.fromJson(Map<String, dynamic> json) => SavedLeadView(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        filters: LeadFilters.fromJson(json['filters'] as Map<String, dynamic>),
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    filters: LeadFilters.fromJson(json['filters'] as Map<String, dynamic>),
+  );
 
   final String id;
   final String name;

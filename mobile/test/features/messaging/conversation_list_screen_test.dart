@@ -21,13 +21,15 @@ Future<void> _pumpConversationListScreen(
   required FakeMessagingRepository repository,
   List<GoRoute> extraRoutes = const [],
 }) async {
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
-    routes: [GoRoute(path: '/', builder: (context, state) => const ConversationListScreen()), ...extraRoutes],
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const ConversationListScreen()),
+      ...extraRoutes,
+    ],
   );
 
   await tester.pumpWidget(
@@ -112,7 +114,10 @@ void main() {
       tester,
       repository: repo,
       extraRoutes: [
-        GoRoute(path: '/app/messages/conv-1', builder: (context, state) => const Scaffold(body: Text('CONVERSATION_DETAIL_MARKER'))),
+        GoRoute(
+          path: '/app/messages/conv-1',
+          builder: (context, state) => const Scaffold(body: Text('CONVERSATION_DETAIL_MARKER')),
+        ),
       ],
     );
 

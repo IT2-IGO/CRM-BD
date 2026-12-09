@@ -12,13 +12,13 @@ class LeadStatus {
   });
 
   factory LeadStatus.fromJson(Map<String, dynamic> json) => LeadStatus(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        code: json['code'] as String,
-        sortOrder: json['sort_order'] as int? ?? 0,
-        stage: json['stage'] as String? ?? 'in_progress',
-        isDefault: json['is_default'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    name: json['name'] as String,
+    code: json['code'] as String,
+    sortOrder: json['sort_order'] as int? ?? 0,
+    stage: json['stage'] as String? ?? 'in_progress',
+    isDefault: json['is_default'] as bool? ?? false,
+  );
 
   final String id;
   final String name;

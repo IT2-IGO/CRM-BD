@@ -7,8 +7,7 @@ import '../../data/custom_field_repository_impl.dart';
 import '../../domain/entities/custom_field.dart';
 import '../../domain/repositories/custom_field_repository.dart';
 
-final customFieldApiDataSourceProvider =
-    Provider<CustomFieldApiDataSource>((ref) => DioCustomFieldApiDataSource());
+final customFieldApiDataSourceProvider = Provider<CustomFieldApiDataSource>((ref) => DioCustomFieldApiDataSource());
 
 final customFieldRepositoryProvider = Provider<CustomFieldRepository>(
   (ref) => CustomFieldRepositoryImpl(ref.watch(customFieldApiDataSourceProvider)),

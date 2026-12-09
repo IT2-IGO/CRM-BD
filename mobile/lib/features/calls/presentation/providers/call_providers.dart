@@ -29,19 +29,16 @@ final callListControllerProvider = StateNotifierProvider.autoDispose<CallListCon
 /// [callListControllerProvider] (`/app/calls`) but built on the exact
 /// same [CallListController]/[CallListState] — no duplicated list state
 /// (§6/§10).
-final leadCallListControllerProvider =
-    StateNotifierProvider.autoDispose.family<CallListController, CallListState, String>((ref, leadId) {
+final leadCallListControllerProvider = StateNotifierProvider.autoDispose.family<CallListController, CallListState, String>((ref, leadId) {
   return CallListController(ref.watch(callRepositoryProvider), ref, leadId: leadId);
 });
 
 /// Every call to/from one number (its last 10 digits): the per-number "Call logs" page.
-final phoneCallListControllerProvider =
-    StateNotifierProvider.autoDispose.family<CallListController, CallListState, String>((ref, phone) {
+final phoneCallListControllerProvider = StateNotifierProvider.autoDispose.family<CallListController, CallListState, String>((ref, phone) {
   return CallListController(ref.watch(callRepositoryProvider), ref, phone: phone);
 });
 
-final callDetailControllerProvider =
-    StateNotifierProvider.autoDispose.family<CallDetailController, CallDetailState, String>((ref, callId) {
+final callDetailControllerProvider = StateNotifierProvider.autoDispose.family<CallDetailController, CallDetailState, String>((ref, callId) {
   return CallDetailController(ref.watch(callRepositoryProvider), ref, callId);
 });
 

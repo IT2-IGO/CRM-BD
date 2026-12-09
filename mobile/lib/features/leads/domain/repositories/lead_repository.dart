@@ -31,6 +31,8 @@ abstract class LeadRepository {
     DateTime? createdFrom,
     DateTime? createdTo,
     String? tagId,
+    // Lead bucket: true = leads that have been called, false = leads nobody has called yet.
+    bool? called,
     int limit = 20,
     int offset = 0,
   });
@@ -44,12 +46,7 @@ abstract class LeadRepository {
 
   Future<Lead> createLead({required String accessToken, required String workspaceId, required LeadDraft draft});
 
-  Future<Lead> updateLead({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    required LeadDraft draft,
-  });
+  Future<Lead> updateLead({required String accessToken, required String workspaceId, required String leadId, required LeadDraft draft});
 
   /// After a call: sets only the lead's status and (optionally) custom field values, leaving every
   /// other field as it is (the backend PATCH is partial). [statusId] null leaves the status alone;
@@ -91,12 +88,7 @@ abstract class LeadRepository {
   Future<List<MemberSummary>> listWorkspaceMembers({required String accessToken, required String workspaceId});
 
   /// [memberId] null unassigns the lead. Returns the updated lead.
-  Future<Lead> assignLead({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    String? memberId,
-  });
+  Future<Lead> assignLead({required String accessToken, required String workspaceId, required String leadId, String? memberId});
 
   Future<List<Allocation>> listAllocations({required String accessToken, required String workspaceId, required String leadId});
 
@@ -128,10 +120,5 @@ abstract class LeadRepository {
     required int offset,
   });
 
-  Future<TimelineItem> createNote({
-    required String accessToken,
-    required String workspaceId,
-    required String leadId,
-    required String text,
-  });
+  Future<TimelineItem> createNote({required String accessToken, required String workspaceId, required String leadId, required String text});
 }

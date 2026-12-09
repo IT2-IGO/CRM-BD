@@ -18,11 +18,7 @@ class ActivityFilterChips extends StatelessWidget {
       spacing: AppSpacing.xs,
       children: [
         for (final filter in ActivityFilter.values)
-          ChoiceChip(
-            label: Text(filter.label),
-            selected: selected == filter,
-            onSelected: (_) => onChanged(filter),
-          ),
+          ChoiceChip(label: Text(filter.label), selected: selected == filter, onSelected: (_) => onChanged(filter)),
       ],
     );
   }

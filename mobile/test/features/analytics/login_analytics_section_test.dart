@@ -9,7 +9,9 @@ import '../activity/fake_activity_repository.dart';
 import '../reports/fake_reports_repository.dart';
 import 'analytics_test_helpers.dart';
 
-Widget _screen() => Scaffold(body: ListView(padding: const EdgeInsets.all(16), children: const [LoginAnalyticsSection()]));
+Widget _screen() => Scaffold(
+  body: ListView(padding: const EdgeInsets.all(16), children: const [LoginAnalyticsSection()]),
+);
 
 Future<void> _pump(WidgetTester tester, FakeActivityRepository activity) => pumpAnalytics(tester, screen: _screen(), activity: activity);
 
@@ -152,7 +154,11 @@ void main() {
 
   group('inside Call Analytics', () {
     testWidgets('the screen includes the Login Analytics section below the call trends', (tester) async {
-      await pumpAnalytics(tester, screen: const CallAnalyticsScreen(), repository: FakeReportsRepository()..callTrendsToReturn = testCallTrends());
+      await pumpAnalytics(
+        tester,
+        screen: const CallAnalyticsScreen(),
+        repository: FakeReportsRepository()..callTrendsToReturn = testCallTrends(),
+      );
       await tester.scrollUntilVisible(find.text('LOGIN ANALYTICS'), 300, scrollable: find.byType(Scrollable).first);
 
       expect(find.text('LOGIN ANALYTICS'), findsOneWidget);

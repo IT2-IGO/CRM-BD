@@ -125,16 +125,17 @@ class MethodChannelCallLogSource implements CallLogPlatformSource {
   }
 
   @override
-  Future<bool> openAccessibilitySettings() async =>
-      _supported && (await _channel.invokeMethod<bool>('openAccessibilitySettings') ?? false);
+  Future<bool> openAccessibilitySettings() async => _supported && (await _channel.invokeMethod<bool>('openAccessibilitySettings') ?? false);
 
   @override
   Future<Object?> configureRecorder({required bool enabled, int? subscriptionId, String? folderUri, bool speaker = true}) async {
     if (!_supported) return null;
-    return _channel.invokeMethod<Map<Object?, Object?>>(
-      'configureRecorder',
-      {'enabled': enabled, 'subscriptionId': subscriptionId, 'folderUri': folderUri, 'speaker': speaker},
-    );
+    return _channel.invokeMethod<Map<Object?, Object?>>('configureRecorder', {
+      'enabled': enabled,
+      'subscriptionId': subscriptionId,
+      'folderUri': folderUri,
+      'speaker': speaker,
+    });
   }
 
   @override
@@ -152,10 +153,12 @@ class MethodChannelCallLogSource implements CallLogPlatformSource {
   @override
   Future<void> scheduleCallBack({required String leadId, required int triggerAtMillis, required String title, required String text}) async {
     if (!_supported) return;
-    await _channel.invokeMethod<bool>(
-      'scheduleCallBack',
-      {'leadId': leadId, 'triggerAtMillis': triggerAtMillis, 'title': title, 'text': text},
-    );
+    await _channel.invokeMethod<bool>('scheduleCallBack', {
+      'leadId': leadId,
+      'triggerAtMillis': triggerAtMillis,
+      'title': title,
+      'text': text,
+    });
   }
 
   @override
@@ -187,8 +190,7 @@ class MethodChannelCallLogSource implements CallLogPlatformSource {
   Future<bool> requestNotifications() async => _supported && (await _channel.invokeMethod<bool>('requestNotifications') ?? false);
 
   @override
-  Future<bool> openNotificationSettings() async =>
-      _supported && (await _channel.invokeMethod<bool>('openNotificationSettings') ?? false);
+  Future<bool> openNotificationSettings() async => _supported && (await _channel.invokeMethod<bool>('openNotificationSettings') ?? false);
 
   @override
   Future<String> recordingsDirectory() async {

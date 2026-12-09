@@ -31,13 +31,7 @@ void main() {
           'cancelled_follow_ups': 0,
           'overdue_follow_ups': 0,
         },
-        'leads': {
-          'leads_created': 4,
-          'leads_assigned': 5,
-          'leads_contacted': 3,
-          'leads_converted': 2,
-          'conversion_rate': 0.4,
-        },
+        'leads': {'leads_created': 4, 'leads_assigned': 5, 'leads_contacted': 3, 'leads_converted': 2, 'conversion_rate': 0.4},
         'pipeline': {
           'leads_by_status': [
             {

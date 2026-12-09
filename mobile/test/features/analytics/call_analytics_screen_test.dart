@@ -11,8 +11,8 @@ import 'analytics_test_helpers.dart';
 Future<void> _pump(WidgetTester tester, FakeReportsRepository repo, {FakeFileSaver? saver}) =>
     pumpAnalytics(tester, screen: const CallAnalyticsScreen(), repository: repo, saver: saver);
 
-FakeReportsRepository _repoWithCalls() => FakeReportsRepository()
-  ..callTrendsToReturn = testCallTrends(callsByIndex: {9: 3, 10: 2}, uniqueLeads: 4, talkTimeSeconds: 190);
+FakeReportsRepository _repoWithCalls() =>
+    FakeReportsRepository()..callTrendsToReturn = testCallTrends(callsByIndex: {9: 3, 10: 2}, uniqueLeads: 4, talkTimeSeconds: 190);
 
 void main() {
   group('loading today by default', () {

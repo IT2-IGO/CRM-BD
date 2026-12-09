@@ -4,10 +4,8 @@ import '../../../calls/domain/entities/call_outcome.dart';
 class CallOutcomeBreakdownItem {
   const CallOutcomeBreakdownItem({required this.outcome, required this.count});
 
-  factory CallOutcomeBreakdownItem.fromJson(Map<String, dynamic> json) => CallOutcomeBreakdownItem(
-        outcome: CallOutcome.fromJson(json['outcome'] as Map<String, dynamic>),
-        count: json['count'] as int? ?? 0,
-      );
+  factory CallOutcomeBreakdownItem.fromJson(Map<String, dynamic> json) =>
+      CallOutcomeBreakdownItem(outcome: CallOutcome.fromJson(json['outcome'] as Map<String, dynamic>), count: json['count'] as int? ?? 0);
 
   final CallOutcome outcome;
   final int count;
@@ -37,15 +35,17 @@ class CallMetrics {
   );
 
   factory CallMetrics.fromJson(Map<String, dynamic> json) => CallMetrics(
-        totalCalls: json['total_calls'] as int? ?? 0,
-        connectedCalls: json['connected_calls'] as int? ?? 0,
-        unconnectedCalls: json['unconnected_calls'] as int? ?? 0,
-        completedCalls: json['completed_calls'] as int? ?? 0,
-        callsByOutcome:
-            (json['calls_by_outcome'] as List? ?? const []).cast<Map<String, dynamic>>().map(CallOutcomeBreakdownItem.fromJson).toList(),
-        totalTalkTimeSeconds: json['total_talk_time_seconds'] as int? ?? 0,
-        averageCallDurationSeconds: (json['average_call_duration_seconds'] as num?)?.toDouble() ?? 0.0,
-      );
+    totalCalls: json['total_calls'] as int? ?? 0,
+    connectedCalls: json['connected_calls'] as int? ?? 0,
+    unconnectedCalls: json['unconnected_calls'] as int? ?? 0,
+    completedCalls: json['completed_calls'] as int? ?? 0,
+    callsByOutcome: (json['calls_by_outcome'] as List? ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(CallOutcomeBreakdownItem.fromJson)
+        .toList(),
+    totalTalkTimeSeconds: json['total_talk_time_seconds'] as int? ?? 0,
+    averageCallDurationSeconds: (json['average_call_duration_seconds'] as num?)?.toDouble() ?? 0.0,
+  );
 
   final int totalCalls;
   final int connectedCalls;

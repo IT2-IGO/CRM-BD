@@ -66,20 +66,20 @@ final callRecordingsProvider = FutureProvider.autoDispose.family<Map<String, Cal
 final pendingSharedAudioProvider = StateProvider<SharedAudio?>((ref) => null);
 
 /// Share > Sales CRM: finds the call a shared recording belongs to and attaches it.
-final recordingImportControllerProvider =
-    StateNotifierProvider.autoDispose.family<RecordingImportController, RecordingImportState, SharedAudio>((ref, audio) {
-  final profileId = ref.watch(authControllerProvider.select((s) => s.isAuthenticated ? s.user!.id : null));
-  final workspaceId = ref.watch(workspaceControllerProvider.select((w) => w.selected?.workspace.id));
-  final controller = RecordingImportController(
-    ref.watch(callSyncRepositoryProvider),
-    profileId,
-    workspaceId,
-    audio,
-    syncFirst: () => ref.read(callSyncControllerProvider.notifier).syncWhenIdle(),
-  );
-  controller.load();
-  return controller;
-});
+final recordingImportControllerProvider = StateNotifierProvider.autoDispose
+    .family<RecordingImportController, RecordingImportState, SharedAudio>((ref, audio) {
+      final profileId = ref.watch(authControllerProvider.select((s) => s.isAuthenticated ? s.user!.id : null));
+      final workspaceId = ref.watch(workspaceControllerProvider.select((w) => w.selected?.workspace.id));
+      final controller = RecordingImportController(
+        ref.watch(callSyncRepositoryProvider),
+        profileId,
+        workspaceId,
+        audio,
+        syncFirst: () => ref.read(callSyncControllerProvider.notifier).syncWhenIdle(),
+      );
+      controller.load();
+      return controller;
+    });
 
 /// A lead's recordings, oldest call first.
 final leadRecordingsProvider = FutureProvider.autoDispose.family<List<CallRecording>, String>((ref, leadId) async {

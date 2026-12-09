@@ -70,9 +70,7 @@ void main() {
       addTearDown(keepAlive(container, rechurnListControllerProvider).close);
       await waitUntil(() => container.read(rechurnListControllerProvider).status == RechurnListStatus.success);
 
-      await container
-          .read(rechurnListControllerProvider.notifier)
-          .applyFilters(const RechurnFilters(segment: 'lost', inactiveDays: 90));
+      await container.read(rechurnListControllerProvider.notifier).applyFilters(const RechurnFilters(segment: 'lost', inactiveDays: 90));
 
       expect(repo.lastSegment, 'lost');
       expect(repo.lastInactiveDays, 90);
@@ -120,7 +118,8 @@ void main() {
       final repo = FakeRechurnRepository()
         ..itemsToReturn = [testRechurnLeadCard(id: 'lead-1')]
         ..totalToReturn = 1;
-      final pipelineRepo = FakePipelineRepository()..changeStatusError = const ValidationException('Selected status does not belong to this workspace.');
+      final pipelineRepo = FakePipelineRepository()
+        ..changeStatusError = const ValidationException('Selected status does not belong to this workspace.');
       final container = await buildRechurnTestContainer(rechurnRepository: repo, pipelineRepository: pipelineRepo);
       addTearDown(container.dispose);
       addTearDown(keepAlive(container, rechurnListControllerProvider).close);

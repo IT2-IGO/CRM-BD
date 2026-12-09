@@ -51,11 +51,7 @@ class NotificationListController extends StateNotifier<NotificationListState> wi
     }
     if (event.type == RealtimeEventType.insert) {
       if (state.items.any((n) => n.id == notification.id)) return; // duplicate/replay protection
-      state = state.copyWith(
-        status: NotificationListStatus.success,
-        items: [notification, ...state.items],
-        total: state.total + 1,
-      );
+      state = state.copyWith(status: NotificationListStatus.success, items: [notification, ...state.items], total: state.total + 1);
     } else {
       // e.g. marked read from another device — replaceItem() is a safe
       // no-op if this notification isn't part of the currently loaded page.

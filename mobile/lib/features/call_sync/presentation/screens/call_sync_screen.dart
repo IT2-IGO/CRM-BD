@@ -80,24 +80,23 @@ class _CallSyncScreenState extends ConsumerState<CallSyncScreen> with WidgetsBin
                   done: permissionOk,
                   detail: switch (state.permission) {
                     SimPermissionStatus.granted => 'Allowed',
-                    SimPermissionStatus.permanentlyDenied =>
-                      'Turned off. Open app settings > Permissions > Call logs and allow it.',
+                    SimPermissionStatus.permanentlyDenied => 'Turned off. Open app settings > Permissions > Call logs and allow it.',
                     SimPermissionStatus.unavailable => 'Not available on this device.',
                     _ => 'Needed to read your call history.',
                   },
                   action: permissionOk || state.permission == SimPermissionStatus.unavailable
                       ? null
                       : state.permission == SimPermissionStatus.permanentlyDenied
-                          ? TextButton(
-                              key: const Key('call-sync-open-settings'),
-                              onPressed: () => ref.read(simRepositoryProvider).openAppSettings(),
-                              child: const Text('Open settings'),
-                            )
-                          : FilledButton(
-                              key: const Key('call-sync-allow'),
-                              onPressed: controller.requestPermission,
-                              child: const Text('Allow'),
-                            ),
+                      ? TextButton(
+                          key: const Key('call-sync-open-settings'),
+                          onPressed: () => ref.read(simRepositoryProvider).openAppSettings(),
+                          child: const Text('Open settings'),
+                        )
+                      : FilledButton(
+                          key: const Key('call-sync-allow'),
+                          onPressed: controller.requestPermission,
+                          child: const Text('Allow'),
+                        ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _StepCard(
@@ -120,12 +119,12 @@ class _CallSyncScreenState extends ConsumerState<CallSyncScreen> with WidgetsBin
                   done: state.folder != null && state.folderAccessible,
                   detail: state.folder == null
                       ? 'Choose the folder where call recordings are saved: the CRM\'s own recorder (below) saves '
-                          'into it, or pick the folder your phone\'s recorder uses.'
+                            'into it, or pick the folder your phone\'s recorder uses.'
                       : !state.folderAccessible
-                          ? '${state.folder!.name} — access lost. Choose the folder again.'
-                          : state.recordCalls && state.recorder.supported && !state.recorder.folderWritable
-                              ? '${state.folder!.name} — choose it again so the CRM can save recordings in it.'
-                              : state.folder!.name,
+                      ? '${state.folder!.name} — access lost. Choose the folder again.'
+                      : state.recordCalls && state.recorder.supported && !state.recorder.folderWritable
+                      ? '${state.folder!.name} — choose it again so the CRM can save recordings in it.'
+                      : state.folder!.name,
                   action: TextButton(
                     key: const Key('call-sync-choose-folder'),
                     onPressed: state.syncing ? null : controller.pickRecordingFolder,
@@ -187,10 +186,10 @@ class _CallSyncScreenState extends ConsumerState<CallSyncScreen> with WidgetsBin
   }
 
   static String _blockerMessage(CallSyncBlocker blocker) => switch (blocker) {
-        CallSyncBlocker.noBusinessSim => 'Choose your business SIM first.',
-        CallSyncBlocker.permissionNeeded => 'Allow call history access first.',
-        CallSyncBlocker.unavailable => 'Call history isn\'t available on this device.',
-      };
+    CallSyncBlocker.noBusinessSim => 'Choose your business SIM first.',
+    CallSyncBlocker.permissionNeeded => 'Allow call history access first.',
+    CallSyncBlocker.unavailable => 'Call history isn\'t available on this device.',
+  };
 }
 
 class _StepCard extends StatelessWidget {
@@ -209,7 +208,9 @@ class _StepCard extends StatelessWidget {
         leading: Icon(icon),
         title: Row(
           children: [
-            Flexible(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600))),
+            Flexible(
+              child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ),
             const SizedBox(width: AppSpacing.xs),
             Icon(done ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: done ? AppColors.success : AppColors.textDim),
           ],
@@ -236,16 +237,16 @@ class _RecorderCard extends StatelessWidget {
     final on = state.recordCalls;
 
     Widget need(String key, String text, String button, VoidCallback onPressed) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Row(
-            children: [
-              const Icon(Icons.error_outline, size: 18, color: AppColors.warning),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(text)),
-              TextButton(key: Key(key), onPressed: onPressed, child: Text(button)),
-            ],
-          ),
-        );
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, size: 18, color: AppColors.warning),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(text)),
+          TextButton(key: Key(key), onPressed: onPressed, child: Text(button)),
+        ],
+      ),
+    );
 
     return Card(
       key: const Key('call-sync-recorder'),
@@ -258,7 +259,9 @@ class _RecorderCard extends StatelessWidget {
               children: [
                 const Icon(Icons.mic_none),
                 const SizedBox(width: AppSpacing.md),
-                Expanded(child: Text('Record calls', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text('Record calls', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                ),
                 Switch(
                   key: const Key('call-sync-record-switch'),
                   value: on,
@@ -270,10 +273,10 @@ class _RecorderCard extends StatelessWidget {
               !recorder.supported
                   ? 'Call recording isn\'t available on this device.'
                   : on && recorder.ready
-                      ? 'On. Business-SIM calls are recorded into the folder above and uploaded to the matching lead.'
-                      : 'The CRM records your business-SIM calls with the microphone (clearest on speaker). '
-                          'Set battery to "Unrestricted" for Sales CRM so Android doesn\'t stop it. '
-                          'Let customers know calls may be recorded.',
+                  ? 'On. Business-SIM calls are recorded into the folder above and uploaded to the matching lead.'
+                  : 'The CRM records your business-SIM calls with the microphone (clearest on speaker). '
+                        'Set battery to "Unrestricted" for Sales CRM so Android doesn\'t stop it. '
+                        'Let customers know calls may be recorded.',
               key: const Key('call-sync-recorder-detail'),
               style: dim,
             ),
@@ -294,9 +297,9 @@ class _RecorderCard extends StatelessWidget {
               Text(
                 state.recordOnSpeaker
                     ? 'Recorded calls play on the loudspeaker so the customer\'s voice is captured as well as yours. '
-                        'Android doesn\'t let apps record the other person directly. Keep the phone away from your ear.'
+                          'Android doesn\'t let apps record the other person directly. Keep the phone away from your ear.'
                     : 'Off: only your own voice is recorded clearly; the customer is barely audible unless you switch to '
-                        'speaker yourself.',
+                          'speaker yourself.',
                 key: const Key('call-sync-speaker-detail'),
                 style: dim,
               ),
@@ -304,8 +307,12 @@ class _RecorderCard extends StatelessWidget {
             if (on && recorder.supported) ...[
               if (!recorder.microphone)
                 recorder.microphonePermanentlyDenied
-                    ? need('call-sync-mic-settings', 'Microphone is turned off for Sales CRM. Allow it in app settings.',
-                        'Open', () => controller.openAppSettings())
+                    ? need(
+                        'call-sync-mic-settings',
+                        'Microphone is turned off for Sales CRM. Allow it in app settings.',
+                        'Open',
+                        () => controller.openAppSettings(),
+                      )
                     : need('call-sync-mic', 'Allow the microphone.', 'Allow', controller.requestMicrophone),
               if (!recorder.accessibility) ...[
                 need(

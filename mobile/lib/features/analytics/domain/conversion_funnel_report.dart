@@ -47,12 +47,12 @@ class ConversionFunnelReport {
   /// "Share" is a slice of all leads in the period (matches the
   /// percentage on each stage card on screen).
   List<FunnelTableRow> get tableRows => [
-        for (final stage in stages) ...[
-          FunnelTableRow(stage: stage.label, status: 'All statuses', leads: '${stage.total}', share: _share(stage.total), isStageTotal: true),
-          for (final row in stage.statuses)
-            FunnelTableRow(stage: '', status: row.name, leads: '${row.count}', share: _share(row.count), isStageTotal: false),
-        ],
-      ];
+    for (final stage in stages) ...[
+      FunnelTableRow(stage: stage.label, status: 'All statuses', leads: '${stage.total}', share: _share(stage.total), isStageTotal: true),
+      for (final row in stage.statuses)
+        FunnelTableRow(stage: '', status: row.name, leads: '${row.count}', share: _share(row.count), isStageTotal: false),
+    ],
+  ];
 }
 
 /// What the date filter reads as in the report: the chip's label, or the

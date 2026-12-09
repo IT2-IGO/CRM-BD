@@ -9,7 +9,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        home: const Scaffold(body: DetailInfoRow(label: 'Assigned to', value: 'testing2')),
+        home: const Scaffold(
+          body: DetailInfoRow(label: 'Assigned to', value: 'testing2'),
+        ),
       ),
     );
 

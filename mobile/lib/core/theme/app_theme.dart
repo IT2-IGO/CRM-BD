@@ -29,10 +29,7 @@ class AppTheme {
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
 
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: brightness,
-    ).copyWith(
+    final colorScheme = ColorScheme.fromSeed(seedColor: AppColors.accent, brightness: brightness).copyWith(
       primary: isDark ? AppColors.accent2 : AppColors.accent,
       onPrimary: Colors.white,
       secondary: AppColors.gold,
@@ -128,9 +125,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.standard)),
         ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: colorScheme.onSurface),
-      ),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: colorScheme.onSurface)),
 
       // White surface, 12px radius, a light neutral border.
       inputDecorationTheme: InputDecorationTheme(
@@ -169,16 +164,9 @@ class AppTheme {
       ),
 
       // Language-switcher-style fully-rounded pill buttons/badges.
-      badgeTheme: BadgeThemeData(
-        backgroundColor: colorScheme.tertiary,
-        textColor: Colors.white,
-      ),
+      badgeTheme: BadgeThemeData(backgroundColor: colorScheme.tertiary, textColor: Colors.white),
 
-      dividerTheme: DividerThemeData(
-        color: border,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
 
       listTileTheme: ListTileThemeData(
         iconColor: secondaryText,

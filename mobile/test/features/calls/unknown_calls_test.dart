@@ -11,26 +11,29 @@ import 'package:mobile/features/calls/domain/entities/call.dart';
 import 'package:mobile/features/calls/presentation/providers/call_providers.dart';
 import 'package:mobile/features/calls/presentation/screens/call_list_screen.dart';
 import 'package:mobile/features/calls/presentation/screens/call_number_screen.dart';
+import 'package:mobile/core/errors/app_exception.dart';
+import 'package:mobile/features/leads/presentation/providers/leads_providers.dart';
 import 'package:mobile/features/workspace/presentation/providers/workspace_providers.dart';
 
 import '../../services/api/fake_me_api_data_source.dart';
 import '../auth/fake_auth_repository.dart';
 import '../call_sync/call_sync_fakes.dart';
+import '../leads/fake_lead_repository.dart';
 import '../workspace/fake_workspace_repository.dart';
 import 'fake_call_repository.dart';
 
 Map<String, dynamic> _json({Object? lead, String? contactName, String? phone}) => {
-      'id': 'c1',
-      'workspace_id': 'w1',
-      'lead': lead,
-      'contact_name': contactName,
-      'phone_number': phone,
-      'source': 'device_sync',
-      'direction': 'inbound',
-      'state': 'MISSED',
-      'started_at': '2026-10-12T12:28:00Z',
-      'created_at': '2026-10-12T12:30:00Z',
-    };
+  'id': 'c1',
+  'workspace_id': 'w1',
+  'lead': lead,
+  'contact_name': contactName,
+  'phone_number': phone,
+  'source': 'device_sync',
+  'direction': 'inbound',
+  'state': 'MISSED',
+  'started_at': '2026-10-12T12:28:00Z',
+  'created_at': '2026-10-12T12:30:00Z',
+};
 
 /// A list with more pages to load shows a spinner that never stops, so pumpAndSettle would time out.
 Future<void> _settle(WidgetTester tester) async {
@@ -39,7 +42,7 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Future<void> _pump(WidgetTester tester, FakeCallRepository repo, Directory dir, {String start = '/'}) async {
+Future<void> _pump(WidgetTester tester, FakeCallRepository repo, Directory dir, {String start = '/', FakeLeadRepository? leads}) async {
   tester.view.physicalSize = const Size(800, 2000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -49,10 +52,22 @@ Future<void> _pump(WidgetTester tester, FakeCallRepository repo, Directory dir, 
     initialLocation: start,
     routes: [
       GoRoute(path: '/', builder: (_, _) => const CallListScreen()),
-      GoRoute(path: '/app/call-number/:phone', builder: (_, s) => CallNumberScreen(phone: s.pathParameters['phone']!)),
-      GoRoute(path: '/app/calls', builder: (_, s) => CallListScreen(phone: s.uri.queryParameters['phone'])),
-      GoRoute(path: '/app/calls/:id', builder: (_, s) => Scaffold(body: Text('CALL DETAIL ${s.pathParameters['id']}'))),
-      GoRoute(path: '/app/leads/:id', builder: (_, s) => Scaffold(body: Text('LEAD ${s.pathParameters['id']}'))),
+      GoRoute(
+        path: '/app/call-number/:phone',
+        builder: (_, s) => CallNumberScreen(phone: s.pathParameters['phone']!),
+      ),
+      GoRoute(
+        path: '/app/calls',
+        builder: (_, s) => CallListScreen(phone: s.uri.queryParameters['phone']),
+      ),
+      GoRoute(
+        path: '/app/calls/:id',
+        builder: (_, s) => Scaffold(body: Text('CALL DETAIL ${s.pathParameters['id']}')),
+      ),
+      GoRoute(
+        path: '/app/leads/:id',
+        builder: (_, s) => Scaffold(body: Text('LEAD ${s.pathParameters['id']}')),
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -62,6 +77,7 @@ Future<void> _pump(WidgetTester tester, FakeCallRepository repo, Directory dir, 
         meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
         workspaceRepositoryProvider.overrideWithValue(workspaceRepo),
         callRepositoryProvider.overrideWithValue(repo),
+        leadRepositoryProvider.overrideWithValue(leads ?? FakeLeadRepository()),
         ...callSyncOverrides(source: FakeCallLogSource(localDir: dir.path)),
       ],
       child: MaterialApp.router(routerConfig: router),
@@ -148,7 +164,9 @@ void main() {
 
   testWidgets("the (i) icon opens that number's page, and View all lists every call to that number", (tester) async {
     final repo = FakeCallRepository()
-      ..itemsToReturn = [testCall(id: 'b', noLead: true, contactName: 'Unknown', phoneNumber: '+919818484388', direction: 'inbound', durationSeconds: 67)]
+      ..itemsToReturn = [
+        testCall(id: 'b', noLead: true, contactName: 'Unknown', phoneNumber: '+919818484388', direction: 'inbound', durationSeconds: 67),
+      ]
       ..totalToReturn = 3;
     await _pump(tester, repo, dir);
 
@@ -159,7 +177,11 @@ void main() {
     expect(find.text('+91 98184 84388'), findsWidgets);
     expect(repo.lastListPhone, '9818484388', reason: "the page asks only for this number's calls");
     expect(find.text('View all (3)'), findsOneWidget);
-    expect(find.byKey(const Key('call-number-view-lead')), findsNothing, reason: 'an unknown number has no lead');
+    expect(
+      tester.widget<TextButton>(find.byKey(const Key('call-number-view-lead'))).onPressed,
+      isNull,
+      reason: 'an unknown number has no lead: View lead is greyed out',
+    );
 
     await tester.tap(find.byKey(const Key('call-number-view-all')));
     await _settle(tester);
@@ -179,5 +201,20 @@ void main() {
     await tester.tap(find.byKey(const Key('call-number-view-lead')));
     await _settle(tester);
     expect(find.text('LEAD lead-9'), findsOneWidget);
+  });
+
+  testWidgets('a lead the member can no longer open (moved away) leaves View lead greyed out', (tester) async {
+    final repo = FakeCallRepository()
+      ..itemsToReturn = [testCall(id: 'a', leadId: 'lead-9', leadName: 'Suguna', phoneNumber: '+918925958929')]
+      ..totalToReturn = 1;
+    await _pump(
+      tester,
+      repo,
+      dir,
+      start: RoutePaths.callNumber('8925958929'),
+      leads: FakeLeadRepository()..getError = const NotFoundException('gone'),
+    );
+
+    expect(tester.widget<TextButton>(find.byKey(const Key('call-number-view-lead'))).onPressed, isNull);
   });
 }

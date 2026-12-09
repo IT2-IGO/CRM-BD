@@ -33,14 +33,16 @@ Future<void> _pumpLeadDetailScreen(
   await tester.binding.setSurfaceSize(const Size(800, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
-  final authRepo = FakeAuthRepository()
-    ..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
+  final authRepo = FakeAuthRepository()..session = const SessionInfo(userId: 'u1', accessToken: 'token-1', phone: '+919876543210');
   final workspaceRepo = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
 
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const LeadDetailScreen(leadId: 'l1')),
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const LeadDetailScreen(leadId: 'l1'),
+      ),
       ...extraRoutes,
     ],
   );
@@ -71,7 +73,10 @@ void main() {
       tester,
       leadRepository: leadRepo,
       extraRoutes: [
-        GoRoute(path: '/app/customers/l1', builder: (context, state) => const Scaffold(body: Text('CUSTOMER_360_MARKER'))),
+        GoRoute(
+          path: '/app/customers/l1',
+          builder: (context, state) => const Scaffold(body: Text('CUSTOMER_360_MARKER')),
+        ),
       ],
     );
 

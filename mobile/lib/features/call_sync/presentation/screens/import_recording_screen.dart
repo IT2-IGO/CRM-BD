@@ -21,9 +21,7 @@ class ImportRecordingScreen extends ConsumerWidget {
     final audio = ref.watch(pendingSharedAudioProvider);
     return Scaffold(
       appBar: brandAppBar(title: const Text('Add call recording')),
-      body: audio == null
-          ? const Center(key: Key('import-nothing'), child: Text('There is no recording to add.'))
-          : _Body(audio: audio),
+      body: audio == null ? const Center(key: Key('import-nothing'), child: Text('There is no recording to add.')) : _Body(audio: audio),
     );
   }
 }
@@ -78,7 +76,9 @@ class _Body extends ConsumerWidget {
           child: ListTile(
             leading: const Icon(Icons.graphic_eq),
             title: Text(audio.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text([if (audio.durationSeconds != null) _length(audio.durationSeconds), '${(audio.sizeBytes / 1024).round()} KB'].join(' · ')),
+            subtitle: Text(
+              [if (audio.durationSeconds != null) _length(audio.durationSeconds), '${(audio.sizeBytes / 1024).round()} KB'].join(' · '),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -131,7 +131,9 @@ class _Body extends ConsumerWidget {
                       value: c.call.callId,
                       title: Row(
                         children: [
-                          Flexible(child: Text(formatDetectedAt(context, DateTime.fromMillisecondsSinceEpoch(c.call.startMillis), DateTime.now()))),
+                          Flexible(
+                            child: Text(formatDetectedAt(context, DateTime.fromMillisecondsSinceEpoch(c.call.startMillis), DateTime.now())),
+                          ),
                           if (c.likely) ...[
                             const SizedBox(width: AppSpacing.sm),
                             const AppStatusChip(label: 'Best match', tone: ChipTone.positive),
@@ -151,7 +153,11 @@ class _Body extends ConsumerWidget {
           ),
         if (state.errorMessage != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(state.errorMessage!, key: const Key('import-error'), style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.danger)),
+          Text(
+            state.errorMessage!,
+            key: const Key('import-error'),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.danger),
+          ),
         ],
         const SizedBox(height: AppSpacing.md),
         FilledButton.icon(

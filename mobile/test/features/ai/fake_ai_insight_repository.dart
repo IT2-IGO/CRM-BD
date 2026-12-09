@@ -12,19 +12,18 @@ AiCallInsight testAiCallInsight({
   int? callScore = 82,
   String? errorMessage,
   DateTime? requestedAt,
-}) =>
-    AiCallInsight(
-      id: id,
-      callId: callId,
-      status: status,
-      summary: status == AiInsightStatus.completed ? summary : null,
-      sentiment: status == AiInsightStatus.completed ? sentiment : null,
-      actionItems: status == AiInsightStatus.completed ? actionItems : const [],
-      callScore: status == AiInsightStatus.completed ? callScore : null,
-      errorMessage: errorMessage,
-      requestedAt: requestedAt ?? DateTime.utc(2026, 1, 1),
-      completedAt: status == AiInsightStatus.completed ? DateTime.utc(2026, 1, 1, 0, 5) : null,
-    );
+}) => AiCallInsight(
+  id: id,
+  callId: callId,
+  status: status,
+  summary: status == AiInsightStatus.completed ? summary : null,
+  sentiment: status == AiInsightStatus.completed ? sentiment : null,
+  actionItems: status == AiInsightStatus.completed ? actionItems : const [],
+  callScore: status == AiInsightStatus.completed ? callScore : null,
+  errorMessage: errorMessage,
+  requestedAt: requestedAt ?? DateTime.utc(2026, 1, 1),
+  completedAt: status == AiInsightStatus.completed ? DateTime.utc(2026, 1, 1, 0, 5) : null,
+);
 
 /// A safe, inert default for every screen test that embeds
 /// `CallAiInsightSection`/`LeadAiSection` but isn't itself testing AI

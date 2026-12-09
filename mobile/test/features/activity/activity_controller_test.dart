@@ -35,13 +35,17 @@ _Harness _build({bool signedIn = true, int offset = 330}) {
   final workspaces = FakeWorkspaceRepository()..membershipsToReturn = [testMembership('m1', testWorkspace('w1', 'Acme'))];
   final activity = FakeActivityRepository();
 
-  final container = ProviderContainer(overrides: [
-    authRepositoryProvider.overrideWithValue(auth),
-    meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
-    workspaceRepositoryProvider.overrideWithValue(workspaces),
-    activityRepositoryProvider.overrideWithValue(activity),
-    activityControllerProvider.overrideWith((ref) => ActivityController(activity, ref, interval: _interval, utcOffsetMinutes: () => offset)),
-  ]);
+  final container = ProviderContainer(
+    overrides: [
+      authRepositoryProvider.overrideWithValue(auth),
+      meApiDataSourceProvider.overrideWithValue(FakeMeApiDataSource()),
+      workspaceRepositoryProvider.overrideWithValue(workspaces),
+      activityRepositoryProvider.overrideWithValue(activity),
+      activityControllerProvider.overrideWith(
+        (ref) => ActivityController(activity, ref, interval: _interval, utcOffsetMinutes: () => offset),
+      ),
+    ],
+  );
   addTearDown(() {
     container.dispose();
     auth.dispose();

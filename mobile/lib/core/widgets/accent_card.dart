@@ -33,7 +33,9 @@ class AccentCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Container(width: 4, color: color),
-              Expanded(child: Padding(padding: padding, child: child)),
+              Expanded(
+                child: Padding(padding: padding, child: child),
+              ),
             ],
           ),
         ),
