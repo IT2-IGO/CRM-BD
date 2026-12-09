@@ -1,0 +1,16 @@
+# Keep the build context small: only backend/ is needed for the API image.
+.git
+mobile
+supabase
+docs
+scripts
+deploy
+*.png
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+backend/tests
